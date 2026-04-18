@@ -17,10 +17,10 @@ void InitGameGrid(GridCell platform[ROWS][COLS], float startX, float startY, flo
             platform[y][x].position = (Vector2){ startX + xOffset, startY + yOffset };
             platform[y][x].radius = hexRadius;
             platform[y][x].color = (Color){235, 235, 235, 255};
+            platform[y][x].isSelected=false;
         }
     }
 }
-
 void InitWaitArea(GridCell waitSlots[], HexStack activeHexagons[], float screenWidth, float screenHeight, float hexRadius){
      
     // WAIT SLOTS
@@ -47,37 +47,30 @@ void InitWaitArea(GridCell waitSlots[], HexStack activeHexagons[], float screenW
         activeHexagons[i].offset = (Vector2){ 0, -hexRadius * 0.2f };
     }
 }
-
 void DrawGameGrid(GridCell platform[ROWS][COLS]){
-    
     // GRID  (2.5D)
-        for (int y = 0; y < ROWS; y++) {
-            for (int x = 0; x < COLS; x++) {
-
-                Vector2 p = platform[y][x].position;
-
-                // shadow (tek yönlü)
-                DrawPoly((Vector2){p.x + 6, p.y + 10}, 6, platform[y][x].radius, 90, (Color){120,120,120,120});
-
-                // depth (alt katman)
-                DrawPoly((Vector2){p.x, p.y + 5}, 6, platform[y][x].radius, 90, (Color){200,200,200,255});
-
-                // main
-                DrawPoly(p, 6, platform[y][x].radius, 90, platform[y][x].color);
-
-                // outline
-                DrawPolyLinesEx(
-                    p,
-                    6,
-                    platform[y][x].radius,
-                    90,
-                    1.0f,
-                    (Color){100,100,100,120}
-                );
-            }
+    for (int y = 0; y < ROWS; y++) {
+        for (int x = 0; x < COLS; x++) {
+            Vector2 p = platform[y][x].position;
+            // shadow (tek yönlü)
+            DrawPoly((Vector2){p.x + 6, p.y + 10}, 6, platform[y][x].radius, 90, (Color){120,120,120,120});
+            // depth (alt katman)
+            DrawPoly((Vector2){p.x, p.y + 5}, 6, platform[y][x].radius, 90, (Color){200,200,200,255});
+            // main
+            DrawPoly(p, 6, platform[y][x].radius, 90, platform[y][x].color);
+            // outline
+            DrawPolyLinesEx(
+                p,
+                6,
+                platform[y][x].radius,
+                90,
+                1.0f,
+                (Color){100,100,100,120}
+            );
+            
         }
+    }
 }
-
 void DrawWaitArea(GridCell waitSlots[], HexStack activeHexagons[]){
     
     // WAIT AREA 
@@ -134,6 +127,25 @@ void DrawWaitArea(GridCell waitSlots[], HexStack activeHexagons[]){
             }
         }
 }
+void UpdateCellColors(GridCell platform[ROWS][COLS], int hoverX, int hoverY, Color defaultColor) {
+    
+    for (int i = 0; i < ROWS; i++) {
+        for (int j = 0; j < COLS; j++) {
+            if (platform[i][j].isSelected) {
+                // 1. ÖNCELİK: Seçiliyse her zaman altın rengi (hover olsa bile değişmez)
+                platform[i][j].color = Fade(GOLD, 0.6f);
+            } 
+            else if (hoverX == i && hoverY == j) {
+                // 2. ÖNCELİK: Seçili DEĞİLSE ve üzerine gelindiyse beyaz
+                platform[i][j].color = ColorBrightness(WHITE, 0.8f);
+            } 
+            else {
+                // 3. ÖNCELİK: Hiçbiri değilse varsayılan
+                platform[i][j].color = defaultColor;
+            }
+        }
+    }
+}
 void UpdateHoveredCell(GridCell platform[ROWS][COLS], float radius, int *outHoverX, int *outHoverY) {
     *outHoverX = -1;
     *outHoverY = -1;
@@ -150,16 +162,17 @@ void UpdateHoveredCell(GridCell platform[ROWS][COLS], float radius, int *outHove
         }
     }
 }
-void UpdateCellColors(GridCell platform[ROWS][COLS], int hoverX, int hoverY, Color defaultColor) {
-    for (int i = 0; i < ROWS; i++) {
-        for (int j = 0; j < COLS; j++) {
-            if (hoverX == i && hoverY == j) {
-                // Seçili (hover) olan hücrenin rengi
-                platform[i][j].color = ColorBrightness(WHITE, 0.8f);
-            } else {
-                // Normal hücrelerin rengi
-                platform[i][j].color = defaultColor;
-            }
+void CheckClicked(GridCell platform[ROWS][COLS], int *outHoverX, int *outHoverY,float radius){
+    
+    UpdateHoveredCell(platform,radius,outHoverX,outHoverY);
+    if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)!=0){
+        if (*outHoverX != -1 && *outHoverY != -1) {
+            platform[*outHoverX][*outHoverY].isSelected=true;
+            
         }
     }
+    else if(IsMouseButtonPressed(MOUSE_BUTTON_RIGHT)!=0 && IsKeyDown(KEY_LEFT_CONTROL)!=0&&IsKeyDown(KEY_LEFT_SHIFT)!=0){
+        platform[*outHoverX][*outHoverY].isSelected=false;
+    }
+
 }
