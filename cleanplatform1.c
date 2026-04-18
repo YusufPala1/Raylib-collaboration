@@ -9,6 +9,8 @@ int main(void)
     SetConfigFlags(FLAG_MSAA_4X_HINT);
     InitWindow(screenWidth, screenHeight, "Hexa Sort - Platform");
 
+    
+
     float gameAreaHeight = screenHeight * 0.65f;
     float padding = 0.15f;
 
@@ -23,6 +25,7 @@ int main(void)
     float hexSpacingY = hexRadius * 1.4f;
 
     GridCell platform[ROWS][COLS];
+    
     Color GridColor = (Color){235, 235, 235, 255};
 
     float gridWidth = COLS * hexSpacingX;
@@ -47,8 +50,12 @@ int main(void)
         UpdateHoveredCell(platform,hexRadius,&hoverX,&hoverY);
 
         BeginDrawing();
-        UpdateCellColors(platform,hoverX,hoverY,GridColor);
+
         ClearBackground(LIGHTGRAY);
+
+        CheckClicked(platform,&hoverX,&hoverY,hexRadius);
+        
+        UpdateCellColors(platform,hoverX,hoverY,GridColor);
         
         DrawGameGrid(platform);
 
