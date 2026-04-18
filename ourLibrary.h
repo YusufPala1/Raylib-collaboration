@@ -11,6 +11,7 @@ typedef struct {
     Vector2 position;
     float radius;
     Color color;
+    bool isSelected;
 } GridCell;
 
 typedef struct {
@@ -26,5 +27,6 @@ void DrawGameGrid(GridCell platform[ROWS][COLS]);
 void DrawWaitArea(GridCell waitSlots[], HexStack activeHexagons[]);
 void UpdateHoveredCell(GridCell platform[ROWS][COLS], float radius, int *outHoverX, int *outHoverY);
 void UpdateCellColors(GridCell platform[ROWS][COLS], int hoverX, int hoverY, Color defaultColor);
+void CheckClicked(GridCell platform[ROWS][COLS], int *outHoverX, int *outHoverY,float radius);
 
 #endif
