@@ -23,7 +23,7 @@ int main(void)
     float hexSpacingY = hexRadius * 1.4f;
 
     GridCell platform[ROWS][COLS];
-    
+    Color GridColor = (Color){235, 235, 235, 255};
 
     float gridWidth = COLS * hexSpacingX;
     float gridHeight = ROWS * hexSpacingY;
@@ -37,14 +37,17 @@ int main(void)
 
     HexStack activeHexagons[3];
 
-     InitWaitArea(waitSlots, activeHexagons, screenWidth, screenHeight, hexRadius);
-
+    InitWaitArea(waitSlots, activeHexagons, screenWidth, screenHeight, hexRadius);
+    int hoverX = -1;
+    int hoverY = -1;    
     SetTargetFPS(60);
-
+    
     while (!WindowShouldClose())
     {
-        BeginDrawing();
+        UpdateHoveredCell(platform,hexRadius,&hoverX,&hoverY);
 
+        BeginDrawing();
+        UpdateCellColors(platform,hoverX,hoverY,GridColor);
         ClearBackground(LIGHTGRAY);
         
         DrawGameGrid(platform);
