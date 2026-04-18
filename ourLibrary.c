@@ -134,3 +134,32 @@ void DrawWaitArea(GridCell waitSlots[], HexStack activeHexagons[]){
             }
         }
 }
+void UpdateHoveredCell(GridCell platform[ROWS][COLS], float radius, int *outHoverX, int *outHoverY) {
+    *outHoverX = -1;
+    *outHoverY = -1;
+    
+    Vector2 mousePos = GetMousePosition();
+
+    for (int i = 0; i < ROWS; i++) {
+        for (int j = 0; j < COLS; j++) {
+            // İstersen burada CheckCollisionPointPoly kullanabilirsin
+            if (CheckCollisionPointCircle(mousePos, platform[i][j].position, radius)) {
+                *outHoverX = i;
+                *outHoverY = j;
+            }
+        }
+    }
+}
+void UpdateCellColors(GridCell platform[ROWS][COLS], int hoverX, int hoverY, Color defaultColor) {
+    for (int i = 0; i < ROWS; i++) {
+        for (int j = 0; j < COLS; j++) {
+            if (hoverX == i && hoverY == j) {
+                // Seçili (hover) olan hücrenin rengi
+                platform[i][j].color = ColorBrightness(WHITE, 0.8f);
+            } else {
+                // Normal hücrelerin rengi
+                platform[i][j].color = defaultColor;
+            }
+        }
+    }
+}
