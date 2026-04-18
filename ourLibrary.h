@@ -24,5 +24,7 @@ void InitGameGrid(GridCell platform[ROWS][COLS], float startX, float startY, flo
 void InitWaitArea(GridCell waitSlots[], HexStack activeHexagons[], float screenWidth, float screenHeight, float hexRadius);
 void DrawGameGrid(GridCell platform[ROWS][COLS]);
 void DrawWaitArea(GridCell waitSlots[], HexStack activeHexagons[]);
+void UpdateHoveredCell(GridCell platform[ROWS][COLS], float radius, int *outHoverX, int *outHoverY);
+void UpdateCellColors(GridCell platform[ROWS][COLS], int hoverX, int hoverY, Color defaultColor);
 
 #endif
