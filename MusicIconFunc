@@ -11,4 +11,4 @@ Music AddMusic(const char* FileName){
     return music;
 }
 //Can be used in that way : Texture2D PauseIcon = LoadIcon("icons/Pause.png",40,40);
-                          :Music BackGroundMusic = AddMusic("Music/Deliberate Thought.mp3");
+                          : Music BackGroundMusic = AddMusic("Music/Deliberate Thought.mp3");
