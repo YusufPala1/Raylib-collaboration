@@ -18,6 +18,7 @@ void InitGameGrid(GridCell platform[ROWS][COLS], float startX, float startY, flo
             platform[y][x].radius = hexRadius;
             platform[y][x].color = (Color){235, 235, 235, 255};
             platform[y][x].isSelected=false;
+           
         }
     }
 }
@@ -176,3 +177,76 @@ void CheckClicked(GridCell platform[ROWS][COLS], int *outHoverX, int *outHoverY,
     }
 
 }
+void HandleHoverSound(GridCell platform[ROWS][COLS], float radius, int *lastX, int *lastY, Sound hoverSound)
+
+
+{
+    Vector2 mouse = GetMousePosition();
+
+    int currentX = -1;
+    int currentY = -1;
+
+    for (int y = 0; y < ROWS; y++) {
+        for (int x = 0; x < COLS; x++) {
+
+            if (CheckCollisionPointCircle(mouse, platform[y][x].position, radius)) {
+                currentX = y;
+                currentY = x;
+            }
+        }
+    }
+
+    // yeni hücreye girince ses çal
+    if (currentX != -1 && currentY != -1)
+    {
+        if (currentX != *lastX || currentY != *lastY)
+        {
+            PlaySound(hoverSound);
+
+            *lastX = currentX;
+            *lastY = currentY;
+        }
+    }
+    else
+    {
+        *lastX = -1;
+        *lastY = -1;
+    }
+}
+void PlayPause(Color *playColor,Color *pauseColor,bool IsMusicPlay,Rectangle PlayIconBounds,Rectangle PauseIconBounds,Music music){
+    if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)!=0){
+            if(CheckCollisionPointRec(GetMousePosition(),PlayIconBounds)){
+                IsMusicPlay = true;
+                ResumeMusicStream(music);
+                *playColor = RED;
+                *pauseColor = GRAY;
+            }
+            else if(CheckCollisionPointRec(GetMousePosition(),PauseIconBounds)){
+                IsMusicPlay = false;
+                PauseMusicStream(music);
+                *playColor = GRAY;
+                *pauseColor = RED;
+            }
+        }
+
+}
+Texture2D LoadIcon(const char* FileName, int width, int height){
+    Image image= LoadImage(FileName);
+    ImageResize(&image,width,height);
+    Texture2D texture = LoadTextureFromImage(image);
+    UnloadImage(image);
+    return texture;
+}
+Music AddMusic(const char* FileName){
+    Music music = LoadMusicStream(FileName);
+    PlayMusicStream(music);
+    
+    return music;
+}
+Sound AddSound(const char* FileName){
+
+    Sound sound = LoadSound(FileName);
+    PlaySound(sound);
+    return sound;
+}
+
