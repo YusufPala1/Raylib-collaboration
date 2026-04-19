@@ -10,5 +10,36 @@ Music AddMusic(const char* FileName){
     PlayMusicStream(music);
     return music;
 }
+-----------------AN EXAPMLE---------------------------
 //Can be used in that way : Texture2D PauseIcon = LoadIcon("icons/Pause.png",40,40);
                           : Music BackGroundMusic = AddMusic("Music/Deliberate Thought.mp3");
+-----------------HOW THEY WORK----------------------------
+if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)!=0){
+            if(CheckCollisionPointRec(MousePos,PlayIconBounds)){
+                IsMusicPlay = true;
+                ResumeMusicStream(BackGroundMusic);
+                playColor = RED;
+                pauseColor = GRAY;
+            }
+            else if(CheckCollisionPointRec(MousePos,PauseIconBounds)){
+                IsMusicPlay = false;
+                playColor = GRAY;
+                pauseColor = RED;
+            }
+        }
+--------------------POSITION STRUCTS----------------------
+    Rectangle PlayIconBounds = {
+        PlayIconPos.x,
+        PlayIconPos.y,
+        (float)PlayIcon.width,
+        (float)PlayIcon.height
+    };
+    Rectangle PauseIconBounds = {
+        PauseIconPos.x,
+        PauseIconPos.y,
+        (float)PauseIcon.width,
+        (float)PauseIcon.height
+    };
+----------------AN EXAMPLE FOR ICON WORK--------------------
+DrawTexture(PlayIcon,5,905,playColor);
+            DrawTexture(PauseIcon,35,905,pauseColor);
