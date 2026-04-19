@@ -1,0 +1,12 @@
+Texture2D LoadIcon(const char* FileName, int width, int height){
+    Image image= LoadImage(FileName);
+    ImageResize(&image,width,height);
+    Texture2D texture = LoadTextureFromImage(image);
+    UnloadImage(image);
+    return texture;
+}
+Music AddMusic(const char* FileName){
+    Music music = LoadMusicStream(FileName);
+    PlayMusicStream(music);
+    return music;
+}
