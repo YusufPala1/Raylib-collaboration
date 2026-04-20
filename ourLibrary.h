@@ -28,11 +28,10 @@ void DrawGameGrid(GridCell platform[ROWS][COLS]);
 void DrawWaitArea(GridCell waitSlots[], HexStack activeHexagons[]);
 void UpdateHoveredCell(GridCell platform[ROWS][COLS], float radius, int *outHoverX, int *outHoverY);
 void UpdateCellColors(GridCell platform[ROWS][COLS], int hoverX, int hoverY, Color defaultColor);
-void CheckClicked(GridCell platform[ROWS][COLS], int *outHoverX, int *outHoverY,float radius);
 void HandleHoverSound(GridCell platform[ROWS][COLS], float radius, int *lastX, int *lastY, Sound hoverSound);
 Texture2D LoadIcon(const char* FileName, int width, int height);
 Music AddMusic(const char* FileName);
-Sound AddSound(const char* FileName);
 void PlayPause(Color *playColor,Color *pauseColor,bool IsMusicPlay,Rectangle PlayIconBounds,Rectangle PauseIconBounds,Music music);
-
+void TimedMessage(const char *Message,Color MessageColor,int FontSize,int PosX,int PosY,float Time,float *MessageTimer);
+void CheckGridClick(GridCell platform[ROWS][COLS], int outHoverX, int outHoverY, float *MessageTimer);
 #endif
