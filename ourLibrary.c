@@ -79,61 +79,39 @@ void DrawGameGrid(GridCell platform[ROWS][COLS]){
         }
     }
 }
-void DrawWaitArea(GridCell waitSlots[], HexStack activeHexagons[]){
-    
-    // WAIT AREA 
-        for (int i = 0; i < 3; i++) {
+void DrawWaitArea(GridCell waitSlots[], HexStack activeHexagons[]) {
+    for (int i = 0; i < 3; i++) {
+        Vector2 p = waitSlots[i].position;
 
-            Vector2 p = waitSlots[i].position;
+        // Yuvayı (Slot) çiz (Siyah hat yerine yumuşak gri)
+        DrawPoly(p, 6, waitSlots[i].radius, 90, (Color){80, 80, 80, 255});
 
-            // shadow
-            DrawPoly((Vector2){p.x+6, p.y+10}, 6, waitSlots[i].radius, 90, (Color){0,0,0,120});
+        if (activeHexagons[i].isActive) {
+            int stackSize = 5;      
+            float thickness = 4.0f; 
+            // Altıgenleri biraz daha büyük çizmek için radius çarpanı ekledik (1.1f)
+            float currentRadius = waitSlots[i].radius * 1.1f; 
 
-            // depth
-            DrawPoly((Vector2){p.x, p.y+5}, 6, waitSlots[i].radius, 90, (Color){60,60,60,255});
+            for (int s = 0; s < stackSize; s++) {
+                Vector2 currentPos = { p.x, p.y - (s * thickness) };
 
-            // main
-            DrawPoly(p, 6, waitSlots[i].radius, 90, waitSlots[i].color);
+                //- SİYAH ÇİZGİLERİ KALDIRAN RENKLER ---
+                // Yan yüzey için siyah yerine ana rengin koyusu:
+                Color sideColor = ColorBrightness(activeHexagons[i].color, -0.4f); 
+                
+                // 1. Yan yüzeyi çiz (Sert çizgi yok, sadece dolgu!)
+                DrawPoly((Vector2){currentPos.x, currentPos.y + 2}, 6, currentRadius, 90, sideColor);
 
-            DrawPolyLinesEx(p, 6, waitSlots[i].radius, 90, 2.0f, BLACK);
+                // 2. Üst yüzeyi çiz
+                DrawPoly(currentPos, 6, currentRadius, 90, activeHexagons[i].color);
 
-            if (activeHexagons[i].isActive) {
-
-                Vector2 baseHexPos = {
-                    p.x + activeHexagons[i].offset.x,
-                    p.y + activeHexagons[i].offset.y
-                };
-
-                int stackSize = 3;
-
-                for (int s = 0; s < stackSize; s++) {
-
-                    Vector2 currentLayerPos = { baseHexPos.x, baseHexPos.y - (s * 6.0f) };
-
-                    Color darkColor = {
-                        activeHexagons[i].color.r / 2,
-                        activeHexagons[i].color.g / 2,
-                        activeHexagons[i].color.b / 2,
-                        255
-                    };
-
-                    // shadow
-                    DrawPoly((Vector2){currentLayerPos.x+4, currentLayerPos.y+6}, 6, waitSlots[i].radius - 2.0f, 90, darkColor);
-
-                    // main
-                    DrawPoly(currentLayerPos, 6, waitSlots[i].radius - 2.0f, 90, activeHexagons[i].color);
-
-                    DrawPolyLinesEx(
-                        currentLayerPos,
-                        6,
-                        waitSlots[i].radius - 2.0f,
-                        90,
-                        1.2f,
-                        RAYWHITE
-                    );
+                // 3. SADECE EN ÜST KATMANA İNCE BİR HAT (Siyah değil, beyazımsı)
+                if (s == stackSize - 1) {
+                    DrawPolyLinesEx(currentPos, 6, currentRadius, 90, 1.0f, Fade(RAYWHITE, 0.4f));
                 }
             }
         }
+    }
 }
 void UpdateCellColors(GridCell platform[ROWS][COLS], int hoverX, int hoverY, Color defaultColor) {
     
@@ -266,4 +244,3 @@ Music AddMusic(const char* FileName){
     
     return music;
 }
-
