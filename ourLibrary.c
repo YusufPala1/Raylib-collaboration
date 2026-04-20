@@ -1,5 +1,12 @@
 #include "ourLibrary.h"
+void TimedMessage(const char *Message,Color MessageColor,int FontSize,int PosX,int PosY,float Time,float *MessageTimer){
+    
+    if(*MessageTimer<=Time){
+        *MessageTimer+=GetFrameTime();
+        DrawText(Message,PosX,PosY,FontSize,MessageColor);
+    }
 
+}
 void InitGameGrid(GridCell platform[ROWS][COLS], float startX, float startY, float hexSpacingX, float hexSpacingY, float hexRadius){
 
 // GRID oluşturma
@@ -163,23 +170,39 @@ void UpdateHoveredCell(GridCell platform[ROWS][COLS], float radius, int *outHove
         }
     }
 }
-void CheckClicked(GridCell platform[ROWS][COLS], int *outHoverX, int *outHoverY,float radius){
+void CheckGridClick(GridCell platform[ROWS][COLS], int outHoverX, int outHoverY, float *MessageTimer)
+{
+    if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON))
+    {
+        if (outHoverX != -1 && outHoverY != -1)
+        {
+            // DURUM 1: Hücre zaten seçili mi?
+            if (platform[outHoverX][outHoverY].isSelected == true)
+            {
+                // Zaten seçili, uyarıyı tetikle
+                *MessageTimer = 0.0f;
+            }
+            // DURUM 2: Hücre seçili değil, şimdi seç
+            else 
+            {
+                platform[outHoverX][outHoverY].isSelected = true;
+                // İstersen burada yerleştirme sesini (ClickSound) çalabilirsin
+            }
     
-    UpdateHoveredCell(platform,radius,outHoverX,outHoverY);
-    if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)!=0){
-        if (*outHoverX != -1 && *outHoverY != -1) {
-            platform[*outHoverX][*outHoverY].isSelected=true;
             
         }
     }
-    else if(IsMouseButtonPressed(MOUSE_BUTTON_RIGHT)!=0 && IsKeyDown(KEY_LEFT_CONTROL)!=0&&IsKeyDown(KEY_LEFT_SHIFT)!=0){
-        platform[*outHoverX][*outHoverY].isSelected=false;
+    if (IsMouseButtonPressed(MOUSE_RIGHT_BUTTON))
+    {
+        if (outHoverX != -1 && outHoverY != -1)
+        {
+            platform[outHoverX][outHoverY].isSelected = false;
+            
+            
+        }
     }
-
 }
 void HandleHoverSound(GridCell platform[ROWS][COLS], float radius, int *lastX, int *lastY, Sound hoverSound)
-
-
 {
     Vector2 mouse = GetMousePosition();
 
@@ -242,11 +265,5 @@ Music AddMusic(const char* FileName){
     PlayMusicStream(music);
     
     return music;
-}
-Sound AddSound(const char* FileName){
-
-    Sound sound = LoadSound(FileName);
-    PlaySound(sound);
-    return sound;
 }
 
