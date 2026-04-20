@@ -1,21 +1,28 @@
+#include<stdio.h>
 #include "raylib.h"
 #include "ourLibrary.h"
+
 
 int main(void)
 {
     int screenWidth = 1700;
     int screenHeight = 950;
-
+    
     SetConfigFlags(FLAG_MSAA_4X_HINT);
     InitWindow(screenWidth, screenHeight, "Hexa Sort - Platform");
     InitAudioDevice();   
     
-    Sound hoverSound = AddSound("audio\\hover.wav.mp3");
-    Music BackGroundMusic = AddMusic("audio\\Snowman.mp3");
+    Sound hoverSound = LoadSound("SoundEffects\\HoverSound.mp3");
+    Sound ClickSound = LoadSound("SoundEffects\\drop_004.mp3");
+    Sound UnClickSound = LoadSound("SoundEffects\\drop_002.mp3");
+    Music BackGroundMusic = AddMusic("Music\\Snowman.mp3");
     
-    SetSoundVolume(hoverSound, 0.075f);
+    SetSoundVolume(hoverSound, 0.1f);
+    SetSoundVolume(ClickSound,1);
+    SetSoundVolume(UnClickSound,1);
     SetMusicVolume(BackGroundMusic, 0.5f);
 
+    float MessageTimer = 10.0f;
 
     float gameAreaHeight = screenHeight * 0.65f;
     float padding = 0.15f;
@@ -60,10 +67,10 @@ int main(void)
     Vector2 PauseIconPos={35,905};
 
     Color playColor = GRAY;
-    Color pauseColor =GRAY;
+    Color pauseColor = GRAY;
 
-    Texture2D PlayIcon= LoadIcon("icon\\play.png",40,40);
-    Texture2D PauseIcon= LoadIcon("icon\\pause.png",40,40);
+    Texture2D PlayIcon= LoadIcon("icons\\play4.png",35,35);
+    Texture2D PauseIcon= LoadIcon("icons\\pause4.png",35,35);
 
     bool IsMusicPlay = false;
 
@@ -83,28 +90,30 @@ int main(void)
     while (!WindowShouldClose())
     {
         UpdateHoveredCell(platform,hexRadius,&hoverX,&hoverY);
-        
-        UpdateMusicStream(BackGroundMusic);
 
+        UpdateMusicStream(BackGroundMusic);
+        
         PlayPause(&playColor,&pauseColor,IsMusicPlay,PlayIconBounds,PauseIconBounds,BackGroundMusic);
 
         BeginDrawing();
-       
-        ClearBackground(LIGHTGRAY);
+            
+            ClearBackground(LIGHTGRAY);
 
-        DrawTexture(PlayIcon,5,905,playColor);
+            DrawTexture(PlayIcon,5,905,playColor);
 
-        DrawTexture(PauseIcon,35,905,pauseColor);
+            DrawTexture(PauseIcon,42,905,pauseColor);
 
-        CheckClicked(platform,&hoverX,&hoverY,hexRadius);
-        
-        UpdateCellColors(platform,hoverX,hoverY,GridColor);
-        
-        DrawGameGrid(platform);
+            CheckGridClick(platform,hoverX,hoverY,&MessageTimer);
 
-        DrawWaitArea(waitSlots, activeHexagons);
-        
-        HandleHoverSound(platform, hexRadius, &lastHoveredX, &lastHoveredY, hoverSound);
+            UpdateCellColors(platform,hoverX,hoverY,GridColor);
+
+            TimedMessage("This place is already occupied!",RED,25,50,50,3.0f,&MessageTimer);
+
+            DrawGameGrid(platform);
+
+            DrawWaitArea(waitSlots, activeHexagons);
+            
+            HandleHoverSound(platform, hexRadius, &lastHoveredX, &lastHoveredY, hoverSound);
 
         EndDrawing();
     }
@@ -112,4 +121,3 @@ int main(void)
     CloseWindow();
     return 0;
 }
-
