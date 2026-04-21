@@ -53,6 +53,9 @@ void InitWaitArea(GridCell waitSlots[], HexStack activeHexagons[], float screenW
         activeHexagons[i].color = waitColors[i];
         activeHexagons[i].offset = (Vector2){ 0, -hexRadius * 0.2f };
     }
+    for (int i = 0; i < 3; i++) {
+        activeHexagons[i].isSelected = false; 
+    }
     
 }
 void DrawGameGrid(GridCell platform[ROWS][COLS]){
@@ -231,19 +234,6 @@ void PlayPause(Color *playColor,Color *pauseColor,bool IsMusicPlay,Rectangle Pla
         }
 
 }
-Texture2D LoadIcon(const char* FileName, int width, int height){
-    Image image= LoadImage(FileName);
-    ImageResize(&image,width,height);
-    Texture2D texture = LoadTextureFromImage(image);
-    UnloadImage(image);
-    return texture;
-}
-Music AddMusic(const char* FileName){
-    Music music = LoadMusicStream(FileName);
-    PlayMusicStream(music);
-    
-    return music;
-}
 void CheckSelectWaitSlots(GridCell waitSlots[], HexStack activeHexagons[], int* selectedSlotIndex, float thickness)
 {
     if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON))
@@ -288,4 +278,16 @@ void WindowLines(Rectangle WINDOWBORDERS,float roundness,int segments,Color colo
     if(*IsMenuOpen==true){
         DrawRectangleRoundedLines(WINDOWBORDERS,roundness,segments,color);
     }
+}
+Texture2D LoadIcon(const char* FileName, int width, int height){
+    Image image= LoadImage(FileName);
+    ImageResize(&image,width,height);
+    Texture2D texture = LoadTextureFromImage(image);
+    UnloadImage(image);
+    return texture;
+}
+Music AddMusic(const char* FileName){
+    Music music = LoadMusicStream(FileName);
+    PlayMusicStream(music);
+    return music;
 }
