@@ -11,20 +11,20 @@ int main(void)
     SetConfigFlags(FLAG_MSAA_4X_HINT);
     InitWindow(screenWidth, screenHeight, "Hexa Sort - Platform");
     InitAudioDevice();   
-
     
-
-    Sound hoverSound = LoadSound("SoundEffects\\HoverSound.mp3");
-    Sound ClickSound = LoadSound("SoundEffects\\drop_004.mp3");
-    Sound UnClickSound = LoadSound("SoundEffects\\drop_002.mp3");
-    Music BackGroundMusic = AddMusic("Music\\Snowman.mp3");
+    Sound hoverSound = LoadSound("audio\\hover.mp3");
+    //Sound ClickSound = LoadSound("SoundEffects\\drop_004.mp3");
+    //Sound UnClickSound = LoadSound("SoundEffects\\drop_002.mp3");
+    Music BackGroundMusic = AddMusic("audio\\Snowman.mp3");
     
     SetSoundVolume(hoverSound, 0.1f);
-    SetSoundVolume(ClickSound,1);
-    SetSoundVolume(UnClickSound,1);
+    //SetSoundVolume(ClickSound,1);
+    //SetSoundVolume(UnClickSound,1);
     SetMusicVolume(BackGroundMusic, 0.5f);
 
+
     float MessageTimer = 10.0f;
+
 
     float gameAreaHeight = screenHeight * 0.65f;
     float padding = 0.15f;
@@ -32,23 +32,25 @@ int main(void)
     float usableWidth = screenWidth * (1.0f - padding);
     float usableHeight = gameAreaHeight * (1.0f - padding);
 
-    float hexRadiusX = usableWidth / (COLS * 1.8f);
-    float hexRadiusY = usableHeight / (ROWS * 1.5f);
-    float hexRadius = (hexRadiusX < hexRadiusY ? hexRadiusX : hexRadiusY);
+    float hexRadiusX = usableWidth / (COLS * 2.5f);
+    float hexRadiusY = usableHeight / (ROWS * 2.2f);
+    float hexRadius = (hexRadiusX < hexRadiusY ? hexRadiusX : hexRadiusY)*1.2;
 
-    float hexSpacingX = hexRadius * 1.65f;
-    float hexSpacingY = hexRadius * 1.4f;
+   
+
+    float hexSpacingX = hexRadius * 1.51f;
+    float hexSpacingY = hexRadius * 1.795f;
 
     GridCell platform[ROWS][COLS];
     
     Color GridColor = (Color){235, 235, 235, 255};
+    
 
-    float gridWidth = COLS * hexSpacingX;
-    float gridHeight = ROWS * hexSpacingY;
+    float gridWidth = (COLS - 1) * hexSpacingX;
+    float gridHeight = (ROWS - 1) * hexSpacingY + hexSpacingY / 2.0f;
 
     float startX = (screenWidth - gridWidth) / 2.0f;
-    float startY = ((gameAreaHeight - gridHeight) / 2.0f) + (screenHeight * 0.05f);
-    
+    float startY = (screenHeight * 0.40f) - (gridHeight / 2.0f);
 
     InitGameGrid(platform, startX, startY, hexSpacingX, hexSpacingY, hexRadius);
 
@@ -65,17 +67,20 @@ int main(void)
     int lastHoveredX = -1;
     int lastHoveredY = -1;
 
-    int selectedSlotIndex = -1;
-    float thickness = 5.0f; 
+     int selectedSlotIndex = -1;
+    float thickness = 5.0f;
 
     Vector2 PlayIconPos={5,905};
     Vector2 PauseIconPos={35,905};
 
     Color playColor = GRAY;
     Color pauseColor = GRAY;
+    
+    Texture2D hexaIcon = LoadIcon("icon\\3dhexagon.png", (int)(hexRadius * 2.0f), (int)(hexRadius * 1.8f));
+    
+    Texture2D PlayIcon= LoadIcon("icon\\play.png",35,35);
+    Texture2D PauseIcon= LoadIcon("icon\\pause.png",35,35);
 
-    Texture2D PlayIcon= LoadIcon("icons\\play4.png",35,35);
-    Texture2D PauseIcon= LoadIcon("icons\\pause4.png",35,35);
     bool IsMusicPlay = false;
 
     Rectangle PlayIconBounds = {
@@ -114,17 +119,18 @@ int main(void)
             UpdateCellColors(platform,hoverX,hoverY,GridColor);
 
             TimedMessage("This place is already occupied!",RED,25,50,50,3.0f,&MessageTimer);
+
+            DrawGameGrid(platform, hexaIcon);
+
+            DrawWaitArea(waitSlots, activeHexagons,hexaIcon,&selectedSlotIndex,thickness);
             
-            DrawGameGrid(platform);
-
-            DrawWaitArea(waitSlots, activeHexagons,&selectedSlotIndex,thickness);
-
             DrawCircleToSelect(waitSlots,activeHexagons,thickness);
-            
+
             HandleHoverSound(platform, hexRadius, &lastHoveredX, &lastHoveredY, hoverSound);
 
         EndDrawing();
     }
+     UnloadTexture(hexaIcon);
 
     CloseWindow();
     return 0;
