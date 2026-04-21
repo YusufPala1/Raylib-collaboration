@@ -1,4 +1,5 @@
 #include "ourLibrary.h"
+
 void TimedMessage(const char *Message,Color MessageColor,int FontSize,int PosX,int PosY,float Time,float *MessageTimer){
     
     if(*MessageTimer<=Time){
@@ -32,12 +33,10 @@ void InitGameGrid(GridCell platform[ROWS][COLS], float startX, float startY, flo
 void InitWaitArea(GridCell waitSlots[], HexStack activeHexagons[], float screenWidth, float screenHeight, float hexRadius){
      
     // WAIT SLOTS
-     float waitSlotGap = hexRadius * 3.0f;
+    float waitSlotGap = hexRadius * 4.5f;
     float totalWidth = 2 * waitSlotGap;
-
     float waitSlotStartX = (screenWidth - totalWidth) / 2.0f;
     float waitSlotY = screenHeight * 0.82f;
-
     for (int i = 0; i < 3; i++) {
         waitSlots[i].position = (Vector2){
             waitSlotStartX + (i * waitSlotGap),
@@ -54,6 +53,7 @@ void InitWaitArea(GridCell waitSlots[], HexStack activeHexagons[], float screenW
         activeHexagons[i].color = waitColors[i];
         activeHexagons[i].offset = (Vector2){ 0, -hexRadius * 0.2f };
     }
+    
 }
 void DrawGameGrid(GridCell platform[ROWS][COLS]){
     // GRID  (2.5D)
@@ -79,20 +79,20 @@ void DrawGameGrid(GridCell platform[ROWS][COLS]){
         }
     }
 }
-void DrawWaitArea(GridCell waitSlots[], HexStack activeHexagons[]) {
+void DrawWaitArea(GridCell waitSlots[], HexStack activeHexagons[],int *selectedSlotIndex,float thickness) {
     for (int i = 0; i < 3; i++) {
         Vector2 p = waitSlots[i].position;
-
+        
         // Yuvayı (Slot) çiz (Siyah hat yerine yumuşak gri)
         DrawPoly(p, 6, waitSlots[i].radius, 90, (Color){80, 80, 80, 255});
 
         if (activeHexagons[i].isActive) {
-            int stackSize = 5;      
-            float thickness = 4.0f; 
+            waitSlots[i].stackSize = 10;      
+            
             // Altıgenleri biraz daha büyük çizmek için radius çarpanı ekledik (1.1f)
             float currentRadius = waitSlots[i].radius * 1.1f; 
 
-            for (int s = 0; s < stackSize; s++) {
+            for (int s = 0; s < waitSlots->stackSize; s++) {
                 Vector2 currentPos = { p.x, p.y - (s * thickness) };
 
                 //- SİYAH ÇİZGİLERİ KALDIRAN RENKLER ---
@@ -106,7 +106,7 @@ void DrawWaitArea(GridCell waitSlots[], HexStack activeHexagons[]) {
                 DrawPoly(currentPos, 6, currentRadius, 90, activeHexagons[i].color);
 
                 // 3. SADECE EN ÜST KATMANA İNCE BİR HAT (Siyah değil, beyazımsı)
-                if (s == stackSize - 1) {
+                if (s == waitSlots->stackSize - 1) {
                     DrawPolyLinesEx(currentPos, 6, currentRadius, 90, 1.0f, Fade(RAYWHITE, 0.4f));
                 }
             }
@@ -243,4 +243,49 @@ Music AddMusic(const char* FileName){
     PlayMusicStream(music);
     
     return music;
+}
+void CheckSelectWaitSlots(GridCell waitSlots[], HexStack activeHexagons[], int* selectedSlotIndex, float thickness)
+{
+    if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON))
+    {
+        for (int i = 0; i < 3; i++)
+        {
+            // ÇİZİM İLE AYNI FORMÜLÜ KULLANIYORUZ:
+            // Yığının en üstündeki altıgenin Y koordinatı = Y - ( (Toplam - 1) * thickness )
+            float topStackY = waitSlots[i].position.y - ((waitSlots[i].stackSize - 1) * thickness);
+            Vector2 hitboxCenter = { waitSlots[i].position.x, topStackY };
+
+            if (CheckCollisionPointCircle(GetMousePosition(), hitboxCenter, waitSlots[i].radius * 1.5f))
+            {
+                // Seçim mantığı aynı
+                for (int k = 0; k < 3; k++) activeHexagons[k].isSelected = false;
+                *selectedSlotIndex = i;
+                activeHexagons[i].isSelected = true;
+            }
+        }
+    }
+}
+void DrawCircleToSelect(GridCell waitSlots[], HexStack activeHexagons[], float thickness)
+{
+    for (int i = 0; i < 3; i++)
+    {
+        if (activeHexagons[i].isSelected)
+        {
+            float topStackY = waitSlots[i].position.y - ((waitSlots[i].stackSize - 1) * thickness);
+            Vector2 hitboxCenter = { waitSlots[i].position.x, topStackY };
+
+            float dotRadius = waitSlots[i].radius * 0.25f;
+            DrawCircleV(hitboxCenter, dotRadius, BLACK);
+        }
+    }
+}
+void MenuIconLines(Rectangle MenuIconBounds,bool *IsMenuOpen,Color color){
+    if(*IsMenuOpen==true){
+        DrawRectangleLines(MenuIconBounds.x,MenuIconBounds.y,MenuIconBounds.width,MenuIconBounds.height,color);
+    }
+}
+void WindowLines(Rectangle WINDOWBORDERS,float roundness,int segments,Color color,bool *IsMenuOpen){
+    if(*IsMenuOpen==true){
+        DrawRectangleRoundedLines(WINDOWBORDERS,roundness,segments,color);
+    }
 }
