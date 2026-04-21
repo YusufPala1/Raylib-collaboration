@@ -1,5 +1,4 @@
 #include "ourLibrary.h"
-
 void TimedMessage(const char *Message,Color MessageColor,int FontSize,int PosX,int PosY,float Time,float *MessageTimer){
     
     if(*MessageTimer<=Time){
@@ -15,12 +14,12 @@ void InitGameGrid(GridCell platform[ROWS][COLS], float startX, float startY, flo
         for (int x = 0; x < COLS; x++) {
 
             float xOffset = x * hexSpacingX;
-
-            if (y % 2 != 0) {
-                xOffset += hexSpacingX / 2.0f;
-            }
-
             float yOffset = y * hexSpacingY;
+
+             if (x % 2 != 0) {
+                yOffset += hexSpacingY / 2.0f;
+            }
+            
 
             platform[y][x].position = (Vector2){ startX + xOffset, startY + yOffset };
             platform[y][x].radius = hexRadius;
@@ -33,10 +32,12 @@ void InitGameGrid(GridCell platform[ROWS][COLS], float startX, float startY, flo
 void InitWaitArea(GridCell waitSlots[], HexStack activeHexagons[], float screenWidth, float screenHeight, float hexRadius){
      
     // WAIT SLOTS
-    float waitSlotGap = hexRadius * 4.5f;
+     float waitSlotGap = hexRadius * 3.0f;
     float totalWidth = 2 * waitSlotGap;
+
     float waitSlotStartX = (screenWidth - totalWidth) / 2.0f;
     float waitSlotY = screenHeight * 0.82f;
+
     for (int i = 0; i < 3; i++) {
         waitSlots[i].position = (Vector2){
             waitSlotStartX + (i * waitSlotGap),
@@ -56,61 +57,57 @@ void InitWaitArea(GridCell waitSlots[], HexStack activeHexagons[], float screenW
     for (int i = 0; i < 3; i++) {
         activeHexagons[i].isSelected = false; 
     }
-    
 }
-void DrawGameGrid(GridCell platform[ROWS][COLS]){
-    // GRID  (2.5D)
+void DrawGameGrid(GridCell platform[ROWS][COLS], Texture2D hexIcon) {
     for (int y = 0; y < ROWS; y++) {
         for (int x = 0; x < COLS; x++) {
             Vector2 p = platform[y][x].position;
-            // shadow (tek yönlü)
-            DrawPoly((Vector2){p.x + 6, p.y + 10}, 6, platform[y][x].radius, 90, (Color){120,120,120,120});
-            // depth (alt katman)
-            DrawPoly((Vector2){p.x, p.y + 5}, 6, platform[y][x].radius, 90, (Color){200,200,200,255});
-            // main
-            DrawPoly(p, 6, platform[y][x].radius, 90, platform[y][x].color);
-            // outline
-            DrawPolyLinesEx(
-                p,
-                6,
-                platform[y][x].radius,
-                90,
-                1.0f,
-                (Color){100,100,100,120}
-            );
             
+            // İkonu tam merkeze hizalamak için ofset hesaplaması
+            int iconX = (int)(p.x - (hexIcon.width / 2.0f));
+            int iconY = (int)(p.y - (hexIcon.height / 2.0f));
+
+            // Artık sivri DrawPoly YOK! Yumuşak dokumuzu kendi rengiyle çiziyoruz
+            DrawTexture(hexIcon, iconX, iconY, platform[y][x].color);
         }
     }
 }
-void DrawWaitArea(GridCell waitSlots[], HexStack activeHexagons[],int *selectedSlotIndex,float thickness) {
+void DrawWaitArea(GridCell waitSlots[], HexStack activeHexagons[],Texture2D hexIcon,int *selectedSlotIndex,float thickness){
     for (int i = 0; i < 3; i++) {
         Vector2 p = waitSlots[i].position;
-        
-        // Yuvayı (Slot) çiz (Siyah hat yerine yumuşak gri)
-        DrawPoly(p, 6, waitSlots[i].radius, 90, (Color){80, 80, 80, 255});
+
+        // 1. DÜZELTME: İkonun merkeze oturması için iconX ve iconY hesaplaması eklendi
+        int iconX = (int)(p.x - (hexIcon.width / 2.0f));
+        int iconY = (int)(p.y - (hexIcon.height / 2.0f));
+
+        // 2. DÜZELTME: platform[y][x] yerine waitSlots[i].color kullanıldı
+        // Alttaki boş bekleme yuvasını çiziyoruz
+        DrawTexture(hexIcon, iconX, iconY, waitSlots[i].color);
 
         if (activeHexagons[i].isActive) {
             waitSlots[i].stackSize = 10;      
             
-            // Altıgenleri biraz daha büyük çizmek için radius çarpanı ekledik (1.1f)
-            float currentRadius = waitSlots[i].radius * 1.1f; 
 
             for (int s = 0; s < waitSlots->stackSize; s++) {
                 Vector2 currentPos = { p.x, p.y - (s * thickness) };
-
-                //- SİYAH ÇİZGİLERİ KALDIRAN RENKLER ---
-                // Yan yüzey için siyah yerine ana rengin koyusu:
-                Color sideColor = ColorBrightness(activeHexagons[i].color, -0.4f); 
                 
-                // 1. Yan yüzeyi çiz (Sert çizgi yok, sadece dolgu!)
-                DrawPoly((Vector2){currentPos.x, currentPos.y + 2}, 6, currentRadius, 90, sideColor);
+                // Her katmanın X ve Y koordinatını kendi yüksekliğine göre hesaplıyoruz
+                int currentIconX = (int)(currentPos.x - (hexIcon.width / 2.0f));
+                int currentIconY = (int)(currentPos.y - (hexIcon.height / 2.0f));
 
-                // 2. Üst yüzeyi çiz
-                DrawPoly(currentPos, 6, currentRadius, 90, activeHexagons[i].color);
+                // Yan yüzey için siyah yerine ana rengin koyusu:
+                Color layerColor = activeHexagons[i].color; 
+                
+                if (s < waitSlots[i].stackSize - 1) {
+                    layerColor = ColorBrightness(activeHexagons[i].color, -0.4f); 
+                }
 
-                // 3. SADECE EN ÜST KATMANA İNCE BİR HAT (Siyah değil, beyazımsı)
-                if (s == waitSlots->stackSize - 1) {
-                    DrawPolyLinesEx(currentPos, 6, currentRadius, 90, 1.0f, Fade(RAYWHITE, 0.4f));
+                // 3. DÜZELTME: Sivri DrawPoly yerine, yumuşak PNG ikonumuzu (DrawTexture) çizdiriyoruz!
+                DrawTexture(hexIcon, currentIconX, currentIconY, layerColor);
+                
+                // İsteğe bağlı: Senin eklediğin o üst katman parlama efektini çizgilerle değil, yine iconla üstüne çok hafif beyazlık atarak yapabiliriz
+                if (s == waitSlots[i].stackSize - 1) {
+                   DrawTexture(hexIcon, currentIconX, currentIconY, Fade(RAYWHITE, 0.2f));
                 }
             }
         }
@@ -122,7 +119,7 @@ void UpdateCellColors(GridCell platform[ROWS][COLS], int hoverX, int hoverY, Col
         for (int j = 0; j < COLS; j++) {
             if (platform[i][j].isSelected) {
                 // 1. ÖNCELİK: Seçiliyse her zaman altın rengi (hover olsa bile değişmez)
-                platform[i][j].color = Fade(GOLD, 0.6f);
+                platform[i][j].color = ColorBrightness(GOLD, 0.6f);
             } 
             else if (hoverX == i && hoverY == j) {
                 // 2. ÖNCELİK: Seçili DEĞİLSE ve üzerine gelindiyse beyaz
@@ -234,7 +231,20 @@ void PlayPause(Color *playColor,Color *pauseColor,bool IsMusicPlay,Rectangle Pla
         }
 
 }
-void CheckSelectWaitSlots(GridCell waitSlots[], HexStack activeHexagons[], int* selectedSlotIndex, float thickness)
+Texture2D LoadIcon(const char* FileName, int width, int height){
+    Image image= LoadImage(FileName);
+    ImageResize(&image,width,height);
+    Texture2D texture = LoadTextureFromImage(image);
+    UnloadImage(image);
+    return texture;
+}
+Music AddMusic(const char* FileName){
+    Music music = LoadMusicStream(FileName);
+    PlayMusicStream(music);
+    
+    return music;
+}
+void CheckSelectWaitSlots(GridCell waitSlots[], HexStack activeHexagons[], int* selectedSlotIndex, float thickness) 
 {
     if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON))
     {
@@ -268,26 +278,4 @@ void DrawCircleToSelect(GridCell waitSlots[], HexStack activeHexagons[], float t
             DrawCircleV(hitboxCenter, dotRadius, BLACK);
         }
     }
-}
-void MenuIconLines(Rectangle MenuIconBounds,bool *IsMenuOpen,Color color){
-    if(*IsMenuOpen==true){
-        DrawRectangleLines(MenuIconBounds.x,MenuIconBounds.y,MenuIconBounds.width,MenuIconBounds.height,color);
-    }
-}
-void WindowLines(Rectangle WINDOWBORDERS,float roundness,int segments,Color color,bool *IsMenuOpen){
-    if(*IsMenuOpen==true){
-        DrawRectangleRoundedLines(WINDOWBORDERS,roundness,segments,color);
-    }
-}
-Texture2D LoadIcon(const char* FileName, int width, int height){
-    Image image= LoadImage(FileName);
-    ImageResize(&image,width,height);
-    Texture2D texture = LoadTextureFromImage(image);
-    UnloadImage(image);
-    return texture;
-}
-Music AddMusic(const char* FileName){
-    Music music = LoadMusicStream(FileName);
-    PlayMusicStream(music);
-    return music;
 }
