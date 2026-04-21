@@ -11,7 +11,9 @@ int main(void)
     SetConfigFlags(FLAG_MSAA_4X_HINT);
     InitWindow(screenWidth, screenHeight, "Hexa Sort - Platform");
     InitAudioDevice();   
+
     
+
     Sound hoverSound = LoadSound("SoundEffects\\HoverSound.mp3");
     Sound ClickSound = LoadSound("SoundEffects\\drop_004.mp3");
     Sound UnClickSound = LoadSound("SoundEffects\\drop_002.mp3");
@@ -63,6 +65,9 @@ int main(void)
     int lastHoveredX = -1;
     int lastHoveredY = -1;
 
+    int selectedSlotIndex = -1;
+    float thickness = 5.0f; 
+
     Vector2 PlayIconPos={5,905};
     Vector2 PauseIconPos={35,905};
 
@@ -71,7 +76,6 @@ int main(void)
 
     Texture2D PlayIcon= LoadIcon("icons\\play4.png",35,35);
     Texture2D PauseIcon= LoadIcon("icons\\pause4.png",35,35);
-
     bool IsMusicPlay = false;
 
     Rectangle PlayIconBounds = {
@@ -95,6 +99,8 @@ int main(void)
         
         PlayPause(&playColor,&pauseColor,IsMusicPlay,PlayIconBounds,PauseIconBounds,BackGroundMusic);
 
+        CheckSelectWaitSlots(waitSlots,activeHexagons,&selectedSlotIndex,thickness);
+
         BeginDrawing();
             
             ClearBackground(LIGHTGRAY);
@@ -108,10 +114,12 @@ int main(void)
             UpdateCellColors(platform,hoverX,hoverY,GridColor);
 
             TimedMessage("This place is already occupied!",RED,25,50,50,3.0f,&MessageTimer);
-
+            
             DrawGameGrid(platform);
 
-            DrawWaitArea(waitSlots, activeHexagons);
+            DrawWaitArea(waitSlots, activeHexagons,&selectedSlotIndex,thickness);
+
+            DrawCircleToSelect(waitSlots,activeHexagons,thickness);
             
             HandleHoverSound(platform, hexRadius, &lastHoveredX, &lastHoveredY, hoverSound);
 
