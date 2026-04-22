@@ -265,6 +265,16 @@ void CheckSelectWaitSlots(GridCell waitSlots[], HexStack activeHexagons[], int* 
             }
             
         }
+        if(IsMouseButtonPressed(MOUSE_BUTTON_RIGHT)!=0){
+        for(int i = 0;i<3;i++){
+            float topStackY = waitSlots[i].position.y - (( activeHexagons[i].stackSize - 1) * thickness);
+            Vector2 hitboxCenter = { waitSlots[i].position.x, topStackY };
+            if(CheckCollisionPointCircle(GetMousePosition(),hitboxCenter,waitSlots[i].radius*1.5f)){
+                *selectedSlotIndex=-1;
+                activeHexagons[i].isSelected=false;
+            }
+        }
+    }
     }
     if(IsMouseButtonPressed(MOUSE_BUTTON_RIGHT)!=0){
         for(;i<3;i++){
