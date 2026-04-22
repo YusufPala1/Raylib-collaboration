@@ -246,9 +246,10 @@ Music AddMusic(const char* FileName){
 }
 void CheckSelectWaitSlots(GridCell waitSlots[], HexStack activeHexagons[], int* selectedSlotIndex, float thickness) 
 {
+    int i = 0;
     if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON))
     {
-        for (int i = 0; i < 3; i++)
+        for (; i < 3; i++)
         {
             // ÇİZİM İLE AYNI FORMÜLÜ KULLANIYORUZ:
             // Yığının en üstündeki altıgenin Y koordinatı = Y - ( (Toplam - 1) * thickness )
@@ -261,6 +262,17 @@ void CheckSelectWaitSlots(GridCell waitSlots[], HexStack activeHexagons[], int* 
                 for (int k = 0; k < 3; k++) activeHexagons[k].isSelected = false;
                 *selectedSlotIndex = i;
                 activeHexagons[i].isSelected = true;
+            }
+            
+        }
+    }
+    if(IsMouseButtonPressed(MOUSE_BUTTON_RIGHT)!=0){
+        for(;i<3;i++){
+            float topStackY = waitSlots[i].position.y - ((waitSlots[i].stackSize - 1) * thickness);
+            Vector2 hitboxCenter = { waitSlots[i].position.x, topStackY };
+            if(CheckCollisionPointCircle(GetMousePosition(),hitboxCenter,waitSlots[i].radius*1.5f)){
+                *selectedSlotIndex=-1;
+                activeHexagons[i].isSelected=false;
             }
         }
     }
