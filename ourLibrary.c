@@ -152,7 +152,8 @@ void DrawWaitArea(GridCell waitSlots[], HexStack activeHexagons[],Texture2D hexI
             
 
             for (int s = 0; s < activeHexagons[i].stackSize; s++) {
-                Vector2 currentPos = { p.x, p.y - (s * thickness) };
+                float yOffset = s * 2.5f;   // sağa kayma miktarı
+                Vector2 currentPos = { p.x,  -yOffset + p.y - (s * thickness) };
                 
                 // Her katmanın X ve Y koordinatını kendi yüksekliğine göre hesaplıyoruz
                 int currentIconX = (int)(currentPos.x - (hexIcon.width / 2.0f));
@@ -162,7 +163,7 @@ void DrawWaitArea(GridCell waitSlots[], HexStack activeHexagons[],Texture2D hexI
                 Color layerColor = activeHexagons[i].color; 
                 
                 if (s < activeHexagons[i].stackSize - 1) {
-                    layerColor = ColorBrightness(activeHexagons[i].color, -0.4f); 
+                    layerColor = ColorBrightness(activeHexagons[i].color, -0.1f); 
                 }
 
                 // 3. DÜZELTME: Sivri DrawPoly yerine, yumuşak PNG ikonumuzu (DrawTexture) çizdiriyoruz!
