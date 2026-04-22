@@ -266,7 +266,7 @@ void HandleHoverSound(GridCell platform[ROWS][COLS], float radius, int *lastX, i
     // yeni hücreye girince ses çal
     if (currentX != -1 && currentY != -1)
     {
-        if (currentX != *lastX || currentY != *lastY)
+        if ((currentX != *lastX || currentY != *lastY)&&platform[currentX][currentY].isActive!=true)
         {
             PlaySound(hoverSound);
 
