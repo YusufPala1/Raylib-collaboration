@@ -3,6 +3,7 @@
 #include "ourLibrary.h"
 
 
+
 int main(void)
 {
     int screenWidth = 1700;
@@ -22,7 +23,6 @@ int main(void)
     //SetSoundVolume(UnClickSound,1);
     SetMusicVolume(BackGroundMusic, 0.5f);
 
-
     float MessageTimer = 10.0f;
 
 
@@ -34,9 +34,7 @@ int main(void)
 
     float hexRadiusX = usableWidth / (COLS * 2.5f);
     float hexRadiusY = usableHeight / (ROWS * 2.2f);
-    float hexRadius = (hexRadiusX < hexRadiusY ? hexRadiusX : hexRadiusY)*1.2;
-
-   
+    float hexRadius = (hexRadiusX < hexRadiusY ? hexRadiusX : hexRadiusY)*1.2; 
 
     float hexSpacingX = hexRadius * 1.51f;
     float hexSpacingY = hexRadius * 1.795f;
@@ -67,7 +65,7 @@ int main(void)
     int lastHoveredX = -1;
     int lastHoveredY = -1;
 
-     int selectedSlotIndex = -1;
+    int selectedSlotIndex = -1;
     float thickness = 5.0f;
 
     Vector2 PlayIconPos={5,905};
@@ -114,23 +112,29 @@ int main(void)
 
             DrawTexture(PauseIcon,42,905,pauseColor);
 
-            CheckGridClick(platform,hoverX,hoverY,&MessageTimer);
+            CheckGridClick(platform, hoverX, hoverY, &MessageTimer, activeHexagons,&selectedSlotIndex);
 
             UpdateCellColors(platform,hoverX,hoverY,GridColor);
 
             TimedMessage("This place is already occupied!",RED,25,50,50,3.0f,&MessageTimer);
 
-            DrawGameGrid(platform, hexaIcon);
+            DrawGameGrid(platform, hexaIcon,thickness);
 
             DrawWaitArea(waitSlots, activeHexagons,hexaIcon,&selectedSlotIndex,thickness);
             
             DrawCircleToSelect(waitSlots,activeHexagons,thickness);
 
+            RefillWaitSlots(activeHexagons,hexRadius);
+
             HandleHoverSound(platform, hexRadius, &lastHoveredX, &lastHoveredY, hoverSound);
 
         EndDrawing();
     }
-     UnloadTexture(hexaIcon);
+    UnloadTexture(PlayIcon);
+    UnloadTexture(PauseIcon);
+    UnloadSound(hoverSound);
+    UnloadMusicStream(BackGroundMusic);
+    CloseAudioDevice();
 
     CloseWindow();
     return 0;
