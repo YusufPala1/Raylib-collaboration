@@ -1,4 +1,5 @@
 #include "ourLibrary.h"
+
 void TimedMessage(const char *Message,Color MessageColor,int FontSize,int PosX,int PosY,float Time,float *MessageTimer){
     
     if(*MessageTimer<=Time){
@@ -25,6 +26,11 @@ void InitGameGrid(GridCell platform[ROWS][COLS], float startX, float startY, flo
             platform[y][x].radius = hexRadius;
             platform[y][x].color = (Color){235, 235, 235, 255};
             platform[y][x].isSelected=false;
+            // --- KRİTİK EKSİKLERİ BURAYA EKLİYORUZ ---
+            platform[y][x].isActive = false;   // 1. Başlangıçta tüm petekler BOŞ olmalı!
+            platform[y][x].stackSize = 0;      // 2. Başlangıçta hiçbir petekte katman (yığın) olmamalı!
+           
+            
            
         }
     }
@@ -48,27 +54,83 @@ void InitWaitArea(GridCell waitSlots[], HexStack activeHexagons[], float screenW
     }
 
     Color waitColors[3] = { RED, BLUE, ORANGE };
-
+      
     for (int i = 0; i < 3; i++) {
         activeHexagons[i].isActive = true;
         activeHexagons[i].color = waitColors[i];
         activeHexagons[i].offset = (Vector2){ 0, -hexRadius * 0.2f };
+        activeHexagons[i].stackSize = GetRandomValue(3,8);
+        
     }
     for (int i = 0; i < 3; i++) {
         activeHexagons[i].isSelected = false; 
     }
 }
-void DrawGameGrid(GridCell platform[ROWS][COLS], Texture2D hexIcon) {
-    for (int y = 0; y < ROWS; y++) {
-        for (int x = 0; x < COLS; x++) {
-            Vector2 p = platform[y][x].position;
-            
-            // İkonu tam merkeze hizalamak için ofset hesaplaması
-            int iconX = (int)(p.x - (hexIcon.width / 2.0f));
-            int iconY = (int)(p.y - (hexIcon.height / 2.0f));
+void RefillWaitSlots(HexStack activeHexagons[],float hexRadius){
+    Color waitColors[3] = { RED, BLUE, ORANGE };
+    int counter=0;
+    for(int k=0;k<3;k++){
+        if(activeHexagons[k].isActive==false){
+            counter++;
+        }
+    }
+    if(counter==3){
+        for(int i = 0;i<SLOTS;i++){       
+                activeHexagons[i].isActive = true;
+                activeHexagons[i].color = waitColors[i];
+                activeHexagons[i].offset = (Vector2){ 0, -hexRadius * 0.2f };
+                activeHexagons[i].stackSize = GetRandomValue(3,8);
+                activeHexagons[i].isSelected = false;
+        }
+    }
+}
+void DrawGameGrid(GridCell platform[ROWS][COLS], Texture2D hexIcon,float thickness) {
+    
 
-            // Artık sivri DrawPoly YOK! Yumuşak dokumuzu kendi rengiyle çiziyoruz
-            DrawTexture(hexIcon, iconX, iconY, platform[y][x].color);
+    // 1. Döngü: Satırları yukarıdan aşağıya (arkadan öne) doğru tarıyoruz
+    for (int y = 0; y < ROWS; y++) {
+        
+        // SİHİRLİ DOKUNUŞ: Aynı satırı 2 aşamada (pass) çizeceğiz.
+        // pass = 0 -> Önce ÇİFT sütunları (Yukarıda/Arkada olanlar) çizer.
+        // pass = 1 -> Sonra TEK sütunları (Aşağıda/Önde olanlar) çizer.
+        for (int pass = 0; pass < 2; pass++) {
+            
+            // Eğer pass 0 ise x 0'dan başlar (0,2,4..), pass 1 ise x 1'den başlar (1,3,5..)
+            for (int x = pass; x < COLS; x += 2) {
+                
+                Vector2 p = platform[y][x].position;
+                int iconX = (int)(p.x - (hexIcon.width / 2.0f));
+                int iconY = (int)(p.y - (hexIcon.height / 2.0f));
+
+                // 1. ZEMİNİ ÇİZME
+                Color baseColor = platform[y][x].color;
+                DrawTexture(hexIcon, iconX, iconY, baseColor);
+
+                // 2. YIĞINI (STACK) ÇİZME
+                if (platform[y][x].isActive) {
+                    int currentStackSize = platform[y][x].stackSize;
+
+                    for (int s = 0; s < currentStackSize; s++) {
+                        Vector2 currentPos = { p.x, p.y - (s * thickness) };
+                        int currentIconX = (int)(currentPos.x - (hexIcon.width / 2.0f));
+                        int currentIconY = (int)(currentPos.y - (hexIcon.height / 2.0f));
+
+                        Color layerColor = platform[y][x].color;
+
+                        if (s < currentStackSize - 1) {
+                            // Gölgelendirme (Derinlik hissi)
+                            layerColor = ColorBrightness(platform[y][x].color, -0.4f); 
+                        }
+
+                        DrawTexture(hexIcon, currentIconX, currentIconY, layerColor);
+
+                        // En üst katmana parlama
+                        if (s == currentStackSize - 1) {
+                            DrawTexture(hexIcon, currentIconX, currentIconY, Fade(RAYWHITE, 0.2f));
+                        }
+                    }
+                }
+            }
         }
     }
 }
@@ -82,13 +144,14 @@ void DrawWaitArea(GridCell waitSlots[], HexStack activeHexagons[],Texture2D hexI
 
         // 2. DÜZELTME: platform[y][x] yerine waitSlots[i].color kullanıldı
         // Alttaki boş bekleme yuvasını çiziyoruz
+        
         DrawTexture(hexIcon, iconX, iconY, waitSlots[i].color);
 
         if (activeHexagons[i].isActive) {
-            waitSlots[i].stackSize = 10;      
+                 
             
 
-            for (int s = 0; s < waitSlots->stackSize; s++) {
+            for (int s = 0; s < activeHexagons[i].stackSize; s++) {
                 Vector2 currentPos = { p.x, p.y - (s * thickness) };
                 
                 // Her katmanın X ve Y koordinatını kendi yüksekliğine göre hesaplıyoruz
@@ -98,15 +161,16 @@ void DrawWaitArea(GridCell waitSlots[], HexStack activeHexagons[],Texture2D hexI
                 // Yan yüzey için siyah yerine ana rengin koyusu:
                 Color layerColor = activeHexagons[i].color; 
                 
-                if (s < waitSlots[i].stackSize - 1) {
+                if (s < activeHexagons[i].stackSize - 1) {
                     layerColor = ColorBrightness(activeHexagons[i].color, -0.4f); 
                 }
 
                 // 3. DÜZELTME: Sivri DrawPoly yerine, yumuşak PNG ikonumuzu (DrawTexture) çizdiriyoruz!
                 DrawTexture(hexIcon, currentIconX, currentIconY, layerColor);
                 
+                
                 // İsteğe bağlı: Senin eklediğin o üst katman parlama efektini çizgilerle değil, yine iconla üstüne çok hafif beyazlık atarak yapabiliriz
-                if (s == waitSlots[i].stackSize - 1) {
+                if (s == activeHexagons[i].stackSize - 1) {
                    DrawTexture(hexIcon, currentIconX, currentIconY, Fade(RAYWHITE, 0.2f));
                 }
             }
@@ -114,20 +178,23 @@ void DrawWaitArea(GridCell waitSlots[], HexStack activeHexagons[],Texture2D hexI
     }
 }
 void UpdateCellColors(GridCell platform[ROWS][COLS], int hoverX, int hoverY, Color defaultColor) {
-    
-    for (int i = 0; i < ROWS; i++) {
-        for (int j = 0; j < COLS; j++) {
-            if (platform[i][j].isSelected) {
-                // 1. ÖNCELİK: Seçiliyse her zaman altın rengi (hover olsa bile değişmez)
-                platform[i][j].color = ColorBrightness(GOLD, 0.6f);
+    for (int y = 0; y < ROWS; y++) {
+        for (int x = 0; x < COLS; x++) {
+            
+            // KRİTİK KONTROL: Eğer bu peteğe bir yığın (stack) yerleştirilmişse
+            // rengine kesinlikle dokunmuyoruz ve döngünün bu adımını atlıyoruz!
+            if (platform[x][y].isActive == true) {
+                continue; 
+            }
+
+            // SADECE BOŞ PETEKLER İÇİN RENGİ GÜNCELLE:
+            // Eğer fare bu boş peteğin üzerindeyse (Hover efekti)
+            if (x == hoverX && y == hoverY) {
+                platform[x][y].color = LIGHTGRAY; // Fare üstündeyken biraz koyulaşsın
             } 
-            else if (hoverX == i && hoverY == j) {
-                // 2. ÖNCELİK: Seçili DEĞİLSE ve üzerine gelindiyse beyaz
-                platform[i][j].color = ColorBrightness(WHITE, 0.8f);
-            } 
+            // Eğer fare üzerinde değilse varsayılan petek rengini ver
             else {
-                // 3. ÖNCELİK: Hiçbiri değilse varsayılan
-                platform[i][j].color = defaultColor;
+                platform[x][y].color = defaultColor; 
             }
         }
     }
@@ -148,35 +215,34 @@ void UpdateHoveredCell(GridCell platform[ROWS][COLS], float radius, int *outHove
         }
     }
 }
-void CheckGridClick(GridCell platform[ROWS][COLS], int outHoverX, int outHoverY, float *MessageTimer)
-{
-    if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON))
-    {
-        if (outHoverX != -1 && outHoverY != -1)
-        {
-            // DURUM 1: Hücre zaten seçili mi?
-            if (platform[outHoverX][outHoverY].isSelected == true)
-            {
-                // Zaten seçili, uyarıyı tetikle
-                *MessageTimer = 0.0f;
+void CheckGridClick(GridCell platform[ROWS][COLS], int outHoverX, int outHoverY, float *MessageTimer, HexStack activeHexagons[], int *selectedSlotIndex) {
+    if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
+        if (outHoverX != -1 && outHoverY != -1) {
+            
+            // DURUM 1: Tıklanan grid peteği zaten dolu mu?
+            if (platform[outHoverX][outHoverY].isActive == true) {
+                // Zaten dolu, uyarı mesajını tetikle
+                *MessageTimer = 0.0f; 
             }
-            // DURUM 2: Hücre seçili değil, şimdi seç
-            else 
-            {
-                platform[outHoverX][outHoverY].isSelected = true;
-                // İstersen burada yerleştirme sesini (ClickSound) çalabilirsin
+            
+            // DURUM 2: Petek boş. Peki bekleme alanından bir yığın seçilmiş mi?
+            else if (*selectedSlotIndex != -1) { 
+                int idx = *selectedSlotIndex;
+
+                // 1. Bekleme alanındaki veriyi Grid'e kopyala
+                platform[outHoverX][outHoverY].isActive = true;
+                platform[outHoverX][outHoverY].color = activeHexagons[idx].color;
+                
+                // Eğer bekleme alanında stackSize ataması yaptıysan onu al, yoksa varsayılan katman sayısını (örn: 5) ver
+                platform[outHoverX][outHoverY].stackSize = activeHexagons[idx].stackSize;
+
+                // 2. Bekleme alanındaki o yığını (stack) tamamen boşalt
+                activeHexagons[idx].isActive = false; 
+                activeHexagons[idx].isSelected = false;
+                
+                // 3. Seçim değişkenini sıfırla (Artık elimizde altıgen yok)
+                *selectedSlotIndex = -1;
             }
-    
-            
-        }
-    }
-    if (IsMouseButtonPressed(MOUSE_RIGHT_BUTTON))
-    {
-        if (outHoverX != -1 && outHoverY != -1)
-        {
-            platform[outHoverX][outHoverY].isSelected = false;
-            
-            
         }
     }
 }
@@ -187,12 +253,12 @@ void HandleHoverSound(GridCell platform[ROWS][COLS], float radius, int *lastX, i
     int currentX = -1;
     int currentY = -1;
 
-    for (int y = 0; y < ROWS; y++) {
-        for (int x = 0; x < COLS; x++) {
+    for (int x = 0; x < ROWS; x++) {
+        for (int y = 0; y < COLS; y++) {
 
-            if (CheckCollisionPointCircle(mouse, platform[y][x].position, radius)) {
-                currentX = y;
-                currentY = x;
+            if (CheckCollisionPointCircle(mouse, platform[x][y].position, radius)) {
+                currentX = x;
+                currentY = y;
             }
         }
     }
@@ -215,7 +281,7 @@ void HandleHoverSound(GridCell platform[ROWS][COLS], float radius, int *lastX, i
     }
 }
 void PlayPause(Color *playColor,Color *pauseColor,bool IsMusicPlay,Rectangle PlayIconBounds,Rectangle PauseIconBounds,Music music){
-    if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)!=0){
+    if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){
             if(CheckCollisionPointRec(GetMousePosition(),PlayIconBounds)){
                 IsMusicPlay = true;
                 ResumeMusicStream(music);
@@ -246,39 +312,31 @@ Music AddMusic(const char* FileName){
 }
 void CheckSelectWaitSlots(GridCell waitSlots[], HexStack activeHexagons[], int* selectedSlotIndex, float thickness) 
 {
-    int i = 0;
+    
     if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON))
     {
-        for (; i < 3; i++)
+        
+        for (int i =0; i < 3; i++)
         {
-            // ÇİZİM İLE AYNI FORMÜLÜ KULLANIYORUZ:
-            // Yığının en üstündeki altıgenin Y koordinatı = Y - ( (Toplam - 1) * thickness )
-            float topStackY = waitSlots[i].position.y - ((waitSlots[i].stackSize - 1) * thickness);
-            Vector2 hitboxCenter = { waitSlots[i].position.x, topStackY };
+                if(activeHexagons[i].isActive==true){
+                // ÇİZİM İLE AYNI FORMÜLÜ KULLANIYORUZ:
+                // Yığının en üstündeki altıgenin Y koordinatı = Y - ( (Toplam - 1) * thickness )
+                float topStackY = waitSlots[i].position.y - ((activeHexagons[i].stackSize - 1) * thickness);
+                Vector2 hitboxCenter = { waitSlots[i].position.x, topStackY };
 
-            if (CheckCollisionPointCircle(GetMousePosition(), hitboxCenter, waitSlots[i].radius * 1.5f))
-            {
-                // Seçim mantığı aynı
-                for (int k = 0; k < 3; k++) activeHexagons[k].isSelected = false;
-                *selectedSlotIndex = i;
-                activeHexagons[i].isSelected = true;
+                if (CheckCollisionPointCircle(GetMousePosition(), hitboxCenter, waitSlots[i].radius * 1.5f))
+                {
+                    // Seçim mantığı aynı
+                    for (int k = 0; k < 3; k++) activeHexagons[k].isSelected = false;
+                    *selectedSlotIndex = i;
+                    activeHexagons[i].isSelected = true;
+                }
             }
-            
         }
-        if(IsMouseButtonPressed(MOUSE_BUTTON_RIGHT)!=0){
+    }
+     if(IsMouseButtonPressed(MOUSE_BUTTON_RIGHT)!=0){
         for(int i = 0;i<3;i++){
             float topStackY = waitSlots[i].position.y - (( activeHexagons[i].stackSize - 1) * thickness);
-            Vector2 hitboxCenter = { waitSlots[i].position.x, topStackY };
-            if(CheckCollisionPointCircle(GetMousePosition(),hitboxCenter,waitSlots[i].radius*1.5f)){
-                *selectedSlotIndex=-1;
-                activeHexagons[i].isSelected=false;
-            }
-        }
-    }
-    }
-    if(IsMouseButtonPressed(MOUSE_BUTTON_RIGHT)!=0){
-        for(;i<3;i++){
-            float topStackY = waitSlots[i].position.y - ((waitSlots[i].stackSize - 1) * thickness);
             Vector2 hitboxCenter = { waitSlots[i].position.x, topStackY };
             if(CheckCollisionPointCircle(GetMousePosition(),hitboxCenter,waitSlots[i].radius*1.5f)){
                 *selectedSlotIndex=-1;
@@ -293,11 +351,11 @@ void DrawCircleToSelect(GridCell waitSlots[], HexStack activeHexagons[], float t
     {
         if (activeHexagons[i].isSelected)
         {
-            float topStackY = waitSlots[i].position.y - ((waitSlots[i].stackSize - 1) * thickness);
+            float topStackY = waitSlots[i].position.y - ((activeHexagons[i].stackSize - 1) * thickness);
             Vector2 hitboxCenter = { waitSlots[i].position.x, topStackY };
 
             float dotRadius = waitSlots[i].radius * 0.25f;
-            DrawCircleV(hitboxCenter, dotRadius, BLACK);
+            DrawCircleV(hitboxCenter, dotRadius, ColorAlpha(WHITE,0.3f));
         }
     }
 }
