@@ -12,7 +12,7 @@ int main(void)
     SetConfigFlags(FLAG_MSAA_4X_HINT);
     InitWindow(screenWidth, screenHeight, "Hexa Sort - Platform");
     InitAudioDevice();   
-    
+    SetTargetFPS(60);
     Sound hoverSound = LoadSound("audio\\HoverSound.mp3");
     //Sound ClickSound = LoadSound("SoundEffects\\drop_004.mp3");
     //Sound UnClickSound = LoadSound("SoundEffects\\drop_002.mp3");
