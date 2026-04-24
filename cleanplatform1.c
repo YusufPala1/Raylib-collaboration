@@ -13,7 +13,7 @@ int main(void)
     InitWindow(screenWidth, screenHeight, "Hexa Sort - Platform");
     InitAudioDevice();   
     
-    Sound hoverSound = LoadSound("audio\\hover.mp3");
+    Sound hoverSound = LoadSound("audio\\HoverSound.mp3");
     //Sound ClickSound = LoadSound("SoundEffects\\drop_004.mp3");
     //Sound UnClickSound = LoadSound("SoundEffects\\drop_002.mp3");
     Music BackGroundMusic = AddMusic("audio\\Snowman.mp3");
@@ -119,11 +119,15 @@ int main(void)
 
         UpdateHoveredCell(platform,hexRadius,&hoverX,&hoverY);
 
+        // ---SÜRÜKLE VE BIRAK SİSTEMİ ---
+        HandleDragAndDrop(waitSlots, activeHexagons, platform, &selectedSlotIndex, thickness, hoverX, hoverY, &MessageTimer);
+        // ------------------------------------
+
         UpdateMusicStream(BackGroundMusic);
         
         PlayPause(&playColor,&pauseColor,IsMusicPlay,PlayIconBounds,PauseIconBounds,BackGroundMusic);
 
-        CheckSelectWaitSlots(waitSlots,activeHexagons,&selectedSlotIndex,thickness);
+        //CheckSelectWaitSlots(waitSlots,activeHexagons,&selectedSlotIndex,thickness);
 
         // --- UI ETKİLEŞİM (TIKLAMA) KONTROLLERİ ---
         if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
@@ -157,7 +161,7 @@ int main(void)
 
             DrawTexture(PauseIcon,42,905,pauseColor);
 
-            CheckGridClick(platform, hoverX, hoverY, &MessageTimer, activeHexagons,&selectedSlotIndex);
+           // CheckGridClick(platform, hoverX, hoverY, &MessageTimer, activeHexagons,&selectedSlotIndex);
 
             UpdateCellColors(platform,hoverX,hoverY,GridColor);
 
