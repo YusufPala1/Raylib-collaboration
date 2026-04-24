@@ -131,6 +131,13 @@ void DrawGameGrid(GridCell platform[ROWS][COLS], Texture2D hexIcon,float thickne
                         if (s == currentStackSize - 1) {
                             DrawTexture(hexIcon, currentIconX, currentIconY, Fade(RAYWHITE, 0.2f));
                         }
+                        DrawText(
+                        TextFormat("%d", currentStackSize),
+                        currentIconX + hexIcon.width/2 - 5,
+                        currentIconY + hexIcon.height/2 - 10,
+                        20,
+                        BLACK
+                        );
                     }
                 }
             }
@@ -179,6 +186,12 @@ void DrawWaitArea(GridCell waitSlots[], HexStack activeHexagons[], Texture2D hex
                 if (s == activeHexagons[i].stackSize - 1) {
                    DrawTexture(hexIcon, currentIconX, currentIconY, Fade(RAYWHITE, 0.2f));
                 }
+                DrawText(TextFormat("%d", activeHexagons[i].stackSize),
+                currentIconX + hexIcon.width/2 - 5,
+                currentIconY + hexIcon.height/2 - 10,
+                20,
+                BLACK
+                );
             }
         }
     }
