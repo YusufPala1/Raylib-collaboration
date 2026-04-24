@@ -23,8 +23,26 @@ int main(void)
     //SetSoundVolume(UnClickSound,1);
     SetMusicVolume(BackGroundMusic, 0.5f);
 
-    float MessageTimer = 10.0f;
+    Texture2D settingsIcon = LoadIcon("icon\\SettingIcon.png",60,60);
+    Texture2D VolumeIcon = LoadIcon("icon\\VolumeIcon.png",50,50);
+    Texture2D previousIcon = LoadIcon("icon\\previousIcon.png",50,50);
+    Texture2D vibrationIcon = LoadIcon("icon\\vibrationIcon.png",50,50);
+    Texture2D refreshIcon = LoadIcon("icon\\refreshIcon.png",50,50);
+    Texture2D hexagonnumberIcon = LoadIcon("icon\\hexagonnumberIcon.png",50,50);
+    
+    // 2. Menü durumunu tutacak değişken
+    bool isMenuOpen = false;
+    
+    // 3. Tıklama alanlarını (Hitbox) belirliyoruz
+    Rectangle settingsBtnBounds = { screenWidth - 80, 30, 60, 60 };
+    Rectangle soundBtnBounds = { screenWidth - 75, 100, 50, 50 }; 
+    Rectangle previousBtnBounds = { screenWidth - 75, 160, 50, 50 };  
+    Rectangle vibrationBtnBounds = { screenWidth - 75, 220, 50, 50 };
+    Rectangle refreshBtnBounds = { screenWidth - 75, 280, 50, 50 };
+    Rectangle hexagonnumberBtnBounds = { screenWidth - 75, 340, 50, 50 };
 
+
+    float MessageTimer = 10.0f;
 
     float gameAreaHeight = screenHeight * 0.65f;
     float padding = 0.15f;
@@ -60,6 +78,7 @@ int main(void)
     int hoverX = -1;
     int hoverY = -1;    
     
+
     SetTargetFPS(60);   
     
     int lastHoveredX = -1;
@@ -75,7 +94,6 @@ int main(void)
     Color pauseColor = GRAY;
     
     Texture2D hexaIcon = LoadIcon("icon\\3dhexagon.png", (int)(hexRadius * 2.0f), (int)(hexRadius * 1.8f));
-    
     Texture2D PlayIcon= LoadIcon("icon\\play.png",35,35);
     Texture2D PauseIcon= LoadIcon("icon\\pause.png",35,35);
 
@@ -96,6 +114,9 @@ int main(void)
 
     while (!WindowShouldClose())
     {
+
+        
+
         UpdateHoveredCell(platform,hexRadius,&hoverX,&hoverY);
 
         UpdateMusicStream(BackGroundMusic);
@@ -103,6 +124,30 @@ int main(void)
         PlayPause(&playColor,&pauseColor,IsMusicPlay,PlayIconBounds,PauseIconBounds,BackGroundMusic);
 
         CheckSelectWaitSlots(waitSlots,activeHexagons,&selectedSlotIndex,thickness);
+
+        // --- UI ETKİLEŞİM (TIKLAMA) KONTROLLERİ ---
+        if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
+            Vector2 mousePos = GetMousePosition();
+
+            // 1. Ayarlarikonuna tıklandı mı
+            if (CheckCollisionPointRec(mousePos, settingsBtnBounds)) {
+                isMenuOpen = !isMenuOpen; // (Aç/Kapat)
+            }
+            
+            // 2. Eğer menü açıksa alt butonların tıklanmasını kontrol et
+            else if (isMenuOpen) {
+                if (CheckCollisionPointRec(mousePos, soundBtnBounds)) {
+                    
+                }
+                else if (CheckCollisionPointRec(mousePos, previousBtnBounds)) {
+                    
+                }
+                else {
+                    // Menü açıkken ekranda boş bir yere tıklanırsa menüyü kapat
+                    isMenuOpen = false; 
+                }
+            }
+        }
 
         BeginDrawing();
             
@@ -128,12 +173,30 @@ int main(void)
 
             HandleHoverSound(platform, hexRadius, &lastHoveredX, &lastHoveredY, hoverSound);
 
+
+            DrawTexture(settingsIcon, settingsBtnBounds.x, settingsBtnBounds.y, WHITE);
+
+            // 2. Eğer menü açıksa (isMenuOpen == true) alt ikonları da çiziyoruz
+        if (isMenuOpen) {
+            DrawTexture(VolumeIcon, soundBtnBounds.x, soundBtnBounds.y, WHITE);
+            DrawTexture(previousIcon, previousBtnBounds.x, previousBtnBounds.y, WHITE);
+            DrawTexture(vibrationIcon, vibrationBtnBounds.x, vibrationBtnBounds.y, WHITE);
+            DrawTexture(refreshIcon, refreshBtnBounds.x, refreshBtnBounds.y, WHITE);
+            DrawTexture(hexagonnumberIcon, hexagonnumberBtnBounds.x, hexagonnumberBtnBounds.y, WHITE);
+        }
+
         EndDrawing();
     }
     UnloadTexture(PlayIcon);
     UnloadTexture(PauseIcon);
     UnloadSound(hoverSound);
     UnloadMusicStream(BackGroundMusic);
+    UnloadTexture(settingsIcon);
+    UnloadTexture(previousIcon);
+    UnloadTexture(VolumeIcon);
+    UnloadTexture(hexagonnumberIcon);
+    UnloadTexture(vibrationIcon);
+    UnloadTexture(refreshIcon);
     CloseAudioDevice();
 
     CloseWindow();
