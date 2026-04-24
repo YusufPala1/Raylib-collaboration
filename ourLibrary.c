@@ -1,8 +1,5 @@
 #include "ourLibrary.h"
 
-
-
-
 void TimedMessage(const char *Message,Color MessageColor,int FontSize,int PosX,int PosY,float Time,float *MessageTimer){
     
     if(*MessageTimer<=Time){
@@ -87,7 +84,7 @@ void RefillWaitSlots(HexStack activeHexagons[],float hexRadius){
         }
     }
 }
-void DrawGameGrid(GridCell platform[ROWS][COLS], Texture2D hexIcon,float thickness) {
+void DrawGameGrid(GridCell platform[ROWS][COLS], Texture2D hexIcon,float thickness,bool* IsHGNIconSelected) {
     
 
     // 1. Döngü: Satırları yukarıdan aşağıya (arkadan öne) doğru tarıyoruz
@@ -131,20 +128,21 @@ void DrawGameGrid(GridCell platform[ROWS][COLS], Texture2D hexIcon,float thickne
                         if (s == currentStackSize - 1) {
                             DrawTexture(hexIcon, currentIconX, currentIconY, Fade(RAYWHITE, 0.2f));
                         }
-                        DrawText(
-                        TextFormat("%d", currentStackSize),
-                        currentIconX + hexIcon.width/2 - 5,
-                        currentIconY + hexIcon.height/2 - 10,
-                        20,
-                        BLACK
-                        );
+                        if(*IsHGNIconSelected==false){
+                            DrawText(TextFormat("%d", currentStackSize),
+                            currentIconX + hexIcon.width/2 - 5,
+                            currentIconY + hexIcon.height/2 - 10,
+                            20,
+                            BLACK
+                            );
+                        }
                     }
                 }
             }
         }
     }
 }
-void DrawWaitArea(GridCell waitSlots[], HexStack activeHexagons[], Texture2D hexIcon, int *selectedSlotIndex, float thickness) {
+void DrawWaitArea(GridCell waitSlots[], HexStack activeHexagons[], Texture2D hexIcon, int *selectedSlotIndex, float thickness,bool* IsHGNIconSelected) {
     for (int i = 0; i < 3; i++) {
         Vector2 slotPos = waitSlots[i].position;
 
@@ -186,17 +184,19 @@ void DrawWaitArea(GridCell waitSlots[], HexStack activeHexagons[], Texture2D hex
                 if (s == activeHexagons[i].stackSize - 1) {
                    DrawTexture(hexIcon, currentIconX, currentIconY, Fade(RAYWHITE, 0.2f));
                 }
-                DrawText(TextFormat("%d", activeHexagons[i].stackSize),
-                currentIconX + hexIcon.width/2 - 5,
-                currentIconY + hexIcon.height/2 - 10,
-                20,
-                BLACK
-                );
+                if(*IsHGNIconSelected==false){
+                    DrawText(TextFormat("%d", activeHexagons[i].stackSize),
+                    currentIconX + hexIcon.width/2 - 5,
+                    currentIconY + hexIcon.height/2 - 10,
+                    20,
+                    BLACK
+                    );
+                }
             }
         }
     }
 }
-void UpdateCellColors(GridCell platform[ROWS][COLS], int hoverX, int hoverY, Color defaultColor) {
+void UpdateCellColors(GridCell platform[ROWS][COLS], int hoverX, int hoverY, Color defaultColor,float thickness) {
     for (int y = 0; y < ROWS; y++) {
         for (int x = 0; x < COLS; x++) {
             
@@ -210,7 +210,7 @@ void UpdateCellColors(GridCell platform[ROWS][COLS], int hoverX, int hoverY, Col
             // Eğer fare bu boş peteğin üzerindeyse (Hover efekti)
             if (x == hoverX && y == hoverY) {
                 platform[x][y].color = LIGHTGRAY; // Fare üstündeyken biraz koyulaşsın
-            } 
+            }
             // Eğer fare üzerinde değilse varsayılan petek rengini ver
             else {
                 platform[x][y].color = defaultColor; 
@@ -234,7 +234,7 @@ void UpdateHoveredCell(GridCell platform[ROWS][COLS], float radius, int *outHove
         }
     }
 }
-/*void CheckGridClick(GridCell platform[ROWS][COLS], int outHoverX, int outHoverY, float *MessageTimer, HexStack activeHexagons[], int *selectedSlotIndex) {
+void CheckGridClick(GridCell platform[ROWS][COLS], int outHoverX, int outHoverY, float *MessageTimer, HexStack activeHexagons[], int *selectedSlotIndex) {
     if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
         if (outHoverX != -1 && outHoverY != -1) {
             
@@ -264,7 +264,7 @@ void UpdateHoveredCell(GridCell platform[ROWS][COLS], float radius, int *outHove
             }
         }
     }
-}*/
+}
 void HandleHoverSound(GridCell platform[ROWS][COLS], float radius, int *lastX, int *lastY, Sound hoverSound)
 {
     Vector2 mouse = GetMousePosition();
@@ -329,7 +329,7 @@ Music AddMusic(const char* FileName){
     
     return music;
 }
-/*void CheckSelectWaitSlots(GridCell waitSlots[], HexStack activeHexagons[], int* selectedSlotIndex, float thickness) 
+void CheckSelectWaitSlots(GridCell waitSlots[], HexStack activeHexagons[], int* selectedSlotIndex, float thickness) 
 {
     
     if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON))
@@ -363,8 +363,7 @@ Music AddMusic(const char* FileName){
             }
         }
     }
-}*/
-
+}
 void HandleDragAndDrop(GridCell waitSlots[], HexStack activeHexagons[], GridCell platform[ROWS][COLS], int *selectedSlotIndex, float thickness, int hoverX, int hoverY, float *MessageTimer) {
     
     Vector2 mousePos = GetMousePosition();
@@ -437,5 +436,46 @@ void DrawCircleToSelect(GridCell waitSlots[], HexStack activeHexagons[], float t
             float dotRadius = waitSlots[i].radius * 0.25f;
             DrawCircleV(hitboxCenter, dotRadius, ColorAlpha(WHITE,0.3f));
         }
+    }
+}
+void CheckIconClickUI(Rectangle iconRec,bool *IsMenuOpen,bool *IsIconSelected){
+    if(*IsMenuOpen==true && IsMouseButtonPressed(MOUSE_LEFT_BUTTON)!=0){
+        if(CheckCollisionPointRec(GetMousePosition(),iconRec)){
+            *IsIconSelected=!*IsIconSelected;
+        }
+    }
+}
+bool CheckMenuStatus(Rectangle settingsBtnBounds,bool *isMenuOpen){
+    if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
+        if (CheckCollisionPointRec(GetMousePosition(), settingsBtnBounds)) {
+            *isMenuOpen = !*isMenuOpen;
+        }
+    }
+    return *isMenuOpen;
+}
+void refreshGame(GridCell platform[ROWS][COLS],HexStack activeHexagons[],bool* IsREFIconSelected){
+    if(*IsREFIconSelected==true){
+            for(int x=0;x<ROWS;x++){
+                for(int y=0;y<COLS;y++){
+                    platform[x][y].stackSize=0;
+                    platform[x][y].isActive=false;
+                    platform[x][y].isSelected=false;
+                }
+        }
+        for(int i=0;i<3;i++){
+            activeHexagons[i].isActive=false;
+            activeHexagons[i].isSelected=false;
+            activeHexagons[i].stackSize=0;
+        }
+        *IsREFIconSelected=false;
+    }
+}
+void VolumeOnOff(Rectangle RefreshIcon,bool* IsSNDIconSelected,Music music,float *MusicVolume){
+    
+    if(*IsSNDIconSelected==true){
+        SetMusicVolume(music,0.0f);
+    }
+    else{
+        SetMusicVolume(music,*MusicVolume);
     }
 }
