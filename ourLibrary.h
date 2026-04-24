@@ -43,7 +43,7 @@ void TimedMessage(const char *Message,Color MessageColor,int FontSize,int PosX,i
 void CheckGridClick(GridCell platform[ROWS][COLS], int outHoverX, int outHoverY, float *MessageTimer, HexStack activeHexagons[], int *selectedSlotIndex);
 void CheckSelectWaitSlots(GridCell waitSlots[],HexStack activeHexagons[],int* selectedSlotIndex,float thickness);
 void DrawCircleToSelect(GridCell waitSlots[],HexStack activeHexagons[],float thickness);
-
+void HandleDragAndDrop(GridCell waitSlots[], HexStack activeHexagons[], GridCell platform[ROWS][COLS], int *selectedSlotIndex, float thickness, int hoverX, int hoverY, float *MessageTimer);
 
 
 
