@@ -137,43 +137,45 @@ void DrawGameGrid(GridCell platform[ROWS][COLS], Texture2D hexIcon,float thickne
         }
     }
 }
-void DrawWaitArea(GridCell waitSlots[], HexStack activeHexagons[],Texture2D hexIcon,int *selectedSlotIndex,float thickness){
+void DrawWaitArea(GridCell waitSlots[], HexStack activeHexagons[], Texture2D hexIcon, int *selectedSlotIndex, float thickness) {
     for (int i = 0; i < 3; i++) {
-        Vector2 p = waitSlots[i].position;
+        Vector2 slotPos = waitSlots[i].position;
 
-        // 1. DÜZELTME: İkonun merkeze oturması için iconX ve iconY hesaplaması eklendi
-        int iconX = (int)(p.x - (hexIcon.width / 2.0f));
-        int iconY = (int)(p.y - (hexIcon.height / 2.0f));
-
-        // 2. DÜZELTME: platform[y][x] yerine waitSlots[i].color kullanıldı
-        // Alttaki boş bekleme yuvasını çiziyoruz
-        
+        // YUVAYI ÇİZ (Her zaman sabit yerinde çizilir)
+        int iconX = (int)(slotPos.x - (hexIcon.width / 2.0f));
+        int iconY = (int)(slotPos.y - (hexIcon.height / 2.0f));
         DrawTexture(hexIcon, iconX, iconY, waitSlots[i].color);
 
+        // EĞER ÜZERİNDE BİR YIĞIN VARSA ONU ÇİZ
         if (activeHexagons[i].isActive) {
-                 
             
+            // --- SÜREKLE BIRAK MANTIĞI BURADA ---
+            // Varsayılan pozisyon yuvanın pozisyonudur.
+            Vector2 p = slotPos; 
+            
+            // Eğer bu yığın şu an fareyle SÜRÜKLENİYORSA, pozisyonu farenin konumu yap!
+            if (activeHexagons[i].isSelected) {
+                p = GetMousePosition();
+                // Fare imlecinin yığının en altına değil, ortasına gelmesi için ufak bir düzeltme:
+                p.y += (activeHexagons[i].stackSize * thickness) / 2.0f; 
+            }
 
+            // Yığını çizme döngüsü (Senin eski kodunla tamamen aynı)
             for (int s = 0; s < activeHexagons[i].stackSize; s++) {
-                float yOffset = s * 2.5f;   // sağa kayma miktarı
+                float yOffset = s * 2.5f;   
                 Vector2 currentPos = { p.x,  -yOffset + p.y - (s * thickness) };
                 
-                // Her katmanın X ve Y koordinatını kendi yüksekliğine göre hesaplıyoruz
                 int currentIconX = (int)(currentPos.x - (hexIcon.width / 2.0f));
                 int currentIconY = (int)(currentPos.y - (hexIcon.height / 2.0f));
 
-                // Yan yüzey için siyah yerine ana rengin koyusu:
                 Color layerColor = activeHexagons[i].color; 
                 
                 if (s < activeHexagons[i].stackSize - 1) {
                     layerColor = ColorBrightness(activeHexagons[i].color, -0.1f); 
                 }
 
-                // 3. DÜZELTME: Sivri DrawPoly yerine, yumuşak PNG ikonumuzu (DrawTexture) çizdiriyoruz!
                 DrawTexture(hexIcon, currentIconX, currentIconY, layerColor);
                 
-                
-                // İsteğe bağlı: Senin eklediğin o üst katman parlama efektini çizgilerle değil, yine iconla üstüne çok hafif beyazlık atarak yapabiliriz
                 if (s == activeHexagons[i].stackSize - 1) {
                    DrawTexture(hexIcon, currentIconX, currentIconY, Fade(RAYWHITE, 0.2f));
                 }
@@ -219,7 +221,7 @@ void UpdateHoveredCell(GridCell platform[ROWS][COLS], float radius, int *outHove
         }
     }
 }
-void CheckGridClick(GridCell platform[ROWS][COLS], int outHoverX, int outHoverY, float *MessageTimer, HexStack activeHexagons[], int *selectedSlotIndex) {
+/*void CheckGridClick(GridCell platform[ROWS][COLS], int outHoverX, int outHoverY, float *MessageTimer, HexStack activeHexagons[], int *selectedSlotIndex) {
     if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
         if (outHoverX != -1 && outHoverY != -1) {
             
@@ -249,7 +251,7 @@ void CheckGridClick(GridCell platform[ROWS][COLS], int outHoverX, int outHoverY,
             }
         }
     }
-}
+}*/
 void HandleHoverSound(GridCell platform[ROWS][COLS], float radius, int *lastX, int *lastY, Sound hoverSound)
 {
     Vector2 mouse = GetMousePosition();
@@ -314,7 +316,7 @@ Music AddMusic(const char* FileName){
     
     return music;
 }
-void CheckSelectWaitSlots(GridCell waitSlots[], HexStack activeHexagons[], int* selectedSlotIndex, float thickness) 
+/*void CheckSelectWaitSlots(GridCell waitSlots[], HexStack activeHexagons[], int* selectedSlotIndex, float thickness) 
 {
     
     if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON))
@@ -346,6 +348,67 @@ void CheckSelectWaitSlots(GridCell waitSlots[], HexStack activeHexagons[], int* 
                 *selectedSlotIndex=-1;
                 activeHexagons[i].isSelected=false;
             }
+        }
+    }
+}*/
+
+void HandleDragAndDrop(GridCell waitSlots[], HexStack activeHexagons[], GridCell platform[ROWS][COLS], int *selectedSlotIndex, float thickness, int hoverX, int hoverY, float *MessageTimer) {
+    
+    Vector2 mousePos = GetMousePosition();
+
+    // 1. FAREYE BASILDIĞINDA (TUTMA İŞLEMİ)
+    if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
+        if (*selectedSlotIndex == -1) { // Eğer elimizde zaten tuttuğumuz bir şey yoksa
+            for (int i = 0; i < 3; i++) {
+                if (activeHexagons[i].isActive) {
+                    float topStackY = waitSlots[i].position.y - ((activeHexagons[i].stackSize - 1) * thickness);
+                    Vector2 hitboxCenter = { waitSlots[i].position.x, topStackY };
+                    
+                    if (CheckCollisionPointCircle(mousePos, hitboxCenter, waitSlots[i].radius * 1.5f)) {
+                        *selectedSlotIndex = i; // Yığını elimize aldık
+                        activeHexagons[i].isSelected = true;
+                        break; // Birini tuttuysak diğerlerine bakmaya gerek yok
+                    }
+                }
+            }
+        }
+    }
+
+    // 2. FARE BIRAKILDIĞINDA (BIRAKMA İŞLEMİ)
+    if (IsMouseButtonReleased(MOUSE_LEFT_BUTTON)) {
+        if (*selectedSlotIndex != -1) { // Eğer elimizde tuttuğumuz bir yığın varsa
+            int idx = *selectedSlotIndex;
+
+            // Eğer fare şu an geçerli bir ızgara (grid) üzerindeyse
+            if (hoverX != -1 && hoverY != -1) {
+                
+                // Izgara dolu mu boş mu kontrol et
+                if (platform[hoverX][hoverY].isActive == true) {
+                    // DOLU: Hata mesajı süresini başlat (Yığın yerine geri dönecek)
+                    *MessageTimer = 0.0f; 
+                } 
+                else {
+                    // BOŞ: Başarılı yerleştirme!
+                    platform[hoverX][hoverY].isActive = true;
+                    platform[hoverX][hoverY].color = activeHexagons[idx].color;
+                    platform[hoverX][hoverY].stackSize = activeHexagons[idx].stackSize;
+                    
+                    // Bekleme alanındaki bu yığını tamamen sil
+                    activeHexagons[idx].isActive = false; 
+                }
+            }
+
+            // Ne olursa olsun (başarılı yerleşse de, boşa bırakıp eski yerine dönse de) seçimi iptal et
+            activeHexagons[idx].isSelected = false;
+            *selectedSlotIndex = -1;
+        }
+    }
+    
+    // Sağ tık ile seçimi iptal etme (Eski kodundan taşıdım, güvenlik için)
+    if (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT)) {
+        if (*selectedSlotIndex != -1) {
+            activeHexagons[*selectedSlotIndex].isSelected = false;
+            *selectedSlotIndex = -1;
         }
     }
 }
