@@ -84,7 +84,7 @@ void RefillWaitSlots(HexStack activeHexagons[],float hexRadius){
         }
     }
 }
-void DrawGameGrid(GridCell platform[ROWS][COLS], Texture2D hexIcon,float thickness,bool* IsHGNIconSelected) {
+void DrawGameGrid(GridCell platform[ROWS][COLS], Texture2D hexIcon,float thickness,bool* isHGNIconSelected) {
     
 
     // 1. Döngü: Satırları yukarıdan aşağıya (arkadan öne) doğru tarıyoruz
@@ -128,7 +128,7 @@ void DrawGameGrid(GridCell platform[ROWS][COLS], Texture2D hexIcon,float thickne
                         if (s == currentStackSize - 1) {
                             DrawTexture(hexIcon, currentIconX, currentIconY, Fade(RAYWHITE, 0.2f));
                         }
-                        if(*IsHGNIconSelected==false){
+                        if(*isHGNIconSelected==false){
                             DrawText(TextFormat("%d", currentStackSize),
                             currentIconX + hexIcon.width/2 - 5,
                             currentIconY + hexIcon.height/2 - 10,
@@ -142,7 +142,7 @@ void DrawGameGrid(GridCell platform[ROWS][COLS], Texture2D hexIcon,float thickne
         }
     }
 }
-void DrawWaitArea(GridCell waitSlots[], HexStack activeHexagons[], Texture2D hexIcon, int *selectedSlotIndex, float thickness,bool* IsHGNIconSelected) {
+void DrawWaitArea(GridCell waitSlots[], HexStack activeHexagons[], Texture2D hexIcon, int *selectedSlotIndex, float thickness,bool* isHGNIconSelected) {
     for (int i = 0; i < 3; i++) {
         Vector2 slotPos = waitSlots[i].position;
 
@@ -184,7 +184,7 @@ void DrawWaitArea(GridCell waitSlots[], HexStack activeHexagons[], Texture2D hex
                 if (s == activeHexagons[i].stackSize - 1) {
                    DrawTexture(hexIcon, currentIconX, currentIconY, Fade(RAYWHITE, 0.2f));
                 }
-                if(*IsHGNIconSelected==false){
+                if(*isHGNIconSelected==false){
                     DrawText(TextFormat("%d", activeHexagons[i].stackSize),
                     currentIconX + hexIcon.width/2 - 5,
                     currentIconY + hexIcon.height/2 - 10,
@@ -196,13 +196,13 @@ void DrawWaitArea(GridCell waitSlots[], HexStack activeHexagons[], Texture2D hex
         }
     }
 }
-void UpdateCellColors(GridCell platform[ROWS][COLS], int hoverX, int hoverY, Color defaultColor,float thickness) {
+void UpdateCellColors(GridCell platform[ROWS][COLS], int hoverX, int hoverY, Color defaultColor) {
     for (int y = 0; y < ROWS; y++) {
         for (int x = 0; x < COLS; x++) {
             
             // KRİTİK KONTROL: Eğer bu peteğe bir yığın (stack) yerleştirilmişse
             // rengine kesinlikle dokunmuyoruz ve döngünün bu adımını atlıyoruz!
-            if (platform[x][y].isActive == true) {
+            if (platform[x][y].isActive) {
                 continue; 
             }
 
@@ -299,19 +299,17 @@ void HandleHoverSound(GridCell platform[ROWS][COLS], float radius, int *lastX, i
         *lastY = -1;
     }
 }
-void PlayPause(Color *playColor,Color *pauseColor,bool IsMusicPlay,Rectangle PlayIconBounds,Rectangle PauseIconBounds,Music music){
+void PlayPause(Color *playColor,Color *pauseColor,bool* isMusicPlay,Rectangle PlayIconBounds,Rectangle PauseIconBounds){
     if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){
             if(CheckCollisionPointRec(GetMousePosition(),PlayIconBounds)){
-                IsMusicPlay = true;
-                ResumeMusicStream(music);
-                *playColor = RED;
+                *isMusicPlay = true;
+                *playColor = ColorAlpha(DARKBLUE,0.7f);
                 *pauseColor = GRAY;
             }
             else if(CheckCollisionPointRec(GetMousePosition(),PauseIconBounds)){
-                IsMusicPlay = false;
-                PauseMusicStream(music);
+                *isMusicPlay = false;
                 *playColor = GRAY;
-                *pauseColor = RED;
+                *pauseColor = ColorAlpha(DARKBLUE,0.7f);
             }
         }
 
@@ -364,7 +362,7 @@ void CheckSelectWaitSlots(GridCell waitSlots[], HexStack activeHexagons[], int* 
         }
     }
 }
-void HandleDragAndDrop(GridCell waitSlots[], HexStack activeHexagons[], GridCell platform[ROWS][COLS], int *selectedSlotIndex, float thickness, int hoverX, int hoverY, float *MessageTimer) {
+void HandleDragAndDrop(GridCell waitSlots[], HexStack activeHexagons[], GridCell platform[ROWS][COLS], int *selectedSlotIndex, float thickness, int hoverX, int hoverY, float *MessageTimer,Sound holdSound,Sound releaseSound) {
     
     Vector2 mousePos = GetMousePosition();
 
@@ -379,6 +377,7 @@ void HandleDragAndDrop(GridCell waitSlots[], HexStack activeHexagons[], GridCell
                     if (CheckCollisionPointCircle(mousePos, hitboxCenter, waitSlots[i].radius * 1.5f)) {
                         *selectedSlotIndex = i; // Yığını elimize aldık
                         activeHexagons[i].isSelected = true;
+                        PlaySound(holdSound);
                         break; // Birini tuttuysak diğerlerine bakmaya gerek yok
                     }
                 }
@@ -404,7 +403,7 @@ void HandleDragAndDrop(GridCell waitSlots[], HexStack activeHexagons[], GridCell
                     platform[hoverX][hoverY].isActive = true;
                     platform[hoverX][hoverY].color = activeHexagons[idx].color;
                     platform[hoverX][hoverY].stackSize = activeHexagons[idx].stackSize;
-                    
+                    PlaySound(releaseSound);
                     // Bekleme alanındaki bu yığını tamamen sil
                     activeHexagons[idx].isActive = false; 
                 }
@@ -438,41 +437,45 @@ void DrawCircleToSelect(GridCell waitSlots[], HexStack activeHexagons[], float t
         }
     }
 }
-void CheckIconClickUI(Rectangle iconRec,bool *IsMenuOpen,bool *IsIconSelected){
-    if(*IsMenuOpen==true && IsMouseButtonPressed(MOUSE_LEFT_BUTTON)!=0){
+void CheckIconClickUI(Rectangle iconRec,bool *isMenuOpen,bool *isIconSelected){
+    if(*isMenuOpen==true && IsMouseButtonPressed(MOUSE_LEFT_BUTTON)!=0){
         if(CheckCollisionPointRec(GetMousePosition(),iconRec)){
-            *IsIconSelected=!*IsIconSelected;
+            *isIconSelected=!*isIconSelected;
         }
     }
 }
-bool CheckMenuStatus(Rectangle settingsBtnBounds,bool *isMenuOpen){
+bool CheckMenuStatus(Rectangle settingsBtnBounds,bool *isMenuOpen,Sound settingsOpenSound,Sound settingsCloseSound){
     if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
         if (CheckCollisionPointRec(GetMousePosition(), settingsBtnBounds)) {
             *isMenuOpen = !*isMenuOpen;
+            if(*isMenuOpen==true)PlaySound(settingsOpenSound);
+            if(*isMenuOpen==false)PlaySound(settingsCloseSound);
         }
+        
     }
     return *isMenuOpen;
 }
-void refreshGame(GridCell platform[ROWS][COLS],HexStack activeHexagons[],bool* IsREFIconSelected){
-    if(*IsREFIconSelected==true){
-            for(int x=0;x<ROWS;x++){
-                for(int y=0;y<COLS;y++){
-                    platform[x][y].stackSize=0;
-                    platform[x][y].isActive=false;
-                    platform[x][y].isSelected=false;
-                }
+void refreshGame(GridCell platform[ROWS][COLS],HexStack activeHexagons[],bool* isREFIconSelected,Sound refreshGameSound){
+    if(*isREFIconSelected==true){
+        PlaySound(refreshGameSound);
+        for(int x=0;x<ROWS;x++){
+            for(int y=0;y<COLS;y++){
+                platform[x][y].stackSize=0;
+                platform[x][y].isActive=false;
+                platform[x][y].isSelected=false;
+            }
         }
         for(int i=0;i<3;i++){
             activeHexagons[i].isActive=false;
             activeHexagons[i].isSelected=false;
             activeHexagons[i].stackSize=0;
         }
-        *IsREFIconSelected=false;
+        *isREFIconSelected=false;
     }
 }
-void VolumeOnOff(Rectangle RefreshIcon,bool* IsSNDIconSelected,Music music,float *MusicVolume){
+void VolumeOnOff(Rectangle RefreshIcon,bool* isSNDIconSelected,Music music,float *MusicVolume){
     
-    if(*IsSNDIconSelected==true){
+    if(*isSNDIconSelected==true){
         SetMusicVolume(music,0.0f);
     }
     else{
