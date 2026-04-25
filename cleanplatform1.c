@@ -13,14 +13,28 @@ int main(void)
     InitWindow(screenWidth, screenHeight, "Hexa Sort - Platform");
     InitAudioDevice();   
     SetTargetFPS(60);
-    float MusicVolume=0.7f;
+
+    float BackGroundMusicVolume = 0.7f;
+    float MenuMusicVolume       = 0.7f;
+
+
     Sound hoverSound = LoadSound("audio\\HoverSound.mp3");
-    //Sound ClickSound = LoadSound("SoundEffects\\drop_004.mp3");
-    //Sound UnClickSound = LoadSound("SoundEffects\\drop_002.mp3");
+    Sound holdSound = LoadSound("SoundEffects\\hold.wav");
+    Sound releaseSound = LoadSound("SoundEffects\\release.wav");
+    Sound settingsOpenSound = LoadSound("SoundEffects\\settingsOpen.wav");
+    Sound settingsCloseSound = LoadSound("SoundEffects\\settingsClose.wav");
+    Sound refreshGameSound = LoadSound("SoundEffects\\refreshGame.wav");
+
     Music BackGroundMusic = AddMusic("audio\\Snowman.mp3");
-    
+    Music MenuMusic = AddMusic("audio\\Says.mp3");
+
+    SetSoundVolume(settingsCloseSound,0.55f);
+    SetSoundVolume(settingsOpenSound,0.55f);
+    SetSoundVolume(releaseSound, 0.2f);
+    SetSoundVolume(holdSound, 0.2f);
     SetSoundVolume(hoverSound, 0.1f);
-    SetMusicVolume(BackGroundMusic, 0.5f);
+    SetMusicVolume(BackGroundMusic, BackGroundMusicVolume);
+    SetMusicVolume(MenuMusic,MenuMusicVolume);
 
     Texture2D settingsIcon = LoadIcon("icon\\SettingIcon.png",60,60);
     Texture2D SoundIcon = LoadIcon("icon\\VolumeIcon.png",50,50);
@@ -30,16 +44,18 @@ int main(void)
     Texture2D hexagonnumberIcon = LoadIcon("icon\\hexagonnumberIcon.png",50,50);
     Texture2D falsehexagonnumberIcon = LoadIcon("icon\\falsehexagonnumberIcon.png",50,50);
     Texture2D MuteIcon = LoadIcon("icon\\mute.png",50,50);
+
     // 2. Menü durumunu tutacak değişken
-    bool isMenuOpen = false;
+    bool MenuOpen = false;
+
     // 3. Tıklama alanlarını (Hitbox) belirliyoruz
-    
     Rectangle settingsBtnBounds = { screenWidth - 80, 30, 60, 60 };
     Rectangle soundBtnBounds = { screenWidth - 75, 100, 50, 50 }; 
     Rectangle previousBtnBounds = { screenWidth - 75, 160, 50, 50 };  
     Rectangle vibrationBtnBounds = { screenWidth - 75, 220, 50, 50 };
     Rectangle refreshBtnBounds = { screenWidth - 75, 280, 50, 50 };
     Rectangle hexagonnumberBtnBounds = { screenWidth - 75, 340, 50, 50 };
+
     float MessageTimer = 10.0f;
 
     float gameAreaHeight = screenHeight * 0.65f;
@@ -81,25 +97,24 @@ int main(void)
     int lastHoveredY = -1;
 
     int selectedSlotIndex = -1;
-    float thickness       = 5.0f;
+    float thickness = 5.0f;  
 
-    Vector2 PlayIconPos = {5,905};
-    Vector2 PauseIconPos= {35,905};
-
-    Color playColor  = GRAY;
+    Color playColor  = ColorAlpha(DARKBLUE,0.7f);
     Color pauseColor = GRAY;
     
     Texture2D hexaIcon  = LoadIcon("icon\\3dhexagon.png", (int)(hexRadius * 2.0f), (int)(hexRadius * 1.8f));
-    Texture2D PlayIcon  = LoadIcon("icon\\play.png",45,45);
-    Texture2D PauseIcon = LoadIcon("icon\\pause.png",45,45);
+    Texture2D PlayIcon  = LoadIcon("icon\\play.png",36,36);
+    Texture2D PauseIcon = LoadIcon("icon\\pause.png",36,36);
     
-    
-    bool IsMusicPlay       = false;
-    bool IsHGNIconSelected = false;
-    bool IsPREIconSelected = false;
-    bool IsSNDIconSelected = false;
-    bool IsREFIconSelected = false;
-    bool IsVIBIconSelected = false;
+    bool MusicPlay       = true;
+    bool isHGNIconSelected = false;
+    bool isPREIconSelected = false;
+    bool isSNDIconSelected = false;
+    bool isREFIconSelected = false;
+    bool isVIBIconSelected = false;
+
+    Vector2 PlayIconPos = {5,905};
+    Vector2 PauseIconPos= {45,905};
     
     Rectangle PlayIconBounds = {
         PlayIconPos.x,
@@ -120,49 +135,68 @@ int main(void)
         UpdateHoveredCell(platform,hexRadius,&hoverX,&hoverY);
 
         // ---SÜRÜKLE VE BIRAK SİSTEMİ ---
-        HandleDragAndDrop(waitSlots, activeHexagons, platform, &selectedSlotIndex, thickness, hoverX, hoverY, &MessageTimer);
-
+        HandleDragAndDrop(waitSlots, activeHexagons, platform, &selectedSlotIndex, thickness, hoverX, hoverY, &MessageTimer,holdSound,releaseSound);
         UpdateMusicStream(BackGroundMusic);
+        UpdateMusicStream(MenuMusic);
+        if(MenuOpen){
+            if(MusicPlay==true){
+                ResumeMusicStream(MenuMusic);
+            }
+            else{
+                PauseMusicStream(MenuMusic);
+            }
+            
+            PauseMusicStream(BackGroundMusic);  
+        }
+        else{
+            if(MusicPlay==true){
+                ResumeMusicStream(BackGroundMusic);
+            }
+            else{
+                PauseMusicStream(BackGroundMusic);
+            }
+            
+            PauseMusicStream(MenuMusic);
+        }
         
-        PlayPause(&playColor,&pauseColor,IsMusicPlay,PlayIconBounds,PauseIconBounds,BackGroundMusic);
+        
+        PlayPause(&playColor,&pauseColor,&MusicPlay,PlayIconBounds,PauseIconBounds);
 
         //CheckSelectWaitSlots(waitSlots,activeHexagons,&selectedSlotIndex,thickness);
 
         // --- UI ETKİLEŞİM (TIKLAMA) KONTROLLERİ ---
 
-        CheckMenuStatus(settingsBtnBounds,&isMenuOpen);
+        CheckMenuStatus(settingsBtnBounds,&MenuOpen,settingsOpenSound,settingsCloseSound);
 
         // 2. Eğer menü açıksa alt butonların tıklanmasını kontrol et
         {
-        CheckIconClickUI(previousBtnBounds, &isMenuOpen, &IsPREIconSelected);
-        CheckIconClickUI(soundBtnBounds, &isMenuOpen, &IsSNDIconSelected);
-        CheckIconClickUI(refreshBtnBounds, &isMenuOpen, &IsREFIconSelected);
-        CheckIconClickUI(vibrationBtnBounds, &isMenuOpen, &IsVIBIconSelected);
-        CheckIconClickUI(hexagonnumberBtnBounds, &isMenuOpen, &IsHGNIconSelected);
+        CheckIconClickUI(previousBtnBounds, &MenuOpen, &isPREIconSelected);
+        CheckIconClickUI(soundBtnBounds, &MenuOpen, &isSNDIconSelected);
+        CheckIconClickUI(refreshBtnBounds, &MenuOpen, &isREFIconSelected);
+        CheckIconClickUI(vibrationBtnBounds, &MenuOpen, &isVIBIconSelected);
+        CheckIconClickUI(hexagonnumberBtnBounds, &MenuOpen, &isHGNIconSelected);
         }
 
         BeginDrawing();
-            
             ClearBackground(LIGHTGRAY);
 
+            DrawTexture(PlayIcon,PlayIconBounds.x,PlayIconBounds.y,playColor);
 
-            DrawTexture(PlayIcon,5,905,playColor);
+            DrawTexture(PauseIcon,PauseIconBounds.x,PauseIconBounds.y,pauseColor);
 
-            DrawTexture(PauseIcon,42,905,pauseColor);
+            //CheckGridClick(platform, hoverX, hoverY, &MessageTimer, activeHexagons,&selectedSlotIndex)
 
-           // CheckGridClick(platform, hoverX, hoverY, &MessageTimer, activeHexagons,&selectedSlotIndex);
+            UpdateCellColors(platform,hoverX,hoverY,GridColor);
 
-            UpdateCellColors(platform,hoverX,hoverY,GridColor,thickness);
+            TimedMessage("Th place  already occupied!",RED,25,50,50,3.0f,&MessageTimer);
 
-            TimedMessage("This place is already occupied!",RED,25,50,50,3.0f,&MessageTimer);
+            DrawGameGrid(platform, hexaIcon,thickness,&isHGNIconSelected);
 
-            DrawGameGrid(platform, hexaIcon,thickness,&IsHGNIconSelected);
+            DrawWaitArea(waitSlots, activeHexagons,hexaIcon,&selectedSlotIndex,thickness,&isHGNIconSelected);
 
-            DrawWaitArea(waitSlots, activeHexagons,hexaIcon,&selectedSlotIndex,thickness,&IsHGNIconSelected);
-
-            refreshGame(platform,activeHexagons,&IsREFIconSelected);
+            refreshGame(platform,activeHexagons,&isREFIconSelected,refreshGameSound);
             
-            VolumeOnOff(soundBtnBounds,&IsSNDIconSelected,BackGroundMusic,&MusicVolume);
+            VolumeOnOff(soundBtnBounds,&isSNDIconSelected,BackGroundMusic,&MenuMusicVolume);
 
             DrawCircleToSelect(waitSlots,activeHexagons,thickness);
 
@@ -172,30 +206,35 @@ int main(void)
 
             DrawTexture(settingsIcon, settingsBtnBounds.x, settingsBtnBounds.y, WHITE);
 
-        if (isMenuOpen) {
+            if(MenuOpen) {
             DrawTexture(previousIcon, previousBtnBounds.x, previousBtnBounds.y, WHITE);
             DrawTexture(vibrationIcon, vibrationBtnBounds.x, vibrationBtnBounds.y, WHITE);
             DrawTexture(refreshIcon,refreshBtnBounds.x,refreshBtnBounds.y,WHITE);
-            if(IsSNDIconSelected==false){
+            if(isSNDIconSelected==false){
                 DrawTexture(SoundIcon,soundBtnBounds.x,soundBtnBounds.y,WHITE);
             }
             else{
                 DrawTexture(MuteIcon,soundBtnBounds.x,soundBtnBounds.y,WHITE);
             }
-            if(IsHGNIconSelected==false){
+            if(isHGNIconSelected==false){
                 DrawTexture(hexagonnumberIcon, hexagonnumberBtnBounds.x, hexagonnumberBtnBounds.y, WHITE);
             } 
             else{
                 DrawTexture(falsehexagonnumberIcon, hexagonnumberBtnBounds.x, hexagonnumberBtnBounds.y, WHITE);
             }
         }
-        
         EndDrawing();
     }
     UnloadTexture(PlayIcon);
     UnloadTexture(PauseIcon);
     UnloadSound(hoverSound);
+    UnloadSound(holdSound);
+    UnloadSound(releaseSound);
+    UnloadSound(settingsCloseSound);
+    UnloadSound(settingsOpenSound);
+    UnloadSound(refreshGameSound);
     UnloadMusicStream(BackGroundMusic);
+    UnloadMusicStream(MenuMusic);
     UnloadTexture(settingsIcon);
     UnloadTexture(previousIcon);
     UnloadTexture(SoundIcon);
