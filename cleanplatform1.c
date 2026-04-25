@@ -188,7 +188,7 @@ int main(void)
 
             UpdateCellColors(platform,hoverX,hoverY,GridColor);
 
-            TimedMessage("Th place  already occupied!",RED,25,50,50,3.0f,&MessageTimer);
+            TimedMessage("The place  already occupied!",RED,25,50,50,3.0f,&MessageTimer);
 
             DrawGameGrid(platform, hexaIcon,thickness,&isHGNIconSelected);
 
