@@ -7,7 +7,7 @@ void TimedMessage(const char *Message,Color MessageColor,int FontSize,int PosX,i
     }
 
 }
-void InitGameGrid(GridCell platform[ROWS][COLS], float startX, float startY, float hexSpacingX, float hexSpacingY, float hexRadius){
+void InitGameGrid(GridCell platform[ROWS][COLS],bool* isMorning, float startX, float startY, float hexSpacingX, float hexSpacingY, float hexRadius){
 
 // GRID oluşturma
     for (int y = 0; y < ROWS; y++) {
@@ -90,7 +90,7 @@ void RefillWaitSlots(HexStack activeHexagons[],float hexRadius){
         }
     }
 }
-void DrawGameGrid(GridCell platform[ROWS][COLS], Texture2D hexIcon,float thickness,bool* isHGNIconSelected) {
+void DrawGameGrid(GridCell platform[ROWS][COLS], Texture2D hexIcon,float thickness,bool* isHGNIconSelected,Texture2D texture) {
     
 
     // 1. Döngü: Satırları yukarıdan aşağıya (arkadan öne) doğru tarıyoruz
@@ -141,6 +141,10 @@ void DrawGameGrid(GridCell platform[ROWS][COLS], Texture2D hexIcon,float thickne
                             20,
                             BLACK
                             );
+                        }
+                        else{
+                            DrawTexture(texture,currentIconX + hexIcon.width/2 - 5,
+                            currentIconY + hexIcon.height/2 - 10,WHITE);
                         }
                     }
                 }
@@ -201,7 +205,7 @@ void DrawWaitArea(GridCell waitSlots[], HexStack activeHexagons[], Texture2D hex
         }
     }
 }
-void UpdateCellColors(GridCell platform[ROWS][COLS], int hoverX, int hoverY, Color defaultColor) {
+void UpdateCellColors(GridCell platform[ROWS][COLS], int hoverX, int hoverY, Color defaultColor,bool isMorning) {
     for (int y = 0; y < ROWS; y++) {
         for (int x = 0; x < COLS; x++) {
             
@@ -213,8 +217,16 @@ void UpdateCellColors(GridCell platform[ROWS][COLS], int hoverX, int hoverY, Col
 
             // SADECE BOŞ PETEKLER İÇİN RENGİ GÜNCELLE:
             // Eğer fare bu boş peteğin üzerindeyse (Hover efekti)
-            if (x == hoverX && y == hoverY) {
-                platform[y][x].color = LIGHTGRAY; // Fare üstündeyken biraz koyulaşsın
+            if (x == hoverX && y == hoverY) 
+            {
+                if(isMorning)
+                {
+                    platform[y][x].color = LIGHTGRAY;
+                } 
+                else
+                {
+                    platform[y][x].color = ColorBrightness(DARKBLUE,0.35f);
+                }
             }
             // Eğer fare üzerinde değilse varsayılan petek rengini ver
             else {
@@ -290,8 +302,8 @@ void HandleHoverSound(GridCell platform[ROWS][COLS],int hoverX,int hoverY, int *
     }
 }
 void PlayPause(Color *playColor,Color *pauseColor,bool* isMusicPlay,Rectangle PlayIconBounds,Rectangle PauseIconBounds,bool isMorning){
-    Color NightClicked = ColorBrightness(GOLD,0.3f);
-    Color MorningClicked = ColorBrightness(DARKBLUE,0.3f);
+    Color NightClicked = ColorBrightness(GOLD,0.25f);
+    Color MorningClicked = ColorBrightness(DARKGREEN,0.2f);
     Color Unclicked = GRAY;
     if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){
         if(CheckCollisionPointRec(GetMousePosition(),PlayIconBounds)){
@@ -652,11 +664,18 @@ void MergeBlocks(GridCell platform[ROWS][COLS], int y, int x)
         // İstersen burada bir "patlama" sesi veya puan artışı ekleyebilirsin
     }
 }
-void SetTheme(bool isMorning){
-    if(isMorning){
-        ClearBackground(RAYWHITE);    
+void SetTheme(GridCell platform[ROWS][COLS],bool isMorning,Texture2D morningBG,Texture2D nightBG){
+    if(isMorning){  
+        DrawTexturePro(morningBG, 
+                       (Rectangle){ 0, 0, (float)morningBG.width, (float)morningBG.height }, 
+                       (Rectangle){ 0, 0, 1700, 950 }, 
+                       (Vector2){ 0, 0 }, 0.0f, WHITE);   
     }
     else{
-        ClearBackground(BLACK);
+        DrawTexturePro(nightBG, 
+                       (Rectangle){ 0, 0, (float)nightBG.width, (float)nightBG.height }, 
+                       (Rectangle){ 0, 0, 1700, 950 }, 
+                       (Vector2){ 0, 0 }, 0.0f, WHITE);   
     }
+    
 }
