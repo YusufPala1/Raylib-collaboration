@@ -289,20 +289,34 @@ void HandleHoverSound(GridCell platform[ROWS][COLS],int hoverX,int hoverY, int *
         *lastY = -1;
     }
 }
-void PlayPause(Color *playColor,Color *pauseColor,bool* isMusicPlay,Rectangle PlayIconBounds,Rectangle PauseIconBounds){
+void PlayPause(Color *playColor,Color *pauseColor,bool* isMusicPlay,Rectangle PlayIconBounds,Rectangle PauseIconBounds,bool isMorning){
+    Color NightClicked = ColorBrightness(GOLD,0.3f);
+    Color MorningClicked = ColorBrightness(DARKBLUE,0.3f);
+    Color Unclicked = GRAY;
     if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){
-            if(CheckCollisionPointRec(GetMousePosition(),PlayIconBounds)){
-                *isMusicPlay = true;
-                *playColor = ColorAlpha(DARKBLUE,0.7f);
-                *pauseColor = GRAY;
-            }
-            else if(CheckCollisionPointRec(GetMousePosition(),PauseIconBounds)){
-                *isMusicPlay = false;
-                *playColor = GRAY;
-                *pauseColor = ColorAlpha(DARKBLUE,0.7f);
-            }
+        if(CheckCollisionPointRec(GetMousePosition(),PlayIconBounds)){
+            *isMusicPlay = true;
         }
-
+        else if(CheckCollisionPointRec(GetMousePosition(),PauseIconBounds)){
+            *isMusicPlay = false;
+        }
+    }
+    if(isMorning&&*isMusicPlay){
+        *playColor = MorningClicked;
+        *pauseColor = Unclicked;
+    }
+    else if(isMorning&&!*isMusicPlay){
+        *playColor = Unclicked;
+        *pauseColor = MorningClicked;
+    }
+    else if(!isMorning&&*isMusicPlay){
+        *playColor = NightClicked;
+        *pauseColor = GRAY;
+    }
+    else if(!isMorning&&!*isMusicPlay){
+        *playColor = GRAY;
+        *pauseColor = NightClicked;
+    }
 }
 Texture2D LoadIcon(const char* FileName, int width, int height){
     Image image= LoadImage(FileName);
@@ -316,6 +330,19 @@ Music AddMusic(const char* FileName){
     PlayMusicStream(music);
     
     return music;
+}
+Color GetRandomColor(){
+    static int lastColor = -1;
+    int newColor;
+
+    do {
+        newColor = GetRandomValue(0,5);
+    } while(newColor == lastColor);
+
+    lastColor = newColor;
+
+    Color colors[]={RED,BLUE,GREEN,ORANGE,PURPLE,PINK};
+    return colors[newColor];
 }
 void CheckSelectWaitSlots(GridCell waitSlots[], HexStack activeHexagons[], int* selectedSlotIndex, float thickness) 
 {
@@ -625,16 +652,11 @@ void MergeBlocks(GridCell platform[ROWS][COLS], int y, int x)
         // İstersen burada bir "patlama" sesi veya puan artışı ekleyebilirsin
     }
 }
-Color GetRandomColor(){
-    static int lastColor = -1;
-    int newColor;
-
-    do {
-        newColor = GetRandomValue(0,5);
-    } while(newColor == lastColor);
-
-    lastColor = newColor;
-
-    Color colors[]={RED,BLUE,GREEN,ORANGE,PURPLE,PINK};
-    return colors[newColor];
+void SetTheme(bool isMorning){
+    if(isMorning){
+        ClearBackground(RAYWHITE);    
+    }
+    else{
+        ClearBackground(BLACK);
+    }
 }
