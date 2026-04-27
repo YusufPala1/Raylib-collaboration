@@ -474,11 +474,40 @@ void refreshGame(GridCell platform[ROWS][COLS],HexStack activeHexagons[],bool* i
     }
 }
 void VolumeOnOff(Rectangle RefreshIcon,bool* isSNDIconSelected,Music music,float *MusicVolume){
-    
     if(*isSNDIconSelected==true){
         SetMusicVolume(music,0.0f);
     }
     else{
         SetMusicVolume(music,*MusicVolume);
     }
+}
+bool DayCycle(bool* isMorning,Rectangle dayCylceBtnBounds,float* MessageTimerD){
+    *MessageTimerD+=GetFrameTime();
+    if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)&&CheckCollisionPointRec(GetMousePosition(),dayCylceBtnBounds)&&*MessageTimerD>=3.0f){  
+            *isMorning =!(*isMorning);// becomes night or morning
+            
+            *MessageTimerD = 0.0f;
+            return true;
+    }
+    return false;
+}
+void DrawDayCycle(bool isMorning,Texture2D MoonIcon,Texture2D SunIcon,Rectangle dayCycleBtnBounds){
+    if(isMorning){
+        DrawTexture(SunIcon,dayCycleBtnBounds.x,dayCycleBtnBounds.y,WHITE);
+    }
+    else{
+        DrawTexture(MoonIcon,dayCycleBtnBounds.x,dayCycleBtnBounds.y,WHITE);
+    }
+}
+void PlayDayCycle(bool isMorning,bool prevState,Sound morningSound,Sound nightSound){
+       
+        if (isMorning != prevState)
+        {
+            if (isMorning){
+                PlaySound(morningSound);
+            } 
+            else{
+                PlaySound(nightSound);
+            } 
+        }
 }
