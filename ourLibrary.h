@@ -10,6 +10,7 @@
 // Struct Tanımlamalarımız
 typedef struct {
     Vector2 position;
+    Vector2 basePosition;
     float radius;
     Color color;
     bool isSelected;
@@ -40,15 +41,25 @@ void TimedMessage(const char *Message,Color MessageColor,int FontSize,int PosX,i
 void CheckGridClick(GridCell platform[ROWS][COLS], int outHoverX, int outHoverY, float *MessageTimer, HexStack activeHexagons[], int *selectedSlotIndex);
 void CheckSelectWaitSlots(GridCell waitSlots[],HexStack activeHexagons[],int* selectedSlotIndex,float thickness);
 void DrawCircleToSelect(GridCell waitSlots[],HexStack activeHexagons[],float thickness);
-void HandleDragAndDrop(GridCell waitSlots[], HexStack activeHexagons[], GridCell platform[ROWS][COLS], int *selectedSlotIndex, float thickness, int hoverX, int hoverY, float *MessageTimer,Sound holdSound,Sound releaseSound);
+void HandleDragAndDrop(GridCell waitSlots[], HexStack activeHexagons[], GridCell platform[ROWS][COLS], int *selectedSlotIndex, float thickness, int hoverX, int hoverY, float *MessageTimer,Sound holdSound,Sound releaseSound,Sound errorSound);
 void CheckIconClickUI(Rectangle iconRec,bool *isUIMenuOpen,bool *IsIconSelected);
 void refreshGame(GridCell platform[ROWS][COLS],HexStack activeHexagons[],bool* isREFIconSelected,Sound refreshGameSound);
 void VolumeOnOff(Rectangle RefreshIcon,bool* isSNDIconSelected,Music music,float *MusicVolume);
+
 void DrawDayCycle(bool isMorning,Texture2D MoonIcon,Texture2D SunIcon,Rectangle dayCycleBtnBounds);
 void PlayDayCycle(bool isMorning,bool prevState,Sound morningSound,Sound nightSound);
 bool DayCycle(bool* isMorning,Rectangle moonBtnBounds,float* MessageTimerD);
 bool CheckMenuStatus(Rectangle settingsBtnBounds,bool *isMenuOpen,Sound settingsOpenSound,Sound settingsCloseSound);
+
+void UpdateGameMusic(Music BackGroundMusic, bool MenuOpen, bool MusicPlay);
+void HandleMenuButtonClicks(bool *MenuOpen, Rectangle previousBtnBounds, bool *isPREIconSelected, Rectangle soundBtnBounds, bool *isSNDIconSelected, Rectangle refreshBtnBounds, bool *isREFIconSelected, Rectangle hexagonnumberBtnBounds, bool *isHGNIconSelected);
+void DrawMenuUI(bool MenuOpen, Texture2D settingsIcon, Rectangle settingsBtnBounds, Texture2D previousIcon, Rectangle previousBtnBounds, Texture2D refreshIcon, Rectangle refreshBtnBounds, Texture2D SoundIcon, Texture2D MuteIcon, Rectangle soundBtnBounds, bool isSNDIconSelected, Texture2D hexagonnumberIcon, Texture2D falsehexagonnumberIcon, Rectangle hexagonnumberBtnBounds, bool isHGNIconSelected);
+void UpdateWaitSlotsCell(GridCell waitSlots[]);
+
 Texture2D LoadIcon(const char* FileName, int width, int height);
 Music AddMusic(const char* FileName);
+
+void GetHexNeighbors(int y, int x, int neighbors[6][2]);
+void MergeBlocks(GridCell platform[ROWS][COLS], int y, int x);
 
 #endif
