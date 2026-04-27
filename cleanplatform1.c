@@ -29,6 +29,8 @@ int main(void)
 
     Music BackGroundMusic = AddMusic("audio\\Snowman.mp3");
 
+    SetSoundVolume(morningSound,0.6f);
+    SetSoundVolume(nightSound,0.35f);
     SetSoundVolume(settingsCloseSound,0.55f);
     SetSoundVolume(settingsOpenSound,0.55f);
     SetSoundVolume(releaseSound, 0.2f);
@@ -36,7 +38,8 @@ int main(void)
     SetSoundVolume(hoverSound, 0.1f);
     SetMusicVolume(BackGroundMusic, BackGroundMusicVolume);
     
-
+    Texture2D nightBG = LoadTexture("icon\\nightBG.jpg");
+    Texture2D morningBG = LoadTexture("icon\\morningBG.jpg");
     Texture2D settingsIcon = LoadIcon("icon\\SettingIcon.png",60,60);
     Texture2D SoundIcon = LoadIcon("icon\\VolumeIcon.png",50,50);
     Texture2D previousIcon = LoadIcon("icon\\previousIcon.png",50,50);
@@ -46,6 +49,7 @@ int main(void)
     Texture2D MuteIcon = LoadIcon("icon\\mute.png",50,50);
     Texture2D SunIcon = LoadIcon("icon\\sun.png",50,50);
     Texture2D MoonIcon = LoadIcon("icon\\half-moon.png",50,50);
+    Texture2D gunIcon = LoadIcon("icon\\gun.png",50,50);
 
     // 2. Menü durumunu tutacak değişken
     
@@ -76,7 +80,8 @@ int main(void)
 
     GridCell platform[ROWS][COLS];
     
-    Color GridColor = (Color){235, 235, 235, 255};
+    
+    Color GridColor;
     
 
     float gridWidth = (COLS - 1) * hexSpacingX;
@@ -85,11 +90,25 @@ int main(void)
     float startX = (screenWidth - gridWidth) / 2.0f;
     float startY = (screenHeight * 0.40f) - (gridHeight / 2.0f);
 
-    InitGameGrid(platform, startX, startY, hexSpacingX, hexSpacingY, hexRadius);
+
+    bool MenuOpen          = false;
+    bool isMorning         = true;
+    bool PrevDayState      = isMorning;
+    bool MusicPlay         = true;
+    bool isHGNIconSelected = false;
+    bool isPREIconSelected = false;
+    bool isSNDIconSelected = false;
+    bool isREFIconSelected = false;
+
+    
+
+    InitGameGrid(platform,&isMorning, startX, startY, hexSpacingX, hexSpacingY, hexRadius);
 
     GridCell waitSlots[3];
 
     HexStack activeHexagons[3];
+
+
 
     InitWaitArea(waitSlots, activeHexagons, screenWidth, screenHeight, hexRadius);
 
@@ -109,14 +128,7 @@ int main(void)
     Texture2D PlayIcon  = LoadIcon("icon\\play.png",36,36);
     Texture2D PauseIcon = LoadIcon("icon\\pause.png",36,36);
 
-    bool MenuOpen = false;
-    bool isMorning         = true;
-    bool PrevDayState      = isMorning;
-    bool MusicPlay         = true;
-    bool isHGNIconSelected = false;
-    bool isPREIconSelected = false;
-    bool isSNDIconSelected = false;
-    bool isREFIconSelected = false;
+    
    
     Vector2 PlayIconPos = {5,905};
     Vector2 PauseIconPos= {45,905};
@@ -143,6 +155,13 @@ int main(void)
     
     while (!WindowShouldClose())
     {
+        if(isMorning){
+            GridColor = (Color){235, 235, 235, 255};
+        }
+        else
+        {
+           GridColor = (Color){ 93, 181, 255, 255 };
+        }
         // --- 1. SİHİRLİ DOKUNUŞ: OYUN DURUMU KONTROLÜ (STATE MANAGEMENT) ---
         // Sadece menü KAPALIYSA (oyun aktifse) etkileşimlere izin ver!
         if (MenuOpen == false) {
@@ -164,14 +183,14 @@ int main(void)
 
         // --- ÇİZİM AŞAMASI ---
             BeginTextureMode(target);
-            SetTheme(isMorning);
+            SetTheme(platform,isMorning,morningBG,nightBG);
             
             // TÜM OYUN ÇİZİMLERİN (Menü butonları HARİÇ her şey!)
             DrawTexture(PlayIcon, PlayIconBounds.x, PlayIconBounds.y, playColor);
             DrawTexture(PauseIcon, PauseIconBounds.x, PauseIconBounds.y, pauseColor);
-            UpdateCellColors(platform, hoverX, hoverY, GridColor);
+            UpdateCellColors(platform, hoverX, hoverY, GridColor,isMorning);
             TimedMessage("The place already occupied!", RED, 25, 50, 50, 3.0f, &MessageTimer);
-            DrawGameGrid(platform, hexaIcon, thickness, &isHGNIconSelected);
+            DrawGameGrid(platform, hexaIcon, thickness, &isHGNIconSelected,gunIcon);
             DrawWaitArea(waitSlots, activeHexagons, hexaIcon, &selectedSlotIndex, thickness, &isHGNIconSelected);
             refreshGame(platform, activeHexagons, &isREFIconSelected, refreshGameSound);
             VolumeOnOff( &isSNDIconSelected, BackGroundMusic, &MenuMusicVolume);
@@ -221,6 +240,7 @@ int main(void)
     UnloadTexture(falsehexagonnumberIcon);
     UnloadTexture(SunIcon);
     UnloadTexture(MoonIcon);
+    UnloadTexture(gunIcon);
     
     //SOUND
     UnloadSound(hoverSound);
