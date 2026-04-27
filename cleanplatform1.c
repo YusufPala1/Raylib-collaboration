@@ -111,7 +111,7 @@ int main(void)
 
     bool isMorning         = true;
     bool PrevDayState      = isMorning;
-    bool MusicPlay       = true;
+    bool MusicPlay         = true;
     bool isHGNIconSelected = false;
     bool isPREIconSelected = false;
     bool isSNDIconSelected = false;
@@ -148,28 +148,24 @@ int main(void)
         if (MenuOpen == false) {
             UpdateHoveredCell(platform, hexRadius, &hoverX, &hoverY);
             HandleDragAndDrop(waitSlots, activeHexagons, platform, &selectedSlotIndex, thickness, hoverX, hoverY, &MessageTimer, holdSound, releaseSound,errorSound);
-            HandleHoverSound(platform, hexRadius, &lastHoveredX, &lastHoveredY, hoverSound);
+            HandleHoverSound(platform, hoverX, hoverY,  &lastHoveredX, &lastHoveredY, hoverSound);
             UpdateWaitSlotsCell(waitSlots);
+            PlayPause(&playColor,&pauseColor,&MusicPlay,PlayIconBounds,PauseIconBounds);
+            DayCycle(&isMorning,dayCylceBtnBounds,&MessageTimerD);
             // İsteğe bağlı: Seçim iptali vs varsa onlar da buraya
         }
-
        // --- Müzik Güncellemeleri ---
         UpdateGameMusic(BackGroundMusic, MenuOpen, MusicPlay);
         
-        PlayPause(&playColor,&pauseColor,&MusicPlay,PlayIconBounds,PauseIconBounds);
         CheckMenuStatus(settingsBtnBounds,&MenuOpen,settingsOpenSound,settingsCloseSound);
 
         // Menü butonlarının tıklama kontrolleri
         HandleMenuButtonClicks(&MenuOpen, previousBtnBounds, &isPREIconSelected, soundBtnBounds, &isSNDIconSelected, refreshBtnBounds, &isREFIconSelected, hexagonnumberBtnBounds, &isHGNIconSelected);
 
-        DayCycle(&isMorning,dayCylceBtnBounds,&MessageTimerD);
-
         // --- ÇİZİM AŞAMASI ---
-        // --- 1. AŞAMA: OYUNU SANAL TUVALE ÇİZ (RenderTexture) ---
             BeginTextureMode(target);
             ClearBackground(LIGHTGRAY);
             
-
             // TÜM OYUN ÇİZİMLERİN (Menü butonları HARİÇ her şey!)
             DrawTexture(PlayIcon, PlayIconBounds.x, PlayIconBounds.y, playColor);
             DrawTexture(PauseIcon, PauseIconBounds.x, PauseIconBounds.y, pauseColor);
@@ -178,7 +174,7 @@ int main(void)
             DrawGameGrid(platform, hexaIcon, thickness, &isHGNIconSelected);
             DrawWaitArea(waitSlots, activeHexagons, hexaIcon, &selectedSlotIndex, thickness, &isHGNIconSelected);
             refreshGame(platform, activeHexagons, &isREFIconSelected, refreshGameSound);
-            VolumeOnOff(soundBtnBounds, &isSNDIconSelected, BackGroundMusic, &MenuMusicVolume);
+            VolumeOnOff( &isSNDIconSelected, BackGroundMusic, &MenuMusicVolume);
 
             DrawDayCycle(isMorning,MoonIcon,SunIcon,dayCylceBtnBounds);
             PlayDayCycle(isMorning,PrevDayState,morningSound,nightSound);
@@ -220,7 +216,7 @@ int main(void)
     UnloadTexture(previousIcon);
     UnloadTexture(SoundIcon);
     UnloadTexture(hexagonnumberIcon);
-
+    UnloadTexture(hexaIcon);
     UnloadTexture(refreshIcon);
     UnloadTexture(falsehexagonnumberIcon);
     UnloadTexture(SunIcon);
@@ -233,14 +229,14 @@ int main(void)
     UnloadSound(settingsCloseSound);
     UnloadSound(settingsOpenSound);
     UnloadSound(refreshGameSound);
+    UnloadSound(morningSound);
+    UnloadSound(nightSound);
+    UnloadSound(errorSound);
 
     //MUSIC
     UnloadMusicStream(BackGroundMusic);
     
-
     CloseAudioDevice();
-
-
     //BLUR
     UnloadShader(blurShader);
     UnloadRenderTexture(target);
