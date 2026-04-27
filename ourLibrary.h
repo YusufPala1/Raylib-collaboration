@@ -44,6 +44,9 @@ void HandleDragAndDrop(GridCell waitSlots[], HexStack activeHexagons[], GridCell
 void CheckIconClickUI(Rectangle iconRec,bool *isUIMenuOpen,bool *IsIconSelected);
 void refreshGame(GridCell platform[ROWS][COLS],HexStack activeHexagons[],bool* isREFIconSelected,Sound refreshGameSound);
 void VolumeOnOff(Rectangle RefreshIcon,bool* isSNDIconSelected,Music music,float *MusicVolume);
+void DrawDayCycle(bool isMorning,Texture2D MoonIcon,Texture2D SunIcon,Rectangle dayCycleBtnBounds);
+void PlayDayCycle(bool isMorning,bool prevState,Sound morningSound,Sound nightSound);
+bool DayCycle(bool* isMorning,Rectangle moonBtnBounds,float* MessageTimerD);
 bool CheckMenuStatus(Rectangle settingsBtnBounds,bool *isMenuOpen,Sound settingsOpenSound,Sound settingsCloseSound);
 Texture2D LoadIcon(const char* FileName, int width, int height);
 Music AddMusic(const char* FileName);
