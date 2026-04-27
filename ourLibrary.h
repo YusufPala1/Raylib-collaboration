@@ -35,7 +35,7 @@ void DrawGameGrid(GridCell platform[ROWS][COLS],  Texture2D hexIcon,float thickn
 void DrawWaitArea(GridCell waitSlots[], HexStack activeHexagons[],Texture2D hexIcon,int *selectedSlotIndex,float thickness,bool* isHGNIconSelected);
 void UpdateHoveredCell(GridCell platform[ROWS][COLS], float radius, int *outHoverX, int *outHoverY);
 void UpdateCellColors(GridCell platform[ROWS][COLS], int hoverX, int hoverY, Color defaultColor);
-void HandleHoverSound(GridCell platform[ROWS][COLS], float radius, int *lastX, int *lastY, Sound hoverSound);
+void HandleHoverSound(GridCell platform[ROWS][COLS],int hoverX, int hoverY,int *lastX, int *lastY,Sound hoverSound);
 void PlayPause(Color *playColor,Color *pauseColor,bool* isMusicPlay,Rectangle PlayIconBounds,Rectangle PauseIconBounds);
 void TimedMessage(const char *Message,Color MessageColor,int FontSize,int PosX,int PosY,float Time,float *MessageTimer);
 void CheckGridClick(GridCell platform[ROWS][COLS], int outHoverX, int outHoverY, float *MessageTimer, HexStack activeHexagons[], int *selectedSlotIndex);
@@ -44,12 +44,14 @@ void DrawCircleToSelect(GridCell waitSlots[],HexStack activeHexagons[],float thi
 void HandleDragAndDrop(GridCell waitSlots[], HexStack activeHexagons[], GridCell platform[ROWS][COLS], int *selectedSlotIndex, float thickness, int hoverX, int hoverY, float *MessageTimer,Sound holdSound,Sound releaseSound,Sound errorSound);
 void CheckIconClickUI(Rectangle iconRec,bool *isUIMenuOpen,bool *IsIconSelected);
 void refreshGame(GridCell platform[ROWS][COLS],HexStack activeHexagons[],bool* isREFIconSelected,Sound refreshGameSound);
-void VolumeOnOff(Rectangle RefreshIcon,bool* isSNDIconSelected,Music music,float *MusicVolume);
+void VolumeOnOff(bool* isSNDIconSelected,Music music,float *MusicVolume);
 
 void DrawDayCycle(bool isMorning,Texture2D MoonIcon,Texture2D SunIcon,Rectangle dayCycleBtnBounds);
 void PlayDayCycle(bool isMorning,bool prevState,Sound morningSound,Sound nightSound);
-bool DayCycle(bool* isMorning,Rectangle moonBtnBounds,float* MessageTimerD);
+bool DayCycle(bool* isMorning,Rectangle moonBtnBounds,float* timer);
 bool CheckMenuStatus(Rectangle settingsBtnBounds,bool *isMenuOpen,Sound settingsOpenSound,Sound settingsCloseSound);
+
+int GetBalancedStackSize();
 
 void UpdateGameMusic(Music BackGroundMusic, bool MenuOpen, bool MusicPlay);
 void HandleMenuButtonClicks(bool *MenuOpen, Rectangle previousBtnBounds, bool *isPREIconSelected, Rectangle soundBtnBounds, bool *isSNDIconSelected, Rectangle refreshBtnBounds, bool *isREFIconSelected, Rectangle hexagonnumberBtnBounds, bool *isHGNIconSelected);
@@ -61,5 +63,4 @@ Music AddMusic(const char* FileName);
 
 void GetHexNeighbors(int y, int x, int neighbors[6][2]);
 void MergeBlocks(GridCell platform[ROWS][COLS], int y, int x);
-
 #endif
