@@ -27,13 +27,13 @@ typedef struct {
 } HexStack;
 
 // Fonksiyon Prototipleri (Sadece isimleri ve parametreleri, süslü parantez yok!)
-void InitGameGrid(GridCell platform[ROWS][COLS], float startX, float startY, float hexSpacingX, float hexSpacingY, float hexRadius);
+void InitGameGrid(GridCell platform[ROWS][COLS],bool* isMorning,float startX, float startY, float hexSpacingX, float hexSpacingY, float hexRadius);
 void InitWaitArea(GridCell waitSlots[], HexStack activeHexagons[], float screenWidth, float screenHeight, float hexRadius);
 void RefillWaitSlots(HexStack activeHexagons[],float hexRadius);
-void DrawGameGrid(GridCell platform[ROWS][COLS],  Texture2D hexIcon,float thickness,bool* isHGNIconSelected);
+void DrawGameGrid(GridCell platform[ROWS][COLS],  Texture2D hexIcon,float thickness,bool* isHGNIconSelected,Texture2D texture);
 void DrawWaitArea(GridCell waitSlots[], HexStack activeHexagons[],Texture2D hexIcon,int *selectedSlotIndex,float thickness,bool* isHGNIconSelected);
 void UpdateHoveredCell(GridCell platform[ROWS][COLS], float radius, int *outHoverX, int *outHoverY);
-void UpdateCellColors(GridCell platform[ROWS][COLS], int hoverX, int hoverY, Color defaultColor);
+void UpdateCellColors(GridCell platform[ROWS][COLS], int hoverX, int hoverY, Color defaultColor,bool isMorning);
 void HandleHoverSound(GridCell platform[ROWS][COLS],int hoverX, int hoverY,int *lastX, int *lastY,Sound hoverSound);
 void PlayPause(Color *playColor,Color *pauseColor,bool* isMusicPlay,Rectangle PlayIconBounds,Rectangle PauseIconBounds,bool isMorning);
 void TimedMessage(const char *Message,Color MessageColor,int FontSize,int PosX,int PosY,float Time,float *MessageTimer);
@@ -44,7 +44,7 @@ void HandleDragAndDrop(GridCell waitSlots[], HexStack activeHexagons[], GridCell
 void CheckIconClickUI(Rectangle iconRec,bool *isUIMenuOpen,bool *IsIconSelected);
 void refreshGame(GridCell platform[ROWS][COLS],HexStack activeHexagons[],bool* isREFIconSelected,Sound refreshGameSound);
 void VolumeOnOff(bool* isSNDIconSelected,Music music,float *MusicVolume);
-void SetTheme(bool isMorning);
+void SetTheme(GridCell platform[ROWS][COLS],bool isMorning,Texture2D morningBG,Texture2D nightBG);
 void DrawDayCycle(bool isMorning,Texture2D MoonIcon,Texture2D SunIcon,Rectangle dayCycleBtnBounds);
 void PlayDayCycle(bool isMorning,bool prevState,Sound morningSound,Sound nightSound);
 bool DayCycle(bool* isMorning,Rectangle moonBtnBounds,float* timer);
