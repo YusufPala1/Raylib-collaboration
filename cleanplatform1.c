@@ -17,17 +17,20 @@ int main(void)
     float BackGroundMusicVolume = 0.7f;
     float MenuMusicVolume       = 0.7f;
 
-
     Sound hoverSound = LoadSound("audio\\HoverSound.mp3");
     Sound holdSound = LoadSound("SoundEffects\\hold.wav");
     Sound releaseSound = LoadSound("SoundEffects\\release.wav");
     Sound settingsOpenSound = LoadSound("SoundEffects\\settingsOpen.wav");
     Sound settingsCloseSound = LoadSound("SoundEffects\\settingsClose.wav");
     Sound refreshGameSound = LoadSound("SoundEffects\\refreshGame.wav");
+    Sound morningSound = LoadSound("SoundEffects\\SunSoundEffect.mp3");
+    Sound nightSound = LoadSound("SoundEffects\\NightSoundEffect.wav");
 
     Music BackGroundMusic = AddMusic("audio\\Snowman.mp3");
     Music MenuMusic = AddMusic("audio\\Says.mp3");
 
+    SetSoundVolume(morningSound,0.5f);
+    SetSoundVolume(nightSound,0.3f);
     SetSoundVolume(settingsCloseSound,0.55f);
     SetSoundVolume(settingsOpenSound,0.55f);
     SetSoundVolume(releaseSound, 0.2f);
@@ -44,9 +47,10 @@ int main(void)
     Texture2D hexagonnumberIcon = LoadIcon("icon\\hexagonnumberIcon.png",50,50);
     Texture2D falsehexagonnumberIcon = LoadIcon("icon\\falsehexagonnumberIcon.png",50,50);
     Texture2D MuteIcon = LoadIcon("icon\\mute.png",50,50);
+    Texture2D SunIcon = LoadIcon("icon\\sun.png",50,50);
+    Texture2D MoonIcon = LoadIcon("icon\\half-moon.png",50,50);
 
     // 2. Menü durumunu tutacak değişken
-    bool MenuOpen = false;
 
     // 3. Tıklama alanlarını (Hitbox) belirliyoruz
     Rectangle settingsBtnBounds = { screenWidth - 80, 30, 60, 60 };
@@ -55,8 +59,10 @@ int main(void)
     Rectangle vibrationBtnBounds = { screenWidth - 75, 220, 50, 50 };
     Rectangle refreshBtnBounds = { screenWidth - 75, 280, 50, 50 };
     Rectangle hexagonnumberBtnBounds = { screenWidth - 75, 340, 50, 50 };
+    Rectangle dayCylceBtnBounds = { screenWidth - 1670, 30, MoonIcon.width,MoonIcon.height };
 
     float MessageTimer = 10.0f;
+    float MessageTimerD = 10.0f;
 
     float gameAreaHeight = screenHeight * 0.65f;
     float padding = 0.15f;
@@ -105,8 +111,12 @@ int main(void)
     Texture2D hexaIcon  = LoadIcon("icon\\3dhexagon.png", (int)(hexRadius * 2.0f), (int)(hexRadius * 1.8f));
     Texture2D PlayIcon  = LoadIcon("icon\\play.png",36,36);
     Texture2D PauseIcon = LoadIcon("icon\\pause.png",36,36);
-    
-    bool MusicPlay       = true;
+
+          
+    bool isMorning         = true;
+    bool PrevDayState      = isMorning;
+    bool MusicPlay         = true;
+    bool MenuOpen          = false;
     bool isHGNIconSelected = false;
     bool isPREIconSelected = false;
     bool isSNDIconSelected = false;
@@ -177,12 +187,20 @@ int main(void)
         CheckIconClickUI(hexagonnumberBtnBounds, &MenuOpen, &isHGNIconSelected);
         }
 
+        DayCycle(&isMorning,dayCylceBtnBounds,&MessageTimerD);
+        
         BeginDrawing();
             ClearBackground(LIGHTGRAY);
+
+            DrawDayCycle(isMorning,MoonIcon,SunIcon,dayCylceBtnBounds);
 
             DrawTexture(PlayIcon,PlayIconBounds.x,PlayIconBounds.y,playColor);
 
             DrawTexture(PauseIcon,PauseIconBounds.x,PauseIconBounds.y,pauseColor);
+
+            PlayDayCycle(isMorning,PrevDayState,morningSound,nightSound);
+
+            PrevDayState = isMorning;
 
             //CheckGridClick(platform, hoverX, hoverY, &MessageTimer, activeHexagons,&selectedSlotIndex)
 
@@ -233,6 +251,8 @@ int main(void)
     UnloadSound(settingsCloseSound);
     UnloadSound(settingsOpenSound);
     UnloadSound(refreshGameSound);
+    UnloadSound(nightSound);
+    UnloadSound(morningSound);
     UnloadMusicStream(BackGroundMusic);
     UnloadMusicStream(MenuMusic);
     UnloadTexture(settingsIcon);
@@ -242,6 +262,8 @@ int main(void)
     UnloadTexture(vibrationIcon);
     UnloadTexture(refreshIcon);
     UnloadTexture(falsehexagonnumberIcon);
+    UnloadTexture(SunIcon);
+    UnloadTexture(MoonIcon);
     CloseAudioDevice();
 
     CloseWindow();
