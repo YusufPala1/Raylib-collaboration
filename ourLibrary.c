@@ -51,6 +51,7 @@ void InitWaitArea(GridCell waitSlots[], HexStack activeHexagons[], float screenW
         };
         waitSlots[i].radius = hexRadius * 1.1f;
         waitSlots[i].color = DARKGRAY;
+        waitSlots[i].basePosition = waitSlots[i].position;
     }
 
     Color waitColors[3] = { RED, BLUE, ORANGE };
@@ -362,86 +363,7 @@ void CheckSelectWaitSlots(GridCell waitSlots[], HexStack activeHexagons[], int* 
         }
     }
 }
-void GetHexNeighbors(int x, int y, int neighbors[6][2])//çapraz yerlerdeki blokları kontrol edip birleştirme
-{
-    if (x % 2 == 0) // çift sütun
-    {
-        neighbors[0][0] = x-1; neighbors[0][1] = y;
-        neighbors[1][0] = x+1; neighbors[1][1] = y;
-        neighbors[2][0] = x;   neighbors[2][1] = y-1;
-        neighbors[3][0] = x;   neighbors[3][1] = y+1;
-        neighbors[4][0] = x-1; neighbors[4][1] = y-1;
-        neighbors[5][0] = x+1; neighbors[5][1] = y-1;
-    }
-    else // tek sütun
-    {
-        neighbors[0][0] = x-1; neighbors[0][1] = y;
-        neighbors[1][0] = x+1; neighbors[1][1] = y;
-        neighbors[2][0] = x;   neighbors[2][1] = y-1;
-        neighbors[3][0] = x;   neighbors[3][1] = y+1;
-        neighbors[4][0] = x-1; neighbors[4][1] = y+1;
-        neighbors[5][0] = x+1; neighbors[5][1] = y+1;
-    }
-}
-
-void MergeBlocks(GridCell grid[ROWS][COLS], int x, int y)
-{
-    while (1)
-    {
-        int neighbors[6][2];
-        GetHexNeighbors(x, y, neighbors);
-
-        int total = grid[x][y].stackSize;
-        Color myColor = grid[x][y].color;
-
-        int foundCount = 0;
-
-        //  komşuları tut
-        int toDeleteX[6];
-        int toDeleteY[6];
-
-        //  TÜM KOMŞULARI TARA
-        for(int i = 0; i < 6; i++)
-        {
-            int nx = neighbors[i][0];
-            int ny = neighbors[i][1];
-
-            if(nx >= 0 && nx < ROWS && ny >= 0 && ny < COLS)
-            {
-                if(grid[nx][ny].isActive &&
-                   ColorToInt(grid[nx][ny].color) == ColorToInt(myColor))
-                {
-                    total += grid[nx][ny].stackSize;
-
-                    toDeleteX[foundCount] = nx;
-                    toDeleteY[foundCount] = ny;
-                    foundCount++;
-                }
-            }
-        }
-
-        //  HİÇ KOMŞU YOKSA DUR
-        if(foundCount == 0)
-            break;
-
-        //  HEPSİNİ SİL (TEK SEFERDE!)
-        for(int i = 0; i < foundCount; i++)
-        {
-            grid[toDeleteX[i]][toDeleteY[i]].isActive = false;
-        }
-
-        //  MERKEZİ GÜNCELLE
-        grid[x][y].stackSize = total;
-
-        //  10 KONTROLÜ
-        if(grid[x][y].stackSize >= 10)
-        {
-            grid[x][y].isActive = false;
-            return;
-        }
-    }
-}
-void HandleDragAndDrop(GridCell waitSlots[], HexStack activeHexagons[], GridCell platform[ROWS][COLS], int *selectedSlotIndex, float thickness, int hoverX, int hoverY, float *MessageTimer,Sound holdSound,Sound releaseSound) {
+void HandleDragAndDrop(GridCell waitSlots[], HexStack activeHexagons[], GridCell platform[ROWS][COLS], int *selectedSlotIndex, float thickness, int hoverX, int hoverY, float *MessageTimer,Sound holdSound,Sound releaseSound,Sound errorSound) {
     
     Vector2 mousePos = GetMousePosition();
 
@@ -476,6 +398,7 @@ void HandleDragAndDrop(GridCell waitSlots[], HexStack activeHexagons[], GridCell
                 if (platform[hoverX][hoverY].isActive == true) {
                     // DOLU: Hata mesajı süresini başlat (Yığın yerine geri dönecek)
                     *MessageTimer = 0.0f; 
+                    PlaySound(errorSound);
                 } 
                 else {
                     // BOŞ: Başarılı yerleştirme!
@@ -483,7 +406,7 @@ void HandleDragAndDrop(GridCell waitSlots[], HexStack activeHexagons[], GridCell
                     platform[hoverX][hoverY].color = activeHexagons[idx].color;
                     platform[hoverX][hoverY].stackSize = activeHexagons[idx].stackSize;
                     PlaySound(releaseSound);
-                    MergeBlocks(platform, hoverX, hoverY);
+                    MergeBlocks(platform,hoverX,hoverY);
                     // Bekleme alanındaki bu yığını tamamen sil
                     activeHexagons[idx].isActive = false; 
                 }
@@ -554,6 +477,8 @@ void refreshGame(GridCell platform[ROWS][COLS],HexStack activeHexagons[],bool* i
     }
 }
 void VolumeOnOff(Rectangle RefreshIcon,bool* isSNDIconSelected,Music music,float *MusicVolume){
+
+    
     if(*isSNDIconSelected==true){
         SetMusicVolume(music,0.0f);
     }
@@ -561,6 +486,8 @@ void VolumeOnOff(Rectangle RefreshIcon,bool* isSNDIconSelected,Music music,float
         SetMusicVolume(music,*MusicVolume);
     }
 }
+
+
 bool DayCycle(bool* isMorning,Rectangle dayCylceBtnBounds,float* MessageTimerD){
     *MessageTimerD+=GetFrameTime();
     if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)&&CheckCollisionPointRec(GetMousePosition(),dayCylceBtnBounds)&&*MessageTimerD>=3.0f){  
@@ -580,7 +507,6 @@ void DrawDayCycle(bool isMorning,Texture2D MoonIcon,Texture2D SunIcon,Rectangle 
     }
 }
 void PlayDayCycle(bool isMorning,bool prevState,Sound morningSound,Sound nightSound){
-       
         if (isMorning != prevState)
         {
             if (isMorning){
@@ -590,4 +516,132 @@ void PlayDayCycle(bool isMorning,bool prevState,Sound morningSound,Sound nightSo
                 PlaySound(nightSound);
             } 
         }
+}
+
+
+void UpdateGameMusic(Music BackGroundMusic, bool MenuOpen, bool MusicPlay) {   
+    UpdateMusicStream(BackGroundMusic);
+    if(MenuOpen){
+       
+        PauseMusicStream(BackGroundMusic);  
+    }
+    else{
+        if(MusicPlay == true){
+            ResumeMusicStream(BackGroundMusic);
+        }
+        else{
+            PauseMusicStream(BackGroundMusic);
+        }
+    }   
+}
+void HandleMenuButtonClicks(bool *MenuOpen, Rectangle previousBtnBounds, bool *isPREIconSelected, Rectangle soundBtnBounds, bool *isSNDIconSelected, Rectangle refreshBtnBounds, bool *isREFIconSelected, Rectangle hexagonnumberBtnBounds, bool *isHGNIconSelected){
+    // Menü altındaki tüm ikonların tıklama kontrolleri burada toplandı
+    CheckIconClickUI(previousBtnBounds, MenuOpen, isPREIconSelected);
+    CheckIconClickUI(soundBtnBounds, MenuOpen, isSNDIconSelected);
+    CheckIconClickUI(refreshBtnBounds, MenuOpen, isREFIconSelected);
+    CheckIconClickUI(hexagonnumberBtnBounds, MenuOpen, isHGNIconSelected);
+}
+void DrawMenuUI(bool MenuOpen, Texture2D settingsIcon, Rectangle settingsBtnBounds, Texture2D previousIcon, Rectangle previousBtnBounds, Texture2D refreshIcon, Rectangle refreshBtnBounds, Texture2D SoundIcon, Texture2D MuteIcon, Rectangle soundBtnBounds, bool isSNDIconSelected, Texture2D hexagonnumberIcon, Texture2D falsehexagonnumberIcon, Rectangle hexagonnumberBtnBounds, bool isHGNIconSelected){
+            
+        // 1. Ayarlar ikonu her zaman çizilir
+    DrawTexture(settingsIcon, settingsBtnBounds.x, settingsBtnBounds.y, WHITE);
+
+    // 2. Eğer menü açıksa alt ikonları durumlarına göre çiz
+    if (MenuOpen) {
+        DrawTexture(previousIcon, previousBtnBounds.x, previousBtnBounds.y, WHITE);
+        DrawTexture(refreshIcon, refreshBtnBounds.x, refreshBtnBounds.y, WHITE);
+        
+        // Ses açık/kapalı durumu
+        if (isSNDIconSelected == false) {
+            DrawTexture(SoundIcon, soundBtnBounds.x, soundBtnBounds.y, WHITE);
+        } else {
+            DrawTexture(MuteIcon, soundBtnBounds.x, soundBtnBounds.y, WHITE);
+        }
+        
+        // Altıgen numaraları açık/kapalı durumu
+        if (isHGNIconSelected == false) {
+            DrawTexture(hexagonnumberIcon, hexagonnumberBtnBounds.x, hexagonnumberBtnBounds.y, WHITE);
+        } else {
+            DrawTexture(falsehexagonnumberIcon, hexagonnumberBtnBounds.x, hexagonnumberBtnBounds.y, WHITE);
+        }
+    }
+}
+void UpdateWaitSlotsCell(GridCell waitSlots[]) {
+    float speed = 150.0f; 
+    float hoverOffset = 15.0f;
+
+    for (int i = 0; i < 3; i++) {
+        bool isMouseOn = CheckCollisionPointCircle(GetMousePosition(), waitSlots[i].position, waitSlots[i].radius * 1.5f);
+        float targetY = isMouseOn ? (waitSlots[i].basePosition.y - hoverOffset) : waitSlots[i].basePosition.y;
+        
+        if (waitSlots[i].position.y > targetY) {
+            waitSlots[i].position.y -= speed * GetFrameTime();
+            if (waitSlots[i].position.y < targetY) waitSlots[i].position.y = targetY;
+        } 
+        else if (waitSlots[i].position.y < targetY) {
+            waitSlots[i].position.y += speed * GetFrameTime(); 
+            if (waitSlots[i].position.y > targetY) waitSlots[i].position.y = targetY;
+        }
+    }
+}
+
+
+void GetHexNeighbors(int y, int x, int neighbors[6][2]) {
+    // 0: Satır (y), 1: Sütun (x)
+    
+    // Üst ve Alt (Sütun değişmez)
+    neighbors[0][0] = y - 1; neighbors[0][1] = x;     // Üst
+    neighbors[1][0] = y + 1; neighbors[1][1] = x;     // Alt
+
+    if (x % 2 == 0) { // ÇİFT SÜTUN
+        neighbors[2][0] = y - 1; neighbors[2][1] = x - 1; // Sol Üst Çapraz
+        neighbors[3][0] = y - 1; neighbors[3][1] = x + 1; // Sağ Üst Çapraz
+        neighbors[4][0] = y;     neighbors[4][1] = x - 1; // Sol Alt Çapraz
+        neighbors[5][0] = y;     neighbors[5][1] = x + 1; // Sağ Alt Çapraz
+    } else { // TEK SÜTUN
+        neighbors[2][0] = y;     neighbors[2][1] = x - 1; // Sol Üst
+        neighbors[3][0] = y;     neighbors[3][1] = x + 1; // Sağ Üst
+        neighbors[4][0] = y + 1; neighbors[4][1] = x - 1; // Sol Alt
+        neighbors[5][0] = y + 1; neighbors[5][1] = x + 1; // Sağ Alt
+    }
+}
+
+void MergeBlocks(GridCell platform[ROWS][COLS], int y, int x)
+{
+    if (!platform[y][x].isActive) return;
+
+    int neighbors[6][2];
+    GetHexNeighbors(y, x, neighbors);
+    Color myColor = platform[y][x].color;
+
+    // Aynı renkteki tüm komşuları topla
+    for(int i = 0; i < 6; i++) 
+    {
+        int ny = neighbors[i][0];
+        int nx = neighbors[i][1];
+
+        if(ny >= 0 && ny < ROWS && nx >= 0 && nx < COLS)
+        {
+            if(platform[ny][nx].isActive && 
+               platform[ny][nx].color.r == myColor.r &&
+               platform[ny][nx].color.g == myColor.g &&
+               platform[ny][nx].color.b == myColor.b)
+            {
+                // Komşunun değerini ana peteğe ekle
+                platform[y][x].stackSize += platform[ny][nx].stackSize;
+                
+                // Komşuyu temizle
+                platform[ny][nx].isActive = false;
+                platform[ny][nx].stackSize = 0;
+            }
+        }
+    }
+
+    // KRİTİK: Eğer toplam 10 veya üzeriyse, bu peteği tamamen temizle (yok et)
+    if (platform[y][x].stackSize >= 10)
+    {
+        platform[y][x].isActive = false;
+        platform[y][x].stackSize = 0;
+        // İstersen burada bir "patlama" sesi veya puan artışı ekleyebilirsin
+    }
 }
