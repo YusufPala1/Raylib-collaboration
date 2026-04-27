@@ -74,7 +74,6 @@ int GetBalancedStackSize() {
     else return 8;             // %2
 }
 void RefillWaitSlots(HexStack activeHexagons[],float hexRadius){
-    Color waitColors[3] = { RED, BLUE, ORANGE };
     int counter=0;
     for(int k=0;k<3;k++){
         if(activeHexagons[k].isActive==false){
@@ -84,7 +83,7 @@ void RefillWaitSlots(HexStack activeHexagons[],float hexRadius){
     if(counter==3){
         for(int i = 0;i<SLOTS;i++){       
                 activeHexagons[i].isActive = true;
-                activeHexagons[i].color = waitColors[i];
+                activeHexagons[i].color = GetRandomColor();
                 activeHexagons[i].offset = (Vector2){ 0, -hexRadius * 0.2f };
                 activeHexagons[i].stackSize = GetBalancedStackSize();
                 activeHexagons[i].isSelected = false;
@@ -627,6 +626,15 @@ void MergeBlocks(GridCell platform[ROWS][COLS], int y, int x)
     }
 }
 Color GetRandomColor(){
+    static int lastColor = -1;
+    int newColor;
+
+    do {
+        newColor = GetRandomValue(0,5);
+    } while(newColor == lastColor);
+
+    lastColor = newColor;
+
     Color colors[]={RED,BLUE,GREEN,ORANGE,PURPLE,PINK};
-    return colors[GetRandomValue(0,5)];
+    return colors[newColor];
 }
