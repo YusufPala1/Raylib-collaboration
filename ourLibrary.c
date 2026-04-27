@@ -1,10 +1,9 @@
 #include "ourLibrary.h"
 
-void TimedMessage(const char *Message,Color MessageColor,int FontSize,int PosX,int PosY,float Time,float *MessageTimer){
-    
-    if(*MessageTimer<=Time){
-        *MessageTimer+=GetFrameTime();
+void TimedMessage(const char *Message,Color MessageColor,int FontSize,int PosX,int PosY,float Time,float *MessageTimer){  
+    if(*MessageTimer<Time){
         DrawText(Message,PosX,PosY,FontSize,MessageColor);
+        *MessageTimer += GetFrameTime();
     }
 
 }
@@ -38,7 +37,7 @@ void InitGameGrid(GridCell platform[ROWS][COLS], float startX, float startY, flo
 void InitWaitArea(GridCell waitSlots[], HexStack activeHexagons[], float screenWidth, float screenHeight, float hexRadius){
      
     // WAIT SLOTS
-     float waitSlotGap = hexRadius * 3.0f;
+    float waitSlotGap = hexRadius * 3.0f;
     float totalWidth = 2 * waitSlotGap;
 
     float waitSlotStartX = (screenWidth - totalWidth) / 2.0f;
@@ -67,6 +66,16 @@ void InitWaitArea(GridCell waitSlots[], HexStack activeHexagons[], float screenW
         activeHexagons[i].isSelected = false; 
     }
 }
+int GetBalancedStackSize() {
+    int r = GetRandomValue(0, 99);
+
+    if (r < 40) return 3;      // %40
+    else if (r < 70) return 4; // %30
+    else if (r < 85) return 5; // %15
+    else if (r < 93) return 6; // %8
+    else if (r < 98) return 7; // %5
+    else return 8;             // %2
+}
 void RefillWaitSlots(HexStack activeHexagons[],float hexRadius){
     Color waitColors[3] = { RED, BLUE, ORANGE };
     int counter=0;
@@ -80,7 +89,7 @@ void RefillWaitSlots(HexStack activeHexagons[],float hexRadius){
                 activeHexagons[i].isActive = true;
                 activeHexagons[i].color = waitColors[i];
                 activeHexagons[i].offset = (Vector2){ 0, -hexRadius * 0.2f };
-                activeHexagons[i].stackSize = GetRandomValue(3,8);
+                activeHexagons[i].stackSize = GetBalancedStackSize();
                 activeHexagons[i].isSelected = false;
         }
     }
@@ -203,18 +212,18 @@ void UpdateCellColors(GridCell platform[ROWS][COLS], int hoverX, int hoverY, Col
             
             // KRİTİK KONTROL: Eğer bu peteğe bir yığın (stack) yerleştirilmişse
             // rengine kesinlikle dokunmuyoruz ve döngünün bu adımını atlıyoruz!
-            if (platform[x][y].isActive) {
+            if (platform[y][x].isActive) {
                 continue; 
             }
 
             // SADECE BOŞ PETEKLER İÇİN RENGİ GÜNCELLE:
             // Eğer fare bu boş peteğin üzerindeyse (Hover efekti)
             if (x == hoverX && y == hoverY) {
-                platform[x][y].color = LIGHTGRAY; // Fare üstündeyken biraz koyulaşsın
+                platform[y][x].color = LIGHTGRAY; // Fare üstündeyken biraz koyulaşsın
             }
             // Eğer fare üzerinde değilse varsayılan petek rengini ver
             else {
-                platform[x][y].color = defaultColor; 
+                platform[y][x].color = defaultColor; 
             }
         }
     }
@@ -225,12 +234,12 @@ void UpdateHoveredCell(GridCell platform[ROWS][COLS], float radius, int *outHove
     
     Vector2 mousePos = GetMousePosition();
 
-    for (int i = 0; i < ROWS; i++) {
-        for (int j = 0; j < COLS; j++) {
+    for (int y = 0; y < ROWS; y++) {
+        for (int x = 0; x < COLS; x++) {
             // İstersen burada CheckCollisionPointPoly kullanabilirsin
-            if (CheckCollisionPointCircle(mousePos, platform[i][j].position, radius)) {
-                *outHoverX = i;
-                *outHoverY = j;
+            if (CheckCollisionPointCircle(mousePos, platform[y][x].position, radius)) {
+                *outHoverX = x;
+                *outHoverY = y;
             }
         }
     }
@@ -240,7 +249,7 @@ void CheckGridClick(GridCell platform[ROWS][COLS], int outHoverX, int outHoverY,
         if (outHoverX != -1 && outHoverY != -1) {
             
             // DURUM 1: Tıklanan grid peteği zaten dolu mu?
-            if (platform[outHoverX][outHoverY].isActive == true) {
+            if (platform[outHoverY][outHoverX].isActive == true) {
                 // Zaten dolu, uyarı mesajını tetikle
                 *MessageTimer = 0.0f; 
             }
@@ -250,11 +259,11 @@ void CheckGridClick(GridCell platform[ROWS][COLS], int outHoverX, int outHoverY,
                 int idx = *selectedSlotIndex;
 
                 // 1. Bekleme alanındaki veriyi Grid'e kopyala
-                platform[outHoverX][outHoverY].isActive = true;
-                platform[outHoverX][outHoverY].color = activeHexagons[idx].color;
+                platform[outHoverY][outHoverX].isActive = true;
+                platform[outHoverY][outHoverX].color = activeHexagons[idx].color;
                 
                 // Eğer bekleme alanında stackSize ataması yaptıysan onu al, yoksa varsayılan katman sayısını (örn: 5) ver
-                platform[outHoverX][outHoverY].stackSize = activeHexagons[idx].stackSize;
+                platform[outHoverY][outHoverX].stackSize = activeHexagons[idx].stackSize;
 
                 // 2. Bekleme alanındaki o yığını (stack) tamamen boşalt
                 activeHexagons[idx].isActive = false; 
@@ -266,32 +275,17 @@ void CheckGridClick(GridCell platform[ROWS][COLS], int outHoverX, int outHoverY,
         }
     }
 }
-void HandleHoverSound(GridCell platform[ROWS][COLS], float radius, int *lastX, int *lastY, Sound hoverSound)
+void HandleHoverSound(GridCell platform[ROWS][COLS],int hoverX,int hoverY, int *lastX, int *lastY, Sound hoverSound)
 {
-    Vector2 mouse = GetMousePosition();
-
-    int currentX = -1;
-    int currentY = -1;
-
-    for (int x = 0; x < ROWS; x++) {
-        for (int y = 0; y < COLS; y++) {
-
-            if (CheckCollisionPointCircle(mouse, platform[x][y].position, radius)) {
-                currentX = x;
-                currentY = y;
-            }
-        }
-    }
-
-    // yeni hücreye girince ses çal
-    if (currentX != -1 && currentY != -1)
+    if (hoverX != -1 && hoverY != -1)
     {
-        if ((currentX != *lastX || currentY != *lastY)&&platform[currentX][currentY].isActive!=true)
+        if ((hoverX != *lastX || hoverY != *lastY) &&
+            platform[hoverY][hoverX].isActive != true)
         {
             PlaySound(hoverSound);
 
-            *lastX = currentX;
-            *lastY = currentY;
+            *lastX = hoverX;
+            *lastY = hoverY;
         }
     }
     else
@@ -395,18 +389,18 @@ void HandleDragAndDrop(GridCell waitSlots[], HexStack activeHexagons[], GridCell
             if (hoverX != -1 && hoverY != -1) {
                 
                 // Izgara dolu mu boş mu kontrol et
-                if (platform[hoverX][hoverY].isActive == true) {
+                if (platform[hoverY][hoverX].isActive == true) {
                     // DOLU: Hata mesajı süresini başlat (Yığın yerine geri dönecek)
                     *MessageTimer = 0.0f; 
                     PlaySound(errorSound);
                 } 
                 else {
                     // BOŞ: Başarılı yerleştirme!
-                    platform[hoverX][hoverY].isActive = true;
-                    platform[hoverX][hoverY].color = activeHexagons[idx].color;
-                    platform[hoverX][hoverY].stackSize = activeHexagons[idx].stackSize;
+                    platform[hoverY][hoverX].isActive = true;
+                    platform[hoverY][hoverX].color = activeHexagons[idx].color;
+                    platform[hoverY][hoverX].stackSize = activeHexagons[idx].stackSize;
                     PlaySound(releaseSound);
-                    MergeBlocks(platform,hoverX,hoverY);
+                    MergeBlocks(platform,hoverY,hoverX);
                     // Bekleme alanındaki bu yığını tamamen sil
                     activeHexagons[idx].isActive = false; 
                 }
@@ -461,11 +455,11 @@ bool CheckMenuStatus(Rectangle settingsBtnBounds,bool *isMenuOpen,Sound settings
 void refreshGame(GridCell platform[ROWS][COLS],HexStack activeHexagons[],bool* isREFIconSelected,Sound refreshGameSound){
     if(*isREFIconSelected==true){
         PlaySound(refreshGameSound);
-        for(int x=0;x<ROWS;x++){
-            for(int y=0;y<COLS;y++){
-                platform[x][y].stackSize=0;
-                platform[x][y].isActive=false;
-                platform[x][y].isSelected=false;
+        for(int y=0;y<ROWS;y++){
+            for(int x=0;x<COLS;x++){
+                platform[y][x].stackSize=0;
+                platform[y][x].isActive=false;
+                platform[y][x].isSelected=false;
             }
         }
         for(int i=0;i<3;i++){
@@ -476,9 +470,7 @@ void refreshGame(GridCell platform[ROWS][COLS],HexStack activeHexagons[],bool* i
         *isREFIconSelected=false;
     }
 }
-void VolumeOnOff(Rectangle RefreshIcon,bool* isSNDIconSelected,Music music,float *MusicVolume){
-
-    
+void VolumeOnOff(bool* isSNDIconSelected,Music music,float *MusicVolume){ 
     if(*isSNDIconSelected==true){
         SetMusicVolume(music,0.0f);
     }
@@ -486,8 +478,6 @@ void VolumeOnOff(Rectangle RefreshIcon,bool* isSNDIconSelected,Music music,float
         SetMusicVolume(music,*MusicVolume);
     }
 }
-
-
 bool DayCycle(bool* isMorning,Rectangle dayCylceBtnBounds,float* MessageTimerD){
     *MessageTimerD+=GetFrameTime();
     if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)&&CheckCollisionPointRec(GetMousePosition(),dayCylceBtnBounds)&&*MessageTimerD>=3.0f){  
@@ -517,8 +507,6 @@ void PlayDayCycle(bool isMorning,bool prevState,Sound morningSound,Sound nightSo
             } 
         }
 }
-
-
 void UpdateGameMusic(Music BackGroundMusic, bool MenuOpen, bool MusicPlay) {   
     UpdateMusicStream(BackGroundMusic);
     if(MenuOpen){
@@ -584,8 +572,6 @@ void UpdateWaitSlotsCell(GridCell waitSlots[]) {
         }
     }
 }
-
-
 void GetHexNeighbors(int y, int x, int neighbors[6][2]) {
     // 0: Satır (y), 1: Sütun (x)
     
@@ -605,7 +591,6 @@ void GetHexNeighbors(int y, int x, int neighbors[6][2]) {
         neighbors[5][0] = y + 1; neighbors[5][1] = x + 1; // Sağ Alt
     }
 }
-
 void MergeBlocks(GridCell platform[ROWS][COLS], int y, int x)
 {
     if (!platform[y][x].isActive) return;
