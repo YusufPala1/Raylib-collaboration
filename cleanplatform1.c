@@ -1,7 +1,7 @@
 #include<stdio.h>
 #include "raylib.h"
 #include "ourLibrary.h"
-
+#include <time.h>
 
 int main(void)
 {
@@ -12,7 +12,7 @@ int main(void)
     InitWindow(screenWidth, screenHeight, "Hexa Sort - Platform");
     InitAudioDevice();   
     SetTargetFPS(60);
-
+    SetRandomSeed(time(NULL));
     float BackGroundMusicVolume = 0.7f;
     float MenuMusicVolume       = 0.7f;
 
@@ -48,7 +48,7 @@ int main(void)
     Texture2D MoonIcon = LoadIcon("icon\\half-moon.png",50,50);
 
     // 2. Menü durumunu tutacak değişken
-    bool MenuOpen = false;
+    
 
     // 3. Tıklama alanlarını (Hitbox) belirliyoruz
     Rectangle settingsBtnBounds = { screenWidth - 80, 30, 60, 60 };
@@ -109,6 +109,7 @@ int main(void)
     Texture2D PlayIcon  = LoadIcon("icon\\play.png",36,36);
     Texture2D PauseIcon = LoadIcon("icon\\pause.png",36,36);
 
+    bool MenuOpen = false;
     bool isMorning         = true;
     bool PrevDayState      = isMorning;
     bool MusicPlay         = true;
@@ -142,7 +143,6 @@ int main(void)
     
     while (!WindowShouldClose())
     {
-        
         // --- 1. SİHİRLİ DOKUNUŞ: OYUN DURUMU KONTROLÜ (STATE MANAGEMENT) ---
         // Sadece menü KAPALIYSA (oyun aktifse) etkileşimlere izin ver!
         if (MenuOpen == false) {
@@ -150,7 +150,7 @@ int main(void)
             HandleDragAndDrop(waitSlots, activeHexagons, platform, &selectedSlotIndex, thickness, hoverX, hoverY, &MessageTimer, holdSound, releaseSound,errorSound);
             HandleHoverSound(platform, hoverX, hoverY,  &lastHoveredX, &lastHoveredY, hoverSound);
             UpdateWaitSlotsCell(waitSlots);
-            PlayPause(&playColor,&pauseColor,&MusicPlay,PlayIconBounds,PauseIconBounds);
+            PlayPause(&playColor,&pauseColor,&MusicPlay,PlayIconBounds,PauseIconBounds,isMorning);
             DayCycle(&isMorning,dayCylceBtnBounds,&MessageTimerD);
             // İsteğe bağlı: Seçim iptali vs varsa onlar da buraya
         }
@@ -164,7 +164,7 @@ int main(void)
 
         // --- ÇİZİM AŞAMASI ---
             BeginTextureMode(target);
-            ClearBackground(LIGHTGRAY);
+            SetTheme(isMorning);
             
             // TÜM OYUN ÇİZİMLERİN (Menü butonları HARİÇ her şey!)
             DrawTexture(PlayIcon, PlayIconBounds.x, PlayIconBounds.y, playColor);
@@ -182,9 +182,9 @@ int main(void)
             
             if (!MenuOpen) DrawCircleToSelect(waitSlots, activeHexagons, thickness);
             RefillWaitSlots(activeHexagons, hexRadius);
-            EndTextureMode(); // Sanal tuvale çizim bitti.
+            EndTextureMode();
 
-        // --- 2. AŞAMA: SANAL TUVALİ GERÇEK EKRANA BAS ---
+            // --- 2. AŞAMA: SANAL TUVALİ GERÇEK EKRANA BAS ---
             BeginDrawing();
             ClearBackground(BLACK);
 
