@@ -362,6 +362,85 @@ void CheckSelectWaitSlots(GridCell waitSlots[], HexStack activeHexagons[], int* 
         }
     }
 }
+void GetHexNeighbors(int x, int y, int neighbors[6][2])//çapraz yerlerdeki blokları kontrol edip birleştirme
+{
+    if (x % 2 == 0) // çift sütun
+    {
+        neighbors[0][0] = x-1; neighbors[0][1] = y;
+        neighbors[1][0] = x+1; neighbors[1][1] = y;
+        neighbors[2][0] = x;   neighbors[2][1] = y-1;
+        neighbors[3][0] = x;   neighbors[3][1] = y+1;
+        neighbors[4][0] = x-1; neighbors[4][1] = y-1;
+        neighbors[5][0] = x+1; neighbors[5][1] = y-1;
+    }
+    else // tek sütun
+    {
+        neighbors[0][0] = x-1; neighbors[0][1] = y;
+        neighbors[1][0] = x+1; neighbors[1][1] = y;
+        neighbors[2][0] = x;   neighbors[2][1] = y-1;
+        neighbors[3][0] = x;   neighbors[3][1] = y+1;
+        neighbors[4][0] = x-1; neighbors[4][1] = y+1;
+        neighbors[5][0] = x+1; neighbors[5][1] = y+1;
+    }
+}
+
+void MergeBlocks(GridCell grid[ROWS][COLS], int x, int y)
+{
+    while (1)
+    {
+        int neighbors[6][2];
+        GetHexNeighbors(x, y, neighbors);
+
+        int total = grid[x][y].stackSize;
+        Color myColor = grid[x][y].color;
+
+        int foundCount = 0;
+
+        //  komşuları tut
+        int toDeleteX[6];
+        int toDeleteY[6];
+
+        //  TÜM KOMŞULARI TARA
+        for(int i = 0; i < 6; i++)
+        {
+            int nx = neighbors[i][0];
+            int ny = neighbors[i][1];
+
+            if(nx >= 0 && nx < ROWS && ny >= 0 && ny < COLS)
+            {
+                if(grid[nx][ny].isActive &&
+                   ColorToInt(grid[nx][ny].color) == ColorToInt(myColor))
+                {
+                    total += grid[nx][ny].stackSize;
+
+                    toDeleteX[foundCount] = nx;
+                    toDeleteY[foundCount] = ny;
+                    foundCount++;
+                }
+            }
+        }
+
+        //  HİÇ KOMŞU YOKSA DUR
+        if(foundCount == 0)
+            break;
+
+        //  HEPSİNİ SİL (TEK SEFERDE!)
+        for(int i = 0; i < foundCount; i++)
+        {
+            grid[toDeleteX[i]][toDeleteY[i]].isActive = false;
+        }
+
+        //  MERKEZİ GÜNCELLE
+        grid[x][y].stackSize = total;
+
+        //  10 KONTROLÜ
+        if(grid[x][y].stackSize >= 10)
+        {
+            grid[x][y].isActive = false;
+            return;
+        }
+    }
+}
 void HandleDragAndDrop(GridCell waitSlots[], HexStack activeHexagons[], GridCell platform[ROWS][COLS], int *selectedSlotIndex, float thickness, int hoverX, int hoverY, float *MessageTimer,Sound holdSound,Sound releaseSound) {
     
     Vector2 mousePos = GetMousePosition();
@@ -404,6 +483,7 @@ void HandleDragAndDrop(GridCell waitSlots[], HexStack activeHexagons[], GridCell
                     platform[hoverX][hoverY].color = activeHexagons[idx].color;
                     platform[hoverX][hoverY].stackSize = activeHexagons[idx].stackSize;
                     PlaySound(releaseSound);
+                    MergeBlocks(platform, hoverX, hoverY);
                     // Bekleme alanındaki bu yığını tamamen sil
                     activeHexagons[idx].isActive = false; 
                 }
