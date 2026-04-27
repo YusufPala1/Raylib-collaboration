@@ -51,13 +51,10 @@ void InitWaitArea(GridCell waitSlots[], HexStack activeHexagons[], float screenW
         waitSlots[i].radius = hexRadius * 1.1f;
         waitSlots[i].color = DARKGRAY;
         waitSlots[i].basePosition = waitSlots[i].position;
-    }
-
-    Color waitColors[3] = { RED, BLUE, ORANGE };
-      
+    }   
     for (int i = 0; i < 3; i++) {
         activeHexagons[i].isActive = true;
-        activeHexagons[i].color = waitColors[i];
+        activeHexagons[i].color = GetRandomColor();
         activeHexagons[i].offset = (Vector2){ 0, -hexRadius * 0.2f };
         activeHexagons[i].stackSize = GetRandomValue(3,8);
         
@@ -155,7 +152,6 @@ void DrawGameGrid(GridCell platform[ROWS][COLS], Texture2D hexIcon,float thickne
 void DrawWaitArea(GridCell waitSlots[], HexStack activeHexagons[], Texture2D hexIcon, int *selectedSlotIndex, float thickness,bool* isHGNIconSelected) {
     for (int i = 0; i < 3; i++) {
         Vector2 slotPos = waitSlots[i].position;
-
         // YUVAYI ÇİZ (Her zaman sabit yerinde çizilir)
         int iconX = (int)(slotPos.x - (hexIcon.width / 2.0f));
         int iconY = (int)(slotPos.y - (hexIcon.height / 2.0f));
@@ -629,4 +625,8 @@ void MergeBlocks(GridCell platform[ROWS][COLS], int y, int x)
         platform[y][x].stackSize = 0;
         // İstersen burada bir "patlama" sesi veya puan artışı ekleyebilirsin
     }
+}
+Color GetRandomColor(){
+    Color colors[]={RED,BLUE,GREEN,ORANGE,PURPLE,PINK};
+    return colors[GetRandomValue(0,5)];
 }
