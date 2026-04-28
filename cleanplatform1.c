@@ -7,7 +7,7 @@ int main(void)
 {
     int screenWidth = 1700;
     int screenHeight = 950;
-    
+    int score = 0;
     SetConfigFlags(FLAG_MSAA_4X_HINT);
     InitWindow(screenWidth, screenHeight, "Hexa Sort - Platform");
     InitAudioDevice();   
@@ -16,8 +16,8 @@ int main(void)
     float BackGroundMusicVolume = 0.7f;
     float MenuMusicVolume       = 0.7f;
 
-
-    Sound hoverSound = LoadSound("SoundEffects\\hover.mp3");
+    Sound mergeSound = LoadSound("SoundEffects\\mergeSound.mp3");
+    Sound hoverSound = LoadSound("SoundEffects\\HoverSound.mp3");
     Sound holdSound = LoadSound("SoundEffects\\hold.wav");
     Sound releaseSound = LoadSound("SoundEffects\\release.wav");
     Sound settingsOpenSound = LoadSound("SoundEffects\\settingsOpen.wav");
@@ -51,8 +51,6 @@ int main(void)
     Texture2D MoonIcon = LoadIcon("icon\\half-moon.png",50,50);
     Texture2D gunIcon = LoadIcon("icon\\gun.png",50,50);
 
-    // 2. Menü durumunu tutacak değişken
-    
 
     // 3. Tıklama alanlarını (Hitbox) belirliyoruz
     Rectangle settingsBtnBounds = { screenWidth - 80, 30, 60, 60 };
@@ -80,16 +78,13 @@ int main(void)
 
     GridCell platform[ROWS][COLS];
     
-    
     Color GridColor;
-    
 
     float gridWidth = (COLS - 1) * hexSpacingX;
     float gridHeight = (ROWS - 1) * hexSpacingY + hexSpacingY / 2.0f;
 
     float startX = (screenWidth - gridWidth) / 2.0f;
     float startY = (screenHeight * 0.40f) - (gridHeight / 2.0f);
-
 
     bool MenuOpen          = false;
     bool isMorning         = true;
@@ -100,15 +95,11 @@ int main(void)
     bool isSNDIconSelected = false;
     bool isREFIconSelected = false;
 
-    
-
     InitGameGrid(platform,&isMorning, startX, startY, hexSpacingX, hexSpacingY, hexRadius);
 
     GridCell waitSlots[3];
 
     HexStack activeHexagons[3];
-
-
 
     InitWaitArea(waitSlots, activeHexagons, screenWidth, screenHeight, hexRadius);
 
@@ -128,8 +119,6 @@ int main(void)
     Texture2D PlayIcon  = LoadIcon("icon\\play.png",36,36);
     Texture2D PauseIcon = LoadIcon("icon\\pause.png",36,36);
 
-    
-   
     Vector2 PlayIconPos = {5,905};
     Vector2 PauseIconPos= {45,905};
     
@@ -151,6 +140,7 @@ int main(void)
     
     // Bulanıklık (Blur) shader dosyamızı ekran kartına (GPU) yüklüyoruz
     // İlk parametre 0'dır çünkü sadece fragment shader yüklüyoruz.
+    FlyingHex flyingHexes[MAX_FLYING_HEX] = {0};
     Shader blurShader = LoadShader(0, "resources\\blur.fs.txt");
     
     while (!WindowShouldClose())
@@ -166,7 +156,7 @@ int main(void)
         // Sadece menü KAPALIYSA (oyun aktifse) etkileşimlere izin ver!
         if (MenuOpen == false) {
             UpdateHoveredCell(platform, hexRadius, &hoverX, &hoverY);
-            HandleDragAndDrop(waitSlots, activeHexagons, platform, &selectedSlotIndex, thickness, hoverX, hoverY, &MessageTimer, holdSound, releaseSound,errorSound);
+            HandleDragAndDrop(waitSlots, activeHexagons, platform, &selectedSlotIndex, thickness, hoverX, hoverY, &MessageTimer, holdSound, releaseSound,errorSound,flyingHexes,&score);
             HandleHoverSound(platform, hoverX, hoverY,  &lastHoveredX, &lastHoveredY, hoverSound);
             UpdateWaitSlotsCell(waitSlots);
             PlayPause(&playColor,&pauseColor,&MusicPlay,PlayIconBounds,PauseIconBounds,isMorning);
@@ -184,13 +174,14 @@ int main(void)
         // --- ÇİZİM AŞAMASI ---
             BeginTextureMode(target);
             SetTheme(platform,isMorning,morningBG,nightBG);
-            
+            DrawText(TextFormat("SCORE:%d",score),30,50,100,DARKBLUE);
             // TÜM OYUN ÇİZİMLERİN (Menü butonları HARİÇ her şey!)
             DrawTexture(PlayIcon, PlayIconBounds.x, PlayIconBounds.y, playColor);
             DrawTexture(PauseIcon, PauseIconBounds.x, PauseIconBounds.y, pauseColor);
             UpdateCellColors(platform, hoverX, hoverY, GridColor,isMorning);
             TimedMessage("The place already occupied!", RED, 25, 50, 50, 3.0f, &MessageTimer);
             DrawGameGrid(platform, hexaIcon, thickness, &isHGNIconSelected,gunIcon);
+            UpdateAndDrawFlyingHexes(flyingHexes, platform, hexaIcon, mergeSound, thickness,&score);
             DrawWaitArea(waitSlots, activeHexagons, hexaIcon, &selectedSlotIndex, thickness, &isHGNIconSelected);
             refreshGame(platform, activeHexagons, &isREFIconSelected, refreshGameSound);
             VolumeOnOff( &isSNDIconSelected, BackGroundMusic, &MenuMusicVolume);
