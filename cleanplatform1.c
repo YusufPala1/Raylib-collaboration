@@ -50,7 +50,7 @@ int main(void)
     Texture2D MuteIcon = LoadIcon("icon\\mute.png",50,50);
     Texture2D SunIcon = LoadIcon("icon\\sun.png",50,50);
     Texture2D MoonIcon = LoadIcon("icon\\half-moon.png",50,50);
-    Texture2D keyIcon = LoadIcon("icon\\door-key.png",50,50);
+    Texture2D diamondIcon = LoadIcon("icon\\diamond.png",50,50);
     Texture2D swordIcon = LoadIcon("icon\\sword.png",50,50);
     Texture2D heartIcon = LoadIcon("icon\\heart.png",50,50);
     Texture2D lightningIcon = LoadIcon("icon\\flash.png",50,50);
@@ -64,6 +64,7 @@ int main(void)
     Rectangle refreshBtnBounds = { screenWidth - 75, 220, 50, 50 };
     Rectangle hexagonnumberBtnBounds = { screenWidth - 75, 280, 50, 50 };
     Rectangle dayCylceBtnBounds = { screenWidth - 1670, 30, MoonIcon.width,MoonIcon.height };
+    Rectangle WholeMenuBounds = {screenWidth-80,100,80,250};
 
     float MessageTimer = 10.0f;
     float MessageTimerD = 10.0f;
@@ -84,6 +85,7 @@ int main(void)
     GridCell platform[ROWS][COLS];
     
     Color GridColor;
+    Color ScoreColor=DARKBLUE;
 
     float gridWidth = (COLS - 1) * hexSpacingX;
     float gridHeight = (ROWS - 1) * hexSpacingY + hexSpacingY / 2.0f;
@@ -155,7 +157,7 @@ int main(void)
         }
         else
         {
-           GridColor = (Color){ 93, 181, 255, 255 };
+           GridColor = (Color){140, 200, 255, 120};
         }
         // --- 1. SİHİRLİ DOKUNUŞ: OYUN DURUMU KONTROLÜ (STATE MANAGEMENT) ---
         // Sadece menü KAPALIYSA (oyun aktifse) etkileşimlere izin ver!
@@ -164,14 +166,14 @@ int main(void)
             HandleDragAndDrop(waitSlots, activeHexagons, platform, &selectedSlotIndex, thickness, hoverX, hoverY, &MessageTimer, holdSound, releaseSound,errorSound,flyingHexes,&score);
             HandleHoverSound(platform, hoverX, hoverY,  &lastHoveredX, &lastHoveredY, hoverSound);
             UpdateWaitSlotsCell(waitSlots);
-            PlayPause(&playColor,&pauseColor,&MusicPlay,PlayIconBounds,PauseIconBounds,isMorning);
+            SetColorAccDayCycle(&playColor,&pauseColor,&ScoreColor,&MusicPlay,PlayIconBounds,PauseIconBounds,isMorning);
             DayCycle(&isMorning,dayCylceBtnBounds,&MessageTimerD);
             // İsteğe bağlı: Seçim iptali vs varsa onlar da buraya
         }
        // --- Müzik Güncellemeleri ---
         UpdateGameMusic(BackGroundMusic, MenuOpen, MusicPlay);
         
-        CheckMenuStatus(settingsBtnBounds,&MenuOpen,settingsOpenSound,settingsCloseSound);
+        CheckMenuStatus(WholeMenuBounds,settingsBtnBounds,&MenuOpen,settingsOpenSound,settingsCloseSound);
 
         // Menü butonlarının tıklama kontrolleri
         HandleMenuButtonClicks(&MenuOpen, previousBtnBounds, &isPREIconSelected, soundBtnBounds, &isSNDIconSelected, refreshBtnBounds, &isREFIconSelected, hexagonnumberBtnBounds, &isHGNIconSelected);
@@ -179,15 +181,15 @@ int main(void)
         // --- ÇİZİM AŞAMASI ---
             BeginTextureMode(target);
             SetTheme(platform,isMorning,morningBG,nightBG);
-            DrawText(TextFormat("SCORE:%d",score),30,50,100,DARKBLUE);
+            DrawText(TextFormat("SCORE:%d",score),30,100,80,ScoreColor);
             // TÜM OYUN ÇİZİMLERİN (Menü butonları HARİÇ her şey!)
             DrawTexture(PlayIcon, PlayIconBounds.x, PlayIconBounds.y, playColor);
             DrawTexture(PauseIcon, PauseIconBounds.x, PauseIconBounds.y, pauseColor);
             UpdateCellColors(platform, hoverX, hoverY, GridColor,isMorning);
-            TimedMessage("The place already occupied!", RED, 25, 50, 50, 3.0f, &MessageTimer);
-            DrawGameGrid(platform, hexaIcon, thickness, &isHGNIconSelected,swordIcon,heartIcon,lightningIcon,fireIcon,keyIcon,skullIcon);
+            TimedMessage("The place already occupied!", RED, 35, screenWidth-500, screenHeight-50, 3.0f, &MessageTimer);
+            DrawGameGrid(platform, hexaIcon, thickness, isMorning, &isHGNIconSelected,swordIcon,heartIcon,lightningIcon,fireIcon,diamondIcon,skullIcon);
             UpdateAndDrawFlyingHexes(flyingHexes, platform, hexaIcon, mergeSound, thickness,&score);
-            DrawWaitArea(waitSlots, activeHexagons, hexaIcon, &selectedSlotIndex, thickness, &isHGNIconSelected,swordIcon,heartIcon,lightningIcon,fireIcon,keyIcon,skullIcon);
+            DrawWaitArea(waitSlots, activeHexagons, hexaIcon, &selectedSlotIndex, thickness, &isHGNIconSelected,swordIcon,heartIcon,lightningIcon,fireIcon,diamondIcon,skullIcon);
             refreshGame(platform, activeHexagons, &isREFIconSelected, refreshGameSound);
             VolumeOnOff( &isSNDIconSelected, BackGroundMusic);
 
@@ -237,7 +239,7 @@ int main(void)
     UnloadTexture(SunIcon);
     UnloadTexture(MoonIcon);
     UnloadTexture(swordIcon);
-    UnloadTexture(keyIcon);
+    UnloadTexture(diamondIcon);
     UnloadTexture(fireIcon);
     UnloadTexture(skullIcon);
     UnloadTexture(lightningIcon);
