@@ -125,7 +125,7 @@ void RefillWaitSlots(HexStack activeHexagons[], float hexRadius) {
         }
     }
 }
-void DrawGameGrid(GridCell platform[ROWS][COLS], Texture2D hexIcon, float thickness, bool* isHGNIconSelected, Texture2D texture) {
+void DrawGameGrid(GridCell platform[ROWS][COLS], Texture2D hexIcon, float thickness, bool* isHGNIconSelected, Texture2D swordIcon,Texture2D heartIcon,Texture2D lightningIcon,Texture2D fireIcon,Texture2D keyIcon,Texture2D skullIcon) {
     for (int y = 0; y < ROWS; y++) {
         for (int pass = 0; pass < 2; pass++) {
             for (int x = pass; x < COLS; x += 2) {
@@ -159,27 +159,53 @@ void DrawGameGrid(GridCell platform[ROWS][COLS], Texture2D hexIcon, float thickn
                         DrawTexture(hexIcon, currentIconX, currentIconY, layerColor);
 
                         // En üst katmana parlama
+
                         if (s == currentStackSize - 1) {
                             DrawTexture(hexIcon, currentIconX, currentIconY, Fade(RAYWHITE, 0.2f));
-                        }
-                        
-                        // İkon/Sayı çizimi
-                        if(*isHGNIconSelected == false) {
+
+                            if(*isHGNIconSelected == false) {
                             DrawText(TextFormat("%d", currentStackSize),
                             currentIconX + hexIcon.width/2 - 5,
                             currentIconY + hexIcon.height/2 - 10,
                             20, BLACK);
-                        } else {
-                            DrawTexture(texture, currentIconX + hexIcon.width/2 - 25, // İkon ortalama ayarı
-                                        currentIconY + hexIcon.height/2 - 25, WHITE);
+                            }
+                            else{
+                                if(ColorIsEqual(platform[y][x].color[s],RED)){
+                                    DrawTexture(heartIcon, currentIconX + hexIcon.width/2 - 25, // İkon ortalama ayarı
+                                            currentIconY + hexIcon.height/2 - 25, WHITE);
+                                }
+                                else if(ColorIsEqual(platform[y][x].color[s],ColorBrightness(DARKGRAY,0.3f))){
+                                    DrawTexture(skullIcon, currentIconX + hexIcon.width/2 - 25, // İkon ortalama ayarı
+                                            currentIconY + hexIcon.height/2 - 25, WHITE);
+                                }
+                                else if(ColorIsEqual(platform[y][x].color[s],BLUE)){
+                                    DrawTexture(lightningIcon, currentIconX + hexIcon.width/2 - 25, // İkon ortalama ayarı
+                                            currentIconY + hexIcon.height/2 - 25, WHITE);
+                                }
+                                else if(ColorIsEqual(platform[y][x].color[s],YELLOW)){
+                                    DrawTexture(fireIcon, currentIconX + hexIcon.width/2 - 25, // İkon ortalama ayarı
+                                            currentIconY + hexIcon.height/2 - 25, WHITE);
+                                }
+                                else if(ColorIsEqual(platform[y][x].color[s],PINK)){
+                                    DrawTexture(keyIcon, currentIconX + hexIcon.width/2 - 25, // İkon ortalama ayarı
+                                            currentIconY + hexIcon.height/2 - 25, WHITE);
+                                }
+                                else if(ColorIsEqual(platform[y][x].color[s],GREEN)){
+                                    DrawTexture(swordIcon, currentIconX + hexIcon.width/2 - 25, // İkon ortalama ayarı
+                                            currentIconY + hexIcon.height/2 - 25, WHITE);
+                                }
+                            }
                         }
+                        
+                        // İkon/Sayı çizimi
+                        
                     }
                 }
             }
         }
     }
 }
-void DrawWaitArea(GridCell waitSlots[], HexStack activeHexagons[], Texture2D hexIcon, int *selectedSlotIndex, float thickness,bool* isHGNIconSelected) {        
+void DrawWaitArea(GridCell waitSlots[], HexStack activeHexagons[], Texture2D hexIcon, int *selectedSlotIndex, float thickness,bool* isHGNIconSelected, Texture2D swordIcon,Texture2D heartIcon,Texture2D lightningIcon,Texture2D fireIcon,Texture2D keyIcon,Texture2D skullIcon) {        
     for (int i = 0; i < 3; i++) {
         Vector2 slotPos = waitSlots[i].position;
         // YUVAYI ÇİZ (Her zaman sabit yerinde çizilir)
@@ -219,8 +245,8 @@ void DrawWaitArea(GridCell waitSlots[], HexStack activeHexagons[], Texture2D hex
                 
                 if (s == activeHexagons[i].stackSize - 1) {
                    DrawTexture(hexIcon, currentIconX, currentIconY, Fade(RAYWHITE, 0.2f));
-                }
-                if(*isHGNIconSelected==false){
+                   if(*isHGNIconSelected==false)
+                {
                     DrawText(TextFormat("%d", activeHexagons[i].stackSize),
                     currentIconX + hexIcon.width/2 - 5,
                     currentIconY + hexIcon.height/2 - 10,
@@ -228,6 +254,34 @@ void DrawWaitArea(GridCell waitSlots[], HexStack activeHexagons[], Texture2D hex
                     BLACK
                     );
                 }
+                else{
+                    if(ColorIsEqual(activeHexagons[i].color[s],RED)){
+                        DrawTexture(heartIcon, currentIconX + hexIcon.width/2 - 25, // İkon ortalama ayarı
+                                currentIconY + hexIcon.height/2 - 25, WHITE);
+                    }
+                    else if(ColorIsEqual(activeHexagons[i].color[s],ColorBrightness(DARKGRAY,0.3f))){
+                        DrawTexture(skullIcon, currentIconX + hexIcon.width/2 - 25, // İkon ortalama ayarı
+                                currentIconY + hexIcon.height/2 - 25, WHITE);
+                    }
+                    else if(ColorIsEqual(activeHexagons[i].color[s],BLUE)){
+                        DrawTexture(lightningIcon, currentIconX + hexIcon.width/2 - 25, // İkon ortalama ayarı
+                                currentIconY + hexIcon.height/2 - 25, WHITE);
+                    }
+                    else if(ColorIsEqual(activeHexagons[i].color[s],YELLOW)){
+                        DrawTexture(fireIcon, currentIconX + hexIcon.width/2 - 25, // İkon ortalama ayarı
+                                currentIconY + hexIcon.height/2 - 25, WHITE);
+                    }
+                    else if(ColorIsEqual(activeHexagons[i].color[s],PINK)){
+                        DrawTexture(keyIcon, currentIconX + hexIcon.width/2 - 25, // İkon ortalama ayarı
+                                currentIconY + hexIcon.height/2 - 25, WHITE);
+                    }
+                    else if(ColorIsEqual(activeHexagons[i].color[s],GREEN)){
+                        DrawTexture(swordIcon, currentIconX + hexIcon.width/2 - 25, // İkon ortalama ayarı
+                                currentIconY + hexIcon.height/2 - 25, WHITE);
+                    }
+                }
+                }
+                
             }
         }
     }
@@ -359,11 +413,10 @@ Texture2D LoadIcon(const char* FileName, int width, int height){
 }
 Music AddMusic(const char* FileName){
     Music music = LoadMusicStream(FileName);
-    PlayMusicStream(music);
-    
     return music;
 }
 Color GetRandomColor(){
+    
     static int lastColor = -1;
     int newColor;
 
@@ -373,7 +426,7 @@ Color GetRandomColor(){
 
     lastColor = newColor;
 
-    Color colors[]={RED,BLUE,GREEN,ORANGE,PURPLE,PINK};
+    Color colors[]={RED,BLUE,GREEN,YELLOW,ColorBrightness(DARKGRAY,0.3f),PINK};
     return colors[newColor];
 }
 void CheckSelectWaitSlots(GridCell waitSlots[], HexStack activeHexagons[], int* selectedSlotIndex, float thickness) 
@@ -526,12 +579,12 @@ void refreshGame(GridCell platform[ROWS][COLS],HexStack activeHexagons[],bool* i
         *isREFIconSelected=false;
     }
 }
-void VolumeOnOff(bool* isSNDIconSelected,Music music,float *MusicVolume){ 
+void VolumeOnOff(bool* isSNDIconSelected,Music music){ 
     if(*isSNDIconSelected==true){
         SetMusicVolume(music,0.0f);
     }
     else{
-        SetMusicVolume(music,*MusicVolume);
+        SetMusicVolume(music,0.7f);
     }
 }
 bool DayCycle(bool* isMorning,Rectangle dayCylceBtnBounds,float* MessageTimerD){
