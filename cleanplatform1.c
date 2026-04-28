@@ -14,7 +14,7 @@ int main(void)
     SetTargetFPS(60);
     SetRandomSeed(time(NULL));
     float BackGroundMusicVolume = 0.7f;
-    float MenuMusicVolume       = 0.7f;
+    
 
     Sound mergeSound = LoadSound("SoundEffects\\mergeSound.mp3");
     Sound hoverSound = LoadSound("SoundEffects\\HoverSound.mp3");
@@ -28,6 +28,7 @@ int main(void)
     Sound errorSound = LoadSound("SoundEffects\\Error.mp3");
 
     Music BackGroundMusic = AddMusic("audio\\Snowman.mp3");
+    Music music = AddMusic("audio\\held.mp3");
 
     SetSoundVolume(morningSound,0.6f);
     SetSoundVolume(nightSound,0.35f);
@@ -49,8 +50,12 @@ int main(void)
     Texture2D MuteIcon = LoadIcon("icon\\mute.png",50,50);
     Texture2D SunIcon = LoadIcon("icon\\sun.png",50,50);
     Texture2D MoonIcon = LoadIcon("icon\\half-moon.png",50,50);
-    Texture2D gunIcon = LoadIcon("icon\\gun.png",50,50);
-
+    Texture2D keyIcon = LoadIcon("icon\\door-key.png",50,50);
+    Texture2D swordIcon = LoadIcon("icon\\sword.png",50,50);
+    Texture2D heartIcon = LoadIcon("icon\\heart.png",50,50);
+    Texture2D lightningIcon = LoadIcon("icon\\flash.png",50,50);
+    Texture2D skullIcon = LoadIcon("icon\\skull.png",50,50);
+    Texture2D fireIcon = LoadIcon("icon\\fire.png",50,50);
 
     // 3. Tıklama alanlarını (Hitbox) belirliyoruz
     Rectangle settingsBtnBounds = { screenWidth - 80, 30, 60, 60 };
@@ -180,11 +185,11 @@ int main(void)
             DrawTexture(PauseIcon, PauseIconBounds.x, PauseIconBounds.y, pauseColor);
             UpdateCellColors(platform, hoverX, hoverY, GridColor,isMorning);
             TimedMessage("The place already occupied!", RED, 25, 50, 50, 3.0f, &MessageTimer);
-            DrawGameGrid(platform, hexaIcon, thickness, &isHGNIconSelected,gunIcon);
+            DrawGameGrid(platform, hexaIcon, thickness, &isHGNIconSelected,swordIcon,heartIcon,lightningIcon,fireIcon,keyIcon,skullIcon);
             UpdateAndDrawFlyingHexes(flyingHexes, platform, hexaIcon, mergeSound, thickness,&score);
-            DrawWaitArea(waitSlots, activeHexagons, hexaIcon, &selectedSlotIndex, thickness, &isHGNIconSelected);
+            DrawWaitArea(waitSlots, activeHexagons, hexaIcon, &selectedSlotIndex, thickness, &isHGNIconSelected,swordIcon,heartIcon,lightningIcon,fireIcon,keyIcon,skullIcon);
             refreshGame(platform, activeHexagons, &isREFIconSelected, refreshGameSound);
-            VolumeOnOff( &isSNDIconSelected, BackGroundMusic, &MenuMusicVolume);
+            VolumeOnOff( &isSNDIconSelected, BackGroundMusic);
 
             DrawDayCycle(isMorning,MoonIcon,SunIcon,dayCylceBtnBounds);
             PlayDayCycle(isMorning,PrevDayState,morningSound,nightSound);
@@ -231,7 +236,12 @@ int main(void)
     UnloadTexture(falsehexagonnumberIcon);
     UnloadTexture(SunIcon);
     UnloadTexture(MoonIcon);
-    UnloadTexture(gunIcon);
+    UnloadTexture(swordIcon);
+    UnloadTexture(keyIcon);
+    UnloadTexture(fireIcon);
+    UnloadTexture(skullIcon);
+    UnloadTexture(lightningIcon);
+    UnloadTexture(heartIcon);
     
     //SOUND
     UnloadSound(hoverSound);
@@ -243,9 +253,11 @@ int main(void)
     UnloadSound(morningSound);
     UnloadSound(nightSound);
     UnloadSound(errorSound);
+    UnloadSound(mergeSound);
 
     //MUSIC
     UnloadMusicStream(BackGroundMusic);
+    UnloadMusicStream(music);
     
     CloseAudioDevice();
     //BLUR
