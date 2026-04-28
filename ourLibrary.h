@@ -7,12 +7,35 @@
 #define ROWS 5
 #define COLS 5
 
+#define MAX_FLYING_HEX 50
+#define MAX_FLOATING_TEXT 50
+
 // Struct Tanımlamalarımız
+typedef struct {
+    Vector2 position;
+    int value;
+    float lifetime;
+    float maxLifetime;
+    bool isActive;
+} FloatingText;
+
+typedef struct {
+    Vector2 startPos;
+    Vector2 targetPos;
+    Vector2 currentPos;
+    Color color;
+    float progress;   // 0.0'dan 1.0'a kadar uçuş süresi
+    float delay;      // SİHİRLİ NOKTA: Teker teker uçmaları için bekleme süresi
+    bool isActive;
+    int targetY;
+    int targetX;
+} FlyingHex;
+
 typedef struct {
     Vector2 position;
     Vector2 basePosition;
     float radius;
-    Color color;
+    Color color[10];
     bool isSelected;
     bool isActive; 
     int stackSize;
@@ -20,7 +43,7 @@ typedef struct {
 
 typedef struct {
     bool isActive;
-    Color color;
+    Color color[10];
     Vector2 offset;
     bool isSelected;
     int stackSize;
@@ -40,7 +63,7 @@ void TimedMessage(const char *Message,Color MessageColor,int FontSize,int PosX,i
 void CheckGridClick(GridCell platform[ROWS][COLS], int outHoverX, int outHoverY, float *MessageTimer, HexStack activeHexagons[], int *selectedSlotIndex);
 void CheckSelectWaitSlots(GridCell waitSlots[],HexStack activeHexagons[],int* selectedSlotIndex,float thickness);
 void DrawCircleToSelect(GridCell waitSlots[],HexStack activeHexagons[],float thickness);
-void HandleDragAndDrop(GridCell waitSlots[], HexStack activeHexagons[], GridCell platform[ROWS][COLS], int *selectedSlotIndex, float thickness, int hoverX, int hoverY, float *MessageTimer,Sound holdSound,Sound releaseSound,Sound errorSound);
+void HandleDragAndDrop(GridCell waitSlots[], HexStack activeHexagons[], GridCell platform[ROWS][COLS], int *selectedSlotIndex, float thickness, int hoverX, int hoverY, float *MessageTimer,Sound holdSound,Sound releaseSound,Sound errorSound,FlyingHex flyingHexes[],int* score);
 void CheckIconClickUI(Rectangle iconRec,bool *isUIMenuOpen,bool *IsIconSelected);
 void refreshGame(GridCell platform[ROWS][COLS],HexStack activeHexagons[],bool* isREFIconSelected,Sound refreshGameSound);
 void VolumeOnOff(bool* isSNDIconSelected,Music music,float *MusicVolume);
@@ -62,5 +85,8 @@ Music AddMusic(const char* FileName);
 Color GetRandomColor();
 
 void GetHexNeighbors(int y, int x, int neighbors[6][2]);
-void MergeBlocks(GridCell platform[ROWS][COLS], int y, int x);
+void MergeBlocks(GridCell platform[ROWS][COLS], int y, int x,FlyingHex flyingHexes[],float thickness);
+
+void UpdateAndDrawFlyingHexes(FlyingHex flyingHexes[], GridCell platform[ROWS][COLS], Texture2D hexIcon, Sound mergeSound, float thickness,int* score);
+void TriggerMergeAnimation(GridCell platform[ROWS][COLS], int sourceY, int sourceX, int targetY, int targetX, FlyingHex flyingHexes[], float thickness);
 #endif
