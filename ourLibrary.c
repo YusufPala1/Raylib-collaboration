@@ -596,9 +596,9 @@ void CheckIconClickUI(Rectangle iconRec,bool *isMenuOpen,bool *isIconSelected){
         }
     }
 }
-bool CheckMenuStatus(Rectangle WholeMenuBounds,Rectangle settingsBtnBounds,bool *isMenuOpen,Sound settingsOpenSound,Sound settingsCloseSound){
+bool CheckMenuStatus(Rectangle WholeMenuBounds,Rectangle settingsBtnBounds,bool *isMenuOpen,Sound settingsOpenSound,Sound settingsCloseSound,bool isGameOver){
     if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
-        if (CheckCollisionPointRec(GetMousePosition(), settingsBtnBounds)&&*isMenuOpen==false) {
+        if (CheckCollisionPointRec(GetMousePosition(), settingsBtnBounds)&&*isMenuOpen==false&&!isGameOver) {
             *isMenuOpen = true;
             if(*isMenuOpen==true)PlaySound(settingsOpenSound);
             if(*isMenuOpen==false)PlaySound(settingsCloseSound);
@@ -626,14 +626,6 @@ void refreshGame(GridCell platform[ROWS][COLS],HexStack activeHexagons[],bool* i
             activeHexagons[i].stackSize=0;
         }
         *isREFIconSelected=false;
-    }
-}
-void VolumeOnOff(bool* isSNDIconSelected,Music music){ 
-    if(*isSNDIconSelected==true){
-        SetMusicVolume(music,0.0f);
-    }
-    else{
-        SetMusicVolume(music,0.7f);
     }
 }
 bool DayCycle(bool* isMorning,Rectangle dayCylceBtnBounds,float* MessageTimerD){
@@ -680,14 +672,15 @@ void UpdateGameMusic(Music BackGroundMusic, bool MenuOpen, bool MusicPlay) {
         }
     }   
 }
-void HandleMenuButtonClicks(bool *MenuOpen, Rectangle previousBtnBounds, bool *isPREIconSelected, Rectangle soundBtnBounds, bool *isSNDIconSelected, Rectangle refreshBtnBounds, bool *isREFIconSelected, Rectangle hexagonnumberBtnBounds, bool *isHGNIconSelected){
+void HandleMenuButtonClicks(bool *MenuOpen, Rectangle previousBtnBounds, bool *isPREIconSelected, Rectangle soundBtnBounds, bool *isSNDIconSelected, Rectangle refreshBtnBounds, bool *isREFIconSelected, Rectangle hexagonnumberBtnBounds, bool *isHGNIconSelected,Rectangle MusicOnOffbtnBounds,bool *isMusicPlay){
     // Menü altındaki tüm ikonların tıklama kontrolleri burada toplandı
     CheckIconClickUI(previousBtnBounds, MenuOpen, isPREIconSelected);
     CheckIconClickUI(soundBtnBounds, MenuOpen, isSNDIconSelected);
     CheckIconClickUI(refreshBtnBounds, MenuOpen, isREFIconSelected);
     CheckIconClickUI(hexagonnumberBtnBounds, MenuOpen, isHGNIconSelected);
+    CheckIconClickUI(MusicOnOffbtnBounds,MenuOpen,isMusicPlay);
 }
-void DrawMenuUI(bool MenuOpen, Texture2D settingsIcon, Rectangle settingsBtnBounds, Texture2D previousIcon, Rectangle previousBtnBounds, Texture2D refreshIcon, Rectangle refreshBtnBounds, Texture2D SoundIcon, Texture2D MuteIcon, Rectangle soundBtnBounds, bool isSNDIconSelected, Texture2D hexagonnumberIcon, Texture2D falsehexagonnumberIcon, Rectangle hexagonnumberBtnBounds, bool isHGNIconSelected){
+void DrawMenuUI(bool MenuOpen,bool isMusicPlay,Texture2D MusicOn,Texture2D MusicOff, Texture2D settingsIcon,Rectangle MusicOnOffBtnBounds, Rectangle settingsBtnBounds, Texture2D previousIcon, Rectangle previousBtnBounds, Texture2D refreshIcon, Rectangle refreshBtnBounds, Texture2D SoundIcon, Texture2D MuteIcon, Rectangle soundBtnBounds, bool isSNDIconSelected, Texture2D hexagonnumberIcon, Texture2D falsehexagonnumberIcon, Rectangle hexagonnumberBtnBounds, bool isHGNIconSelected){
             
         // 1. Ayarlar ikonu her zaman çizilir
     DrawTexture(settingsIcon, settingsBtnBounds.x, settingsBtnBounds.y, WHITE);
@@ -709,6 +702,14 @@ void DrawMenuUI(bool MenuOpen, Texture2D settingsIcon, Rectangle settingsBtnBoun
             DrawTexture(hexagonnumberIcon, hexagonnumberBtnBounds.x, hexagonnumberBtnBounds.y, WHITE);
         } else {
             DrawTexture(falsehexagonnumberIcon, hexagonnumberBtnBounds.x, hexagonnumberBtnBounds.y, WHITE);
+        }
+
+        //Muzikler acik kapali
+        if(isMusicPlay == false){
+            DrawTexture(MusicOff,MusicOnOffBtnBounds.x,MusicOnOffBtnBounds.y,WHITE);
+        }
+        else{
+            DrawTexture(MusicOn,MusicOnOffBtnBounds.x,MusicOnOffBtnBounds.y,WHITE);
         }
     }
 }
@@ -749,8 +750,6 @@ void GetHexNeighbors(int y, int x, int neighbors[6][2]) {
         neighbors[5][0] = y + 1; neighbors[5][1] = x + 1; // Sağ Alt
     }
 }
-
-
 void MergeBlocks(GridCell platform[ROWS][COLS], int y, int x, FlyingHex flyingHexes[], float thickness) {
     if (!platform[y][x].isActive || platform[y][x].stackSize <= 0) return;
 
@@ -778,7 +777,6 @@ void MergeBlocks(GridCell platform[ROWS][COLS], int y, int x, FlyingHex flyingHe
         }
     }
 }
-
 void TriggerMergeAnimation(GridCell platform[ROWS][COLS], int sourceY, int sourceX, int targetY, int targetX, FlyingHex flyingHexes[], float thickness) {
     if (!platform[sourceY][sourceX].isActive || platform[sourceY][sourceX].stackSize <= 0) return;
 
@@ -847,7 +845,6 @@ void TriggerMergeAnimation(GridCell platform[ROWS][COLS], int sourceY, int sourc
         MergeBlocks(platform, sourceY, sourceX, flyingHexes, thickness);
     }
 }
-
 void UpdateAndDrawFlyingHexes(FlyingHex flyingHexes[], GridCell platform[ROWS][COLS], Texture2D hexIcon, Sound mergeSound, float thickness, int* score) {
     float dt = GetFrameTime();
     for (int i = 0; i < MAX_FLYING_HEX; i++) {
@@ -944,7 +941,6 @@ void UpdateAndDrawFlyingHexes(FlyingHex flyingHexes[], GridCell platform[ROWS][C
         }
     }
 }
-
 void SetTheme(GridCell platform[ROWS][COLS],bool isMorning,Texture2D morningBG,Texture2D nightBG){
     if(isMorning){  
         DrawTexturePro(morningBG, 
@@ -966,4 +962,67 @@ void ReturnMenu(Rectangle previousIcon,GameState* currentState){
             *currentState = STATE_MAIN_MENU;
         }
     }
+}
+void SetSoundsVolume(bool isSNDIconSelected,Sound mergeSound,Sound hoverSound,Sound holdSound,Sound releaseSound,Sound settingsCloseSound,Sound settingsOpenSound,Sound refreshGameSound,Sound morningSound,Sound nightSound,Sound errorSound){
+    if(isSNDIconSelected){
+        SetSoundVolume(mergeSound,0);
+        SetSoundVolume(hoverSound,0);
+        SetSoundVolume(holdSound,0);
+        SetSoundVolume(releaseSound,0);
+        SetSoundVolume(settingsCloseSound,0);
+        SetSoundVolume(settingsOpenSound,0);
+        SetSoundVolume(errorSound,0);
+        SetSoundVolume(morningSound,0);
+        SetSoundVolume(nightSound,0);
+        SetSoundVolume(refreshGameSound,0);
+    }
+    else{
+        SetSoundVolume(morningSound,0.6f);
+        SetSoundVolume(nightSound,0.35f);
+        SetSoundVolume(settingsCloseSound,0.55f);
+        SetSoundVolume(settingsOpenSound,0.55f);
+        SetSoundVolume(releaseSound, 0.2f);
+        SetSoundVolume(holdSound, 0.2f);
+        SetSoundVolume(hoverSound, 0.1f);
+        SetSoundVolume(refreshGameSound, 0.6f);
+        SetSoundVolume(errorSound, 0.8f);
+        SetSoundVolume(mergeSound, 0.6f);
+    }
+}
+void SetMusicsVolume(bool isMusicPlay,Music BackGroundMusic){
+    if(isMusicPlay){
+        SetMusicVolume(BackGroundMusic,0.7f);
+    }
+    else{
+        SetMusicVolume(BackGroundMusic,0.0f);
+    }
+}
+bool isGridFull(GridCell platform[ROWS][COLS]){
+    for(int y = 0;y<ROWS;y++){
+        for(int x=0;x<COLS;x++){
+            if(!platform[y][x].isActive||platform[y][x].stackSize==0){
+                return false;
+            }
+        }
+    }
+    return true;
+}
+void GameOverScreen(bool isGameOver, Shader blurShader, RenderTexture2D target,Texture2D gameOverIcon){
+
+    if(!isGameOver){
+        return;
+    }
+    else{
+        BeginShaderMode(blurShader);
+            DrawTextureRec(target.texture,
+            (Rectangle){0,0,target.texture.width,-target.texture.height},
+            (Vector2){0,0},
+            WHITE);
+        EndShaderMode();
+
+        DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), Fade(BLACK, 0.4f));
+        DrawText("GAME OVER !",GetScreenWidth()/2-450,GetScreenHeight()-750,150,BLUE);
+        DrawTexture(gameOverIcon,GetScreenWidth()/2-100,GetScreenHeight()-500,WHITE);
+    }
+
 }
