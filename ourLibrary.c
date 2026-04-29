@@ -513,41 +513,41 @@ void HandleDragAndDrop(GridCell waitSlots[], HexStack activeHexagons[], GridCell
     
     Vector2 mousePos = GetMousePosition();
 
-    // 1. FAREYE BASILDIĞINDA (TUTMA İŞLEMİ)
+    //  (TUTMA İŞLEMİ)
     if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
-        if (*selectedSlotIndex == -1) { // Eğer elimizde zaten tuttuğumuz bir şey yoksa
+        if (*selectedSlotIndex == -1) { 
             for (int i = 0; i < 3; i++) {
                 if (activeHexagons[i].isActive) {
                     float topStackY = waitSlots[i].position.y - ((activeHexagons[i].stackSize - 1) * thickness);
                     Vector2 hitboxCenter = { waitSlots[i].position.x, topStackY };
                     
                     if (CheckCollisionPointCircle(mousePos, hitboxCenter, waitSlots[i].radius * 1.5f)) {
-                        *selectedSlotIndex = i; // Yığını elimize aldık
+                        *selectedSlotIndex = i; 
                         activeHexagons[i].isSelected = true;
                         PlaySound(holdSound);
-                        break; // Birini tuttuysak diğerlerine bakmaya gerek yok
+                        break; 
                     }
                 }
             }
         }
     }
 
-    // 2. FARE BIRAKILDIĞINDA (BIRAKMA İŞLEMİ)
+    // (BIRAKMA İŞLEMİ)
     if (IsMouseButtonReleased(MOUSE_LEFT_BUTTON)) {
-        if (*selectedSlotIndex != -1) { // Eğer elimizde tuttuğumuz bir yığın varsa
+        if (*selectedSlotIndex != -1) { 
             int idx = *selectedSlotIndex;
 
-            // Eğer fare şu an geçerli bir ızgara (grid) üzerindeyse
+            
             if (hoverX != -1 && hoverY != -1) {
                 
-                // Izgara dolu mu boş mu kontrol et
+                
                 if (platform[hoverY][hoverX].isActive == true) {
-                    // DOLU: Hata mesajı süresini başlat (Yığın yerine geri dönecek)
+                    
                     *MessageTimer = 0.0f; 
                     PlaySound(errorSound);
                 } 
                 else {
-                    // BOŞ: Başarılı yerleştirme!
+                    
                     platform[hoverY][hoverX].isActive = true;
                     for(int s = 0; s < activeHexagons[idx].stackSize; s++) {
                         platform[hoverY][hoverX].color[s] = activeHexagons[idx].color[s];
@@ -555,18 +555,18 @@ void HandleDragAndDrop(GridCell waitSlots[], HexStack activeHexagons[], GridCell
                     platform[hoverY][hoverX].stackSize = activeHexagons[idx].stackSize;
                     PlaySound(releaseSound);
                     MergeBlocks(platform, hoverY, hoverX, flyingHexes, thickness);
-                    // Bekleme alanındaki bu yığını tamamen sil
+                    
                     activeHexagons[idx].isActive = false; 
                 }
             }
 
-            // Ne olursa olsun (başarılı yerleşse de, boşa bırakıp eski yerine dönse de) seçimi iptal et
+            
             activeHexagons[idx].isSelected = false;
             *selectedSlotIndex = -1;
         }
     }
     
-    // Sağ tık ile seçimi iptal etme (Eski kodundan taşıdım, güvenlik için)
+
     if (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT)) {
         if (*selectedSlotIndex != -1) {
             activeHexagons[*selectedSlotIndex].isSelected = false;
