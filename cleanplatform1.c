@@ -39,6 +39,8 @@ int main(void)
     SetSoundVolume(hoverSound, 0.1f);
     SetMusicVolume(BackGroundMusic, BackGroundMusicVolume);
     
+    Texture2D MenuExitIcon = LoadIcon("icon\\ExitButton.png",130,130);
+    Texture2D MenuPlayIcon = LoadIcon("icon\\play-button.png",130,130);
     Texture2D nightBG = LoadTexture("icon\\nightBG.jpg");
     Texture2D morningBG = LoadTexture("icon\\morningBG.jpg");
     Texture2D settingsIcon = LoadIcon("icon\\SettingIcon.png",60,60);
@@ -56,6 +58,8 @@ int main(void)
     Texture2D lightningIcon = LoadIcon("icon\\flash.png",50,50);
     Texture2D skullIcon = LoadIcon("icon\\skull.png",50,50);
     Texture2D fireIcon = LoadIcon("icon\\fire.png",50,50);
+    Texture2D levelMapIcon = LoadIcon("icon\\old-map.png",130,130);
+    
 
     // 3. Tıklama alanlarını (Hitbox) belirliyoruz
     Rectangle settingsBtnBounds = { screenWidth - 80, 30, 60, 60 };
@@ -149,25 +153,31 @@ int main(void)
     // İlk parametre 0'dır çünkü sadece fragment shader yüklüyoruz.
     FlyingHex flyingHexes[MAX_FLYING_HEX] = {0};
     Shader blurShader = LoadShader(0, "resources\\blur.fs.txt");
-    
+
+
+
+    GameState currentState=STATE_MAIN_MENU;
+
+
+
     while (!WindowShouldClose())
     {
-        if(isMorning){
-            GridColor = (Color){235, 235, 235, 255};
-        }
-        else
+        
+        switch (currentState)
         {
-           GridColor = (Color){140, 200, 255, 120};
-        }
-        // --- 1. SİHİRLİ DOKUNUŞ: OYUN DURUMU KONTROLÜ (STATE MANAGEMENT) ---
-        // Sadece menü KAPALIYSA (oyun aktifse) etkileşimlere izin ver!
-        if (MenuOpen == false) {
+        case STATE_MAIN_MENU:
+            DrawMainMenu(&currentState,MenuExitIcon,MenuPlayIcon,levelMapIcon);
+            break;
+        
+        case STATE_GAME:
+            if (MenuOpen == false) {
             UpdateHoveredCell(platform, hexRadius, &hoverX, &hoverY);
             HandleDragAndDrop(waitSlots, activeHexagons, platform, &selectedSlotIndex, thickness, hoverX, hoverY, &MessageTimer, holdSound, releaseSound,errorSound,flyingHexes,&score);
             HandleHoverSound(platform, hoverX, hoverY,  &lastHoveredX, &lastHoveredY, hoverSound);
             UpdateWaitSlotsCell(waitSlots);
-            SetColorAccDayCycle(&playColor,&pauseColor,&ScoreColor,&MusicPlay,PlayIconBounds,PauseIconBounds,isMorning);
+            SetColorAccDayCycle(&playColor,&pauseColor,&ScoreColor,&MusicPlay,PlayIconBounds,PauseIconBounds,isMorning,&GridColor);
             DayCycle(&isMorning,dayCylceBtnBounds,&MessageTimerD);
+            
             // İsteğe bağlı: Seçim iptali vs varsa onlar da buraya
         }
        // --- Müzik Güncellemeleri ---
@@ -177,7 +187,7 @@ int main(void)
 
         // Menü butonlarının tıklama kontrolleri
         HandleMenuButtonClicks(&MenuOpen, previousBtnBounds, &isPREIconSelected, soundBtnBounds, &isSNDIconSelected, refreshBtnBounds, &isREFIconSelected, hexagonnumberBtnBounds, &isHGNIconSelected);
-
+        ReturnMenu(previousBtnBounds,&currentState);
         // --- ÇİZİM AŞAMASI ---
             BeginTextureMode(target);
             SetTheme(platform,isMorning,morningBG,nightBG);
@@ -202,8 +212,7 @@ int main(void)
             EndTextureMode();
 
             // --- 2. AŞAMA: SANAL TUVALİ GERÇEK EKRANA BAS ---
-            BeginDrawing();
-            ClearBackground(BLACK);
+            
 
             if (MenuOpen) {
                 // EĞER MENÜ AÇIKSA: Blur (Bulanıklık) Shader'ını çalıştır!
@@ -225,6 +234,9 @@ int main(void)
             DrawMenuUI(MenuOpen, settingsIcon, settingsBtnBounds, previousIcon, previousBtnBounds, refreshIcon, refreshBtnBounds, SoundIcon, MuteIcon, soundBtnBounds, isSNDIconSelected, hexagonnumberIcon, falsehexagonnumberIcon, hexagonnumberBtnBounds, isHGNIconSelected);
         
             EndDrawing();
+            break;
+        }
+        
     }
     //ICON
     UnloadTexture(PlayIcon);
