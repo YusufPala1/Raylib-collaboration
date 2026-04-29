@@ -11,6 +11,10 @@
 #define MAX_FLOATING_TEXT 50
 
 // Struct Tanımlamalarımız
+typedef enum {
+    STATE_MAIN_MENU,
+    STATE_GAME
+} GameState;
 typedef struct {
     Vector2 position;
     int value;
@@ -35,7 +39,7 @@ typedef struct {
     Vector2 position;
     Vector2 basePosition;
     float radius;
-    Color color[10];
+    Color color[50];
     bool isSelected;
     bool isActive; 
     int stackSize;
@@ -43,13 +47,13 @@ typedef struct {
 
 typedef struct {
     bool isActive;
-    Color color[10];
+    Color color[50];
     Vector2 offset;
     bool isSelected;
     int stackSize;
 } HexStack;
-
 // Fonksiyon Prototipleri (Sadece isimleri ve parametreleri, süslü parantez yok!)
+void DrawMainMenu(GameState *currentState,Texture2D MenuExitIcon,Texture2D MenuPlayIcon,Texture2D levelMapIcon);
 void InitGameGrid(GridCell platform[ROWS][COLS],bool* isMorning,float startX, float startY, float hexSpacingX, float hexSpacingY, float hexRadius);
 void InitWaitArea(GridCell waitSlots[], HexStack activeHexagons[], float screenWidth, float screenHeight, float hexRadius);
 void RefillWaitSlots(HexStack activeHexagons[],float hexRadius);
@@ -58,7 +62,7 @@ void DrawWaitArea(GridCell waitSlots[], HexStack activeHexagons[],Texture2D hexI
 void UpdateHoveredCell(GridCell platform[ROWS][COLS], float radius, int *outHoverX, int *outHoverY);
 void UpdateCellColors(GridCell platform[ROWS][COLS], int hoverX, int hoverY, Color defaultColor,bool isMorning);
 void HandleHoverSound(GridCell platform[ROWS][COLS],int hoverX, int hoverY,int *lastX, int *lastY,Sound hoverSound);
-void SetColorAccDayCycle(Color *playColor,Color *pauseColor,Color *ScoreColor,bool* isMusicPlay,Rectangle PlayIconBounds,Rectangle PauseIconBounds,bool isMorning);
+void SetColorAccDayCycle(Color *playColor,Color *pauseColor,Color *ScoreColor,bool* isMusicPlay,Rectangle PlayIconBounds,Rectangle PauseIconBounds,bool isMorning,Color* GridColor);
 void TimedMessage(const char *Message,Color MessageColor,int FontSize,int PosX,int PosY,float Time,float *MessageTimer);
 void CheckGridClick(GridCell platform[ROWS][COLS], int outHoverX, int outHoverY, float *MessageTimer, HexStack activeHexagons[], int *selectedSlotIndex);
 void CheckSelectWaitSlots(GridCell waitSlots[],HexStack activeHexagons[],int* selectedSlotIndex,float thickness);
@@ -72,21 +76,17 @@ void DrawDayCycle(bool isMorning,Texture2D MoonIcon,Texture2D SunIcon,Rectangle 
 void PlayDayCycle(bool isMorning,bool prevState,Sound morningSound,Sound nightSound);
 bool DayCycle(bool* isMorning,Rectangle moonBtnBounds,float* timer);
 bool CheckMenuStatus(Rectangle WholeMenuBounds,Rectangle settingsBtnBounds,bool *isMenuOpen,Sound settingsOpenSound,Sound settingsCloseSound);
-
 int GetBalancedStackSize();
-
 void UpdateGameMusic(Music BackGroundMusic, bool MenuOpen, bool MusicPlay);
 void HandleMenuButtonClicks(bool *MenuOpen, Rectangle previousBtnBounds, bool *isPREIconSelected, Rectangle soundBtnBounds, bool *isSNDIconSelected, Rectangle refreshBtnBounds, bool *isREFIconSelected, Rectangle hexagonnumberBtnBounds, bool *isHGNIconSelected);
 void DrawMenuUI(bool MenuOpen, Texture2D settingsIcon, Rectangle settingsBtnBounds, Texture2D previousIcon, Rectangle previousBtnBounds, Texture2D refreshIcon, Rectangle refreshBtnBounds, Texture2D SoundIcon, Texture2D MuteIcon, Rectangle soundBtnBounds, bool isSNDIconSelected, Texture2D hexagonnumberIcon, Texture2D falsehexagonnumberIcon, Rectangle hexagonnumberBtnBounds, bool isHGNIconSelected);
 void UpdateWaitSlotsCell(GridCell waitSlots[]);
-
 Texture2D LoadIcon(const char* FileName, int width, int height);
 Music AddMusic(const char* FileName);
 Color GetRandomColor();
-
 void GetHexNeighbors(int y, int x, int neighbors[6][2]);
 void MergeBlocks(GridCell platform[ROWS][COLS], int y, int x,FlyingHex flyingHexes[],float thickness);
-
 void UpdateAndDrawFlyingHexes(FlyingHex flyingHexes[], GridCell platform[ROWS][COLS], Texture2D hexIcon, Sound mergeSound, float thickness,int* score);
 void TriggerMergeAnimation(GridCell platform[ROWS][COLS], int sourceY, int sourceX, int targetY, int targetX, FlyingHex flyingHexes[], float thickness);
+void ReturnMenu(Rectangle previousIcon,GameState* currentState);
 #endif
