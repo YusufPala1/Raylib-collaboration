@@ -27,8 +27,8 @@ int main(void)
     Sound nightSound = LoadSound("SoundEffects\\NightSoundEffect.wav");
     Sound errorSound = LoadSound("SoundEffects\\Error.mp3");
 
-    Music BackGroundMusic = AddMusic("audio\\Snowman.mp3");
-    Music music = AddMusic("audio\\held.mp3");
+    Music BackGroundMusic = AddMusic("Music\\Snowman.mp3");
+    Music music = AddMusic("Music\\held.mp3");
 
     SetSoundVolume(morningSound,0.6f);
     SetSoundVolume(nightSound,0.35f);
