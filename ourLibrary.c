@@ -125,7 +125,7 @@ void RefillWaitSlots(HexStack activeHexagons[], float hexRadius) {
         }
     }
 }
-void DrawGameGrid(GridCell platform[ROWS][COLS], Texture2D hexIcon, float thickness,bool isMorning, bool* isHGNIconSelected, Texture2D swordIcon,Texture2D heartIcon,Texture2D lightningIcon,Texture2D fireIcon,Texture2D diamondIcon,Texture2D skullIcon) {
+void DrawGameGrid(GridCell platform[ROWS][COLS], Texture2D hexIcon, float thickness, bool* isHGNIconSelected, Texture2D swordIcon,Texture2D heartIcon,Texture2D lightningIcon,Texture2D fireIcon,Texture2D keyIcon,Texture2D skullIcon) {
     for (int y = 0; y < ROWS; y++) {
         for (int pass = 0; pass < 2; pass++) {
             for (int x = pass; x < COLS; x += 2) {
@@ -137,14 +137,7 @@ void DrawGameGrid(GridCell platform[ROWS][COLS], Texture2D hexIcon, float thickn
                 // 1. ZEMİNİ ÇİZME
                 // Düzeltme: Artık dizi olduğu için, boş peteğin zemin rengini [0] indisinden alıyoruz
                 Color baseColor = platform[y][x].color[0];
-                if(isMorning){
-                    DrawTexture(hexIcon, iconX, iconY,  ColorAlpha(baseColor,0.85f));
-                    
-                }
-                else{
-                    DrawTexture(hexIcon, iconX, iconY, ColorAlpha(baseColor,0.83f));
-                }
-                
+                DrawTexture(hexIcon, iconX, iconY, baseColor);
 
                 // 2. YIĞINI (STACK) ÇİZME
                 if (platform[y][x].isActive) {
@@ -186,15 +179,15 @@ void DrawGameGrid(GridCell platform[ROWS][COLS], Texture2D hexIcon, float thickn
                                             currentIconY + hexIcon.height/2 - 25, WHITE);
                                 }
                                 else if(ColorIsEqual(platform[y][x].color[s],BLUE)){
-                                    DrawTexture(diamondIcon, currentIconX + hexIcon.width/2 - 25, // İkon ortalama ayarı
+                                    DrawTexture(lightningIcon, currentIconX + hexIcon.width/2 - 25, // İkon ortalama ayarı
                                             currentIconY + hexIcon.height/2 - 25, WHITE);
                                 }
                                 else if(ColorIsEqual(platform[y][x].color[s],YELLOW)){
                                     DrawTexture(fireIcon, currentIconX + hexIcon.width/2 - 25, // İkon ortalama ayarı
                                             currentIconY + hexIcon.height/2 - 25, WHITE);
                                 }
-                                else if(ColorIsEqual(platform[y][x].color[s],MAGENTA)){
-                                    DrawTexture(lightningIcon, currentIconX + hexIcon.width/2 - 25, // İkon ortalama ayarı
+                                else if(ColorIsEqual(platform[y][x].color[s],PINK)){
+                                    DrawTexture(keyIcon, currentIconX + hexIcon.width/2 - 25, // İkon ortalama ayarı
                                             currentIconY + hexIcon.height/2 - 25, WHITE);
                                 }
                                 else if(ColorIsEqual(platform[y][x].color[s],GREEN)){
@@ -212,7 +205,7 @@ void DrawGameGrid(GridCell platform[ROWS][COLS], Texture2D hexIcon, float thickn
         }
     }
 }
-void DrawWaitArea(GridCell waitSlots[], HexStack activeHexagons[], Texture2D hexIcon, int *selectedSlotIndex, float thickness,bool* isHGNIconSelected, Texture2D swordIcon,Texture2D heartIcon,Texture2D lightningIcon,Texture2D fireIcon,Texture2D diamodIcon,Texture2D skullIcon) {        
+void DrawWaitArea(GridCell waitSlots[], HexStack activeHexagons[], Texture2D hexIcon, int *selectedSlotIndex, float thickness,bool* isHGNIconSelected, Texture2D swordIcon,Texture2D heartIcon,Texture2D lightningIcon,Texture2D fireIcon,Texture2D keyIcon,Texture2D skullIcon) {        
     for (int i = 0; i < 3; i++) {
         Vector2 slotPos = waitSlots[i].position;
         // YUVAYI ÇİZ (Her zaman sabit yerinde çizilir)
@@ -271,15 +264,15 @@ void DrawWaitArea(GridCell waitSlots[], HexStack activeHexagons[], Texture2D hex
                                 currentIconY + hexIcon.height/2 - 25, WHITE);
                     }
                     else if(ColorIsEqual(activeHexagons[i].color[s],BLUE)){
-                        DrawTexture(diamodIcon, currentIconX + hexIcon.width/2 - 25, // İkon ortalama ayarı
+                        DrawTexture(lightningIcon, currentIconX + hexIcon.width/2 - 25, // İkon ortalama ayarı
                                 currentIconY + hexIcon.height/2 - 25, WHITE);
                     }
                     else if(ColorIsEqual(activeHexagons[i].color[s],YELLOW)){
                         DrawTexture(fireIcon, currentIconX + hexIcon.width/2 - 25, // İkon ortalama ayarı
                                 currentIconY + hexIcon.height/2 - 25, WHITE);
                     }
-                    else if(ColorIsEqual(activeHexagons[i].color[s],MAGENTA)){
-                        DrawTexture(lightningIcon, currentIconX + hexIcon.width/2 - 25, // İkon ortalama ayarı
+                    else if(ColorIsEqual(activeHexagons[i].color[s],PINK)){
+                        DrawTexture(keyIcon, currentIconX + hexIcon.width/2 - 25, // İkon ortalama ayarı
                                 currentIconY + hexIcon.height/2 - 25, WHITE);
                     }
                     else if(ColorIsEqual(activeHexagons[i].color[s],GREEN)){
@@ -382,7 +375,7 @@ void HandleHoverSound(GridCell platform[ROWS][COLS],int hoverX,int hoverY, int *
         *lastY = -1;
     }
 }
-void SetColorAccDayCycle(Color *playColor,Color *pauseColor,Color *ScoreColor,bool* isMusicPlay,Rectangle PlayIconBounds,Rectangle PauseIconBounds,bool isMorning){
+void PlayPause(Color *playColor,Color *pauseColor,bool* isMusicPlay,Rectangle PlayIconBounds,Rectangle PauseIconBounds,bool isMorning){
     Color NightClicked = ColorBrightness(GOLD,0.25f);
     Color MorningClicked = ColorBrightness(DARKGREEN,0.2f);
     Color Unclicked = GRAY;
@@ -410,12 +403,6 @@ void SetColorAccDayCycle(Color *playColor,Color *pauseColor,Color *ScoreColor,bo
         *playColor = GRAY;
         *pauseColor = NightClicked;
     }
-    if(!isMorning){
-        *ScoreColor = NightClicked;
-    }
-    else{
-        *ScoreColor = DARKBLUE;
-    }
 }
 Texture2D LoadIcon(const char* FileName, int width, int height){
     Image image= LoadImage(FileName);
@@ -440,7 +427,7 @@ Color GetRandomColor(){
 
     lastColor = newColor;
 
-    Color colors[]={RED,BLUE,GREEN,YELLOW,ColorBrightness(DARKGRAY,0.3f),MAGENTA};
+    Color colors[]={RED,BLUE,GREEN,YELLOW,ColorBrightness(DARKGRAY,0.3f),PINK};
     return colors[newColor];
 }
 void CheckSelectWaitSlots(GridCell waitSlots[], HexStack activeHexagons[], int* selectedSlotIndex, float thickness) 
@@ -564,15 +551,12 @@ void CheckIconClickUI(Rectangle iconRec,bool *isMenuOpen,bool *isIconSelected){
         }
     }
 }
-bool CheckMenuStatus(Rectangle WholeMenuBounds,Rectangle settingsBtnBounds,bool *isMenuOpen,Sound settingsOpenSound,Sound settingsCloseSound){
+bool CheckMenuStatus(Rectangle settingsBtnBounds,bool *isMenuOpen,Sound settingsOpenSound,Sound settingsCloseSound){
     if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
-        if (CheckCollisionPointRec(GetMousePosition(), settingsBtnBounds)&&*isMenuOpen==false) {
-            *isMenuOpen = true;
+        if (CheckCollisionPointRec(GetMousePosition(), settingsBtnBounds)) {
+            *isMenuOpen = !*isMenuOpen;
             if(*isMenuOpen==true)PlaySound(settingsOpenSound);
             if(*isMenuOpen==false)PlaySound(settingsCloseSound);
-        }
-        else if(!CheckCollisionPointRec(GetMousePosition(), WholeMenuBounds)&&*isMenuOpen==true){
-            *isMenuOpen=false;
         }
         
     }
@@ -717,35 +701,39 @@ void GetHexNeighbors(int y, int x, int neighbors[6][2]) {
         neighbors[5][0] = y + 1; neighbors[5][1] = x + 1; // Sağ Alt
     }
 }
-void MergeBlocks(GridCell platform[ROWS][COLS], int y, int x,FlyingHex flyingHexes[], float thickness)
-{
-    if (!platform[y][x].isActive) return;
 
-    int neighbors[6][2];
-    GetHexNeighbors(y, x, neighbors);
 
+void MergeBlocks(GridCell platform[ROWS][COLS], int y, int x, FlyingHex flyingHexes[], float thickness) {
+    
+    // 1. Önce hedef hücre aktif mi ve içinde bir şey var mı kontrol et
+    if (!platform[y][x].isActive || platform[y][x].stackSize <= 0) return;
+
+    // 2. HEDEFİN EN ÜSTTEKİ RENGİNİ BUL
     int topIdx = platform[y][x].stackSize - 1;
     Color topColor = platform[y][x].color[topIdx];
 
-    for(int i = 0; i < 6; i++) 
-    {
-        int ny = neighbors[i][0];
-        int nx = neighbors[i][1];
+    // 3. KOMŞULARI TARA VE FÜZELERİ ATEŞLE
+    int neighbors[6][2];
+    GetHexNeighbors(y, x, neighbors);
 
-        if(ny >= 0 && ny < ROWS && nx >= 0 && nx < COLS)
-        {
-            if(platform[ny][nx].isActive)
-            {
+    for (int i = 0; i < 6; i++) {
+        int ny = neighbors[i][0]; // Satır (y)
+        int nx = neighbors[i][1]; // Sütun (x)
+
+        // Eğer komşu ızgara sınırları içindeyse ve aktifse...
+        if (ny >= 0 && ny < ROWS && nx >= 0 && nx < COLS) {
+            if (platform[ny][nx].isActive && platform[ny][nx].stackSize > 0) {
+                
+                // SİHİRLİ DOKUNUŞ BURADA: Komşunun da EN ÜSTTEKİ rengini bulmalıyız!
                 int neighborTopIdx = platform[ny][nx].stackSize - 1;
-                Color neighborColor = platform[ny][nx].color[neighborTopIdx];
+                Color neighborTopColor = platform[ny][nx].color[neighborTopIdx];
 
-                if(ColorIsEqual(topColor, neighborColor))
-                {
-                    // 🔥 SADECE ANİMASYON
+                // Eğer komşunun en üstteki rengi, benim en üstteki rengimle aynıysa:
+                if (ColorIsEqual(neighborTopColor, topColor)) {
+                    
+                    // KOMŞUDAN BANA DOĞRU UÇAN ALTIGENLERİ ATEŞLE!
+                    // (Kaynak: ny, nx -> Hedef: y, x)
                     TriggerMergeAnimation(platform, ny, nx, y, x, flyingHexes, thickness);
-
-                    // ❗ RECURSION KALABİLİR
-                    MergeBlocks(platform, y, x, flyingHexes, thickness);
                 }
             }
         }
@@ -766,14 +754,28 @@ void SetTheme(GridCell platform[ROWS][COLS],bool isMorning,Texture2D morningBG,T
     }
     
 }
+
+
 void TriggerMergeAnimation(GridCell platform[ROWS][COLS], int sourceY, int sourceX, int targetY, int targetX, FlyingHex flyingHexes[], float thickness) {
-    int moveCount = platform[sourceY][sourceX].stackSize;
+    int topIdx = platform[sourceY][sourceX].stackSize - 1;
+
+int moveCount = 1;
+Color topColor = platform[sourceY][sourceX].color[topIdx];
+
+// 🔥 sadece üstteki aynı renkleri say
+for(int i = topIdx - 1; i >= 0; i--)
+{
+    if(ColorIsEqual(platform[sourceY][sourceX].color[i], topColor))
+        moveCount++;
+    else
+        break;
+}
 
     for (int s = 0; s < moveCount; s++) {
         // Boş bir "uçan altıgen" slotu bul
         for (int i = 0; i < MAX_FLYING_HEX; i++) {
             if (!flyingHexes[i].isActive) {
-                int sourceStackIndex = moveCount - 1 - s;
+                int sourceStackIndex = topIdx - s;
                 flyingHexes[i].isActive = true;
                 flyingHexes[i].color = platform[sourceY][sourceX].color[sourceStackIndex];
 
@@ -794,11 +796,20 @@ void TriggerMergeAnimation(GridCell platform[ROWS][COLS], int sourceY, int sourc
             }
         }
     }
-    // Animasyon başladığı an kaynak peteği sıfırlıyoruz. Altıgenler artık "uçan nesne" oldu.
-    platform[sourceY][sourceX].stackSize = 0;
-    platform[sourceY][sourceX].isActive = false;
+     // --- SİHİRLİ DOKUNUŞ: Kaynak petekten uçup giden altıgenleri eksilt! ---
+    platform[sourceY][sourceX].stackSize -= moveCount;
+
+    if (platform[sourceY][sourceX].stackSize <= 0) {
+        platform[sourceY][sourceX].stackSize = 0;
+        platform[sourceY][sourceX].isActive = false;
+    } else {
+        // --- BUG 1 ÇÖZÜMÜ: ZİNCİRLEME REAKSİYON (KAYNAK İÇİN) ---
+        // Üstteki renkler uçup gidince altta başka bir renk açığa çıktı!
+        // Bu yeni renk için komşuları hemen kontrol et ki peş peşe (combo) uçuşlar başlasın!
+        MergeBlocks(platform, sourceY, sourceX, flyingHexes, thickness);
+    }
 }
-void UpdateAndDrawFlyingHexes(FlyingHex flyingHexes[], GridCell platform[ROWS][COLS], Texture2D hexIcon, Sound mergeSound, float thickness,int* score) {
+void UpdateAndDrawFlyingHexes(FlyingHex flyingHexes[], GridCell platform[ROWS][COLS], Texture2D hexIcon, Sound mergeSound, float thickness, int* score) {
     
     float dt = GetFrameTime();
     for (int i = 0; i < MAX_FLYING_HEX; i++) {
@@ -811,42 +822,58 @@ void UpdateAndDrawFlyingHexes(FlyingHex flyingHexes[], GridCell platform[ROWS][C
             }
 
             flyingHexes[i].progress += dt * 3.5f; // Uçuş Hızı
-if (flyingHexes[i].progress >= 1.0f)
-{
-    flyingHexes[i].isActive = false;
+            
+            if (flyingHexes[i].progress >= 1.0f) {
+                flyingHexes[i].isActive = false;
+                int ty = flyingHexes[i].targetY;
+                int tx = flyingHexes[i].targetX;
 
-    int ty = flyingHexes[i].targetY;
-    int tx = flyingHexes[i].targetX;
+                // 1. Altıgeni hedefe ekle ve rengini kopyala
+                if (platform[ty][tx].stackSize < 50) {
+                    platform[ty][tx].color[platform[ty][tx].stackSize] = flyingHexes[i].color;
+                    platform[ty][tx].stackSize++;
+                }
 
-    int newIndex = platform[ty][tx].stackSize;
-    platform[ty][tx].color[newIndex] = flyingHexes[i].color;
-    platform[ty][tx].stackSize++;
-    
+                // 2. HER MERGE'DE SES (Senin harika pitch eklentin)
+                float pitch = 1.0f + (platform[ty][tx].stackSize * 0.05f);
+                SetSoundPitch(mergeSound, pitch);
+                PlaySound(mergeSound);
 
-    //   HER MERGE'DE SES
-    float pitch = 1.0f + (platform[ty][tx].stackSize * 0.05f);
-    SetSoundPitch(mergeSound, pitch);
-    PlaySound(mergeSound);
+                // 3. 10'LU PATLAMA KONTROLÜ
+                int top = platform[ty][tx].stackSize - 1;
+                Color topColor = platform[ty][tx].color[top];
 
-    //  sadece yok olma sesi
-    if (platform[ty][tx].stackSize >= 10) {
-        platform[ty][tx].isActive = false;
-        platform[ty][tx].stackSize = 0;
-        *score+= 10;
+                int count = 1;
 
-        for (int j = 0; j < MAX_FLYING_HEX; j++) {
-            if (flyingHexes[j].isActive &&
-                flyingHexes[j].targetY == ty &&
-                flyingHexes[j].targetX == tx) {
-                flyingHexes[j].isActive = false;
-            }
-        }
+                // DİKKAT: Dıştaki döngü de 'i' kullandığı için burada 'k' kullanıyoruz! (Çökme Engellendi)
+                for (int k = top - 1; k >= 0; k--)
+                {
+                    if (ColorIsEqual(platform[ty][tx].color[k], topColor))
+                        count++;
+                    else
+                        break;
+                }
 
-        
-        // PlaySound(destroySound);
-    }
+                // 🔥 Sadece aynı renkten 10 olduysa patlat
+                if (count >= 10)
+                {
+                    platform[ty][tx].stackSize -= count;
 
+                    // Eğer patlamadan sonra petek tamamen boşaldıysa inaktif yap
+                    if (platform[ty][tx].stackSize <= 0) {
+                        platform[ty][tx].stackSize = 0;
+                        platform[ty][tx].isActive = false;
+                    } 
+                    else {
+                        // SİHİRLİ DOKUNUŞ: Petek boşalmadıysa altta yepyeni bir renk açığa çıktı demektir!
+                        // İşte Zincirleme Reaksiyonu (Combo) başlatacak olan kod burasıdır:
+                        MergeBlocks(platform, ty, tx, flyingHexes, thickness);
+                    }
 
+                    // Skoru artır
+                    *score += 10;
+                }
+ 
             } else {
                 float p = flyingHexes[i].progress;
 
@@ -855,7 +882,6 @@ if (flyingHexes[i].progress >= 1.0f)
                 float linearY = flyingHexes[i].startPos.y + (flyingHexes[i].targetPos.y - flyingHexes[i].startPos.y) * p;
 
                 // --- SİHİRLİ DOKUNUŞ: SİNÜS DALGASI İLE KAVİS (ARC) ---
-                // Düz gitmek yerine, sinüs dalgası kullanarak Y ekseninde 60 piksel havaya kavis çizdiriyoruz.
                 float arcY = sinf(p * PI) * 60.0f; 
                 flyingHexes[i].currentPos.y = linearY - arcY;
 
@@ -868,3 +894,4 @@ if (flyingHexes[i].progress >= 1.0f)
         }
     }
 }
+
