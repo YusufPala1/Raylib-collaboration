@@ -1,6 +1,7 @@
 #include "ourLibrary.h"
 #include<math.h>
 
+
 void DrawMainMenu(GameState *currentState,Texture2D MenuExitIcon,Texture2D MenuPlayIcon,Texture2D levelMapIcon){
     int MenuScreenWidth=GetScreenWidth();
     int MenuScreenHeight=GetScreenHeight();
@@ -10,7 +11,7 @@ void DrawMainMenu(GameState *currentState,Texture2D MenuExitIcon,Texture2D MenuP
     Color titleColor = RED;
     Rectangle MenuExitIconBounds = {MenuScreenWidth-700,MenuScreenHeight-575,130,130};
     Rectangle MenuPlayIconBounds = {MenuScreenWidth-1100,MenuScreenHeight-575,130,130};
-    Rectangle MenuLevelIconBounds = {MenuScreenWidth-900,MenuScreenHeight-575,130,130};
+    //Rectangle MenuLevelIconBounds = {MenuScreenWidth-900,MenuScreenHeight-575,130,130};
     BeginDrawing();
         ClearBackground(RAYWHITE);
         DrawText(title,MenuScreenWidth-1225,MenuScreenHeight-750,titleFont,titleColor);
@@ -748,42 +749,202 @@ void GetHexNeighbors(int y, int x, int neighbors[6][2]) {
         neighbors[5][0] = y + 1; neighbors[5][1] = x + 1; // Sağ Alt
     }
 }
+
+
 void MergeBlocks(GridCell platform[ROWS][COLS], int y, int x, FlyingHex flyingHexes[], float thickness) {
-    
-    // 1. Önce hedef hücre aktif mi ve içinde bir şey var mı kontrol et
     if (!platform[y][x].isActive || platform[y][x].stackSize <= 0) return;
 
-    // 2. HEDEFİN EN ÜSTTEKİ RENGİNİ BUL
     int topIdx = platform[y][x].stackSize - 1;
     Color topColor = platform[y][x].color[topIdx];
 
-    // 3. KOMŞULARI TARA VE FÜZELERİ ATEŞLE
     int neighbors[6][2];
     GetHexNeighbors(y, x, neighbors);
 
     for (int i = 0; i < 6; i++) {
-        int ny = neighbors[i][0]; // Satır (y)
-        int nx = neighbors[i][1]; // Sütun (x)
+        // C Dili için güvenli Matris okuması
+        int ny = neighbors[i][0];
+        int nx = neighbors[i][1];
 
-        // Eğer komşu ızgara sınırları içindeyse ve aktifse...
         if (ny >= 0 && ny < ROWS && nx >= 0 && nx < COLS) {
             if (platform[ny][nx].isActive && platform[ny][nx].stackSize > 0) {
                 
-                // SİHİRLİ DOKUNUŞ BURADA: Komşunun da EN ÜSTTEKİ rengini bulmalıyız!
                 int neighborTopIdx = platform[ny][nx].stackSize - 1;
                 Color neighborTopColor = platform[ny][nx].color[neighborTopIdx];
 
-                // Eğer komşunun en üstteki rengi, benim en üstteki rengimle aynıysa:
                 if (ColorIsEqual(neighborTopColor, topColor)) {
-                    
-                    // KOMŞUDAN BANA DOĞRU UÇAN ALTIGENLERİ ATEŞLE!
-                    // (Kaynak: ny, nx -> Hedef: y, x)
                     TriggerMergeAnimation(platform, ny, nx, y, x, flyingHexes, thickness);
                 }
             }
         }
     }
 }
+
+void TriggerMergeAnimation(GridCell platform[ROWS][COLS], int sourceY, int sourceX, int targetY, int targetX, FlyingHex flyingHexes[], float thickness) {
+    if (!platform[sourceY][sourceX].isActive || platform[sourceY][sourceX].stackSize <= 0) return;
+
+
+    // --- YENİ BUG ÇÖZÜMÜ: KARGO KİLİDİ (DELIVERY LOCK) ---
+    // Eğer bu peteğe (source) doğru havada uçan BAŞKA altıgenler varsa,
+    // teslimat bitene kadar bu peteğin yerinden kalkmasına (bölünmesine) izin verme!
+    for (int k = 0; k < MAX_FLYING_HEX; k++) {
+        if (flyingHexes[k].isActive && flyingHexes[k].targetY == sourceY && flyingHexes[k].targetX == sourceX) {
+            return; // Kargo bekliyor, kilitli kal ve uçma!
+        }
+    }
+
+    int topIdx = platform[sourceY][sourceX].stackSize - 1;
+    Color topColor = platform[sourceY][sourceX].color[topIdx];
+    int moveCount = 1;
+
+    // Sadece üstteki aynı renkleri say
+    for(int i = topIdx - 1; i >= 0; i--) {
+        if(ColorIsEqual(platform[sourceY][sourceX].color[i], topColor)) moveCount++;
+        else break;
+    }
+
+    // --- SİHİRLİ DOKUNUŞ 1: Havadaki Kuyruk (Queue) Sistemi ---
+    int incoming = 0;
+    for (int k = 0; k < MAX_FLYING_HEX; k++) {
+        if (flyingHexes[k].isActive && flyingHexes[k].targetY == targetY && flyingHexes[k].targetX == targetX) {
+            incoming++;
+        }
+    }
+
+    // Füzeleri havaya kaldır (Tek Tek!)
+    for (int s = 0; s < moveCount; s++) {
+        for (int i = 0; i < MAX_FLYING_HEX; i++) {
+            if (!flyingHexes[i].isActive) {
+                flyingHexes[i].isActive = true;
+                flyingHexes[i].color = topColor;
+
+                int sourceStackIndex = topIdx - s;
+                flyingHexes[i].startPos = (Vector2){ platform[sourceY][sourceX].position.x, platform[sourceY][sourceX].position.y - (sourceStackIndex * thickness) };
+
+                // Hedefte üst üste binsinler diye yüksekliği ayarla
+                int targetStackIndex = platform[targetY][targetX].stackSize + incoming + s;
+                flyingHexes[i].targetPos = (Vector2){ platform[targetY][targetX].position.x, platform[targetY][targetX].position.y - (targetStackIndex * thickness) };
+
+                flyingHexes[i].progress = 0.0f;
+                
+                // BUG ÇÖZÜMÜ: Uçuşlar aynı anda değil, 'incoming' sayısına göre sırayla tek tek olacak!
+                flyingHexes[i].delay = (incoming + s) * 0.12f; 
+                
+                flyingHexes[i].targetY = targetY;
+                flyingHexes[i].targetX = targetX;
+                break;
+            }
+        }
+    }
+
+    // Kaynaktan eksilt
+    platform[sourceY][sourceX].stackSize -= moveCount;
+
+    if (platform[sourceY][sourceX].stackSize <= 0) {
+        platform[sourceY][sourceX].stackSize = 0;
+        platform[sourceY][sourceX].isActive = false;
+    } else {
+        // Kaynakta yeni renk açığa çıktıysa komboları başlat!
+        MergeBlocks(platform, sourceY, sourceX, flyingHexes, thickness);
+    }
+}
+
+void UpdateAndDrawFlyingHexes(FlyingHex flyingHexes[], GridCell platform[ROWS][COLS], Texture2D hexIcon, Sound mergeSound, float thickness, int* score) {
+    float dt = GetFrameTime();
+    for (int i = 0; i < MAX_FLYING_HEX; i++) {
+        if (flyingHexes[i].isActive) {
+            
+            if (flyingHexes[i].delay > 0.0f) {
+                flyingHexes[i].delay -= dt;
+                continue;
+            }
+
+            flyingHexes[i].progress += dt * 3.5f; 
+            
+            if (flyingHexes[i].progress >= 1.0f) {
+                flyingHexes[i].isActive = false;
+                int ty = flyingHexes[i].targetY;
+                int tx = flyingHexes[i].targetX;
+
+                if (!platform[ty][tx].isActive) platform[ty][tx].isActive = true;
+
+                // Altıgeni hedefe ekle (Kapasite 50'ye kadar kule olabilir)
+                if (platform[ty][tx].stackSize < 50) {
+                    platform[ty][tx].color[platform[ty][tx].stackSize] = flyingHexes[i].color;
+                    platform[ty][tx].stackSize++;
+                }
+                
+                float pitch = 1.0f + (platform[ty][tx].stackSize * 0.05f);
+                SetSoundPitch(mergeSound, pitch);
+                PlaySound(mergeSound);
+
+                // Havadaki Tüm Uçuşların Bitmesini Bekle!
+                bool stillIncoming = false;
+                for (int k = 0; k < MAX_FLYING_HEX; k++) {
+                    if (flyingHexes[k].isActive && flyingHexes[k].targetY == ty && flyingHexes[k].targetX == tx) {
+                        stillIncoming = true;
+                        break;
+                    }
+                }
+
+                // Eğer havada bu peteğe uçan İLK PARTİ bittiyse:
+                if (!stillIncoming) {
+                    
+                    // --- GERÇEK HEXA SORT ALGORİTMASI BURADA BAŞLIYOR ---
+                    // 1. Patlamadan ÖNCE etrafta aynı renkten başka komşu var mı diye bak ve Mıknatıs gibi çek!
+                    MergeBlocks(platform, ty, tx, flyingHexes, thickness);
+
+                    // 2. Mıknatıs etkisiyle etraftan bana doğru yola çıkan YENİ kargolar var mı?
+                    bool newIncoming = false;
+                    for (int k = 0; k < MAX_FLYING_HEX; k++) {
+                        if (flyingHexes[k].isActive && flyingHexes[k].targetY == ty && flyingHexes[k].targetX == tx) {
+                            newIncoming = true;
+                            break;
+                        }
+                    }
+
+                    // 3. Eğer etraftan çekilecek HİÇBİR ŞEY KALMADIYSA, artık güvenle patlayabilirsin!
+                    if (!newIncoming) {
+                        int top = platform[ty][tx].stackSize - 1;
+                        Color topColor = platform[ty][tx].color[top];
+                        int count = 1;
+
+                        for (int k = top - 1; k >= 0; k--) {
+                            if (ColorIsEqual(platform[ty][tx].color[k], topColor)) count++;
+                            else break;
+                        }
+
+                        if (count >= 10) {
+                            // Sülale boyu patlama! (Kaç tane varsa hepsi silinir)
+                            platform[ty][tx].stackSize -= count;
+                            *score += (count * 1);
+
+                            if (platform[ty][tx].stackSize <= 0) {
+                                platform[ty][tx].stackSize = 0;
+                                platform[ty][tx].isActive = false;
+                            } else {
+                                // Alttaki farklı renk tamamen açığa çıktı, yeni kombo için hemen etrafı tara!
+                                MergeBlocks(platform, ty, tx, flyingHexes, thickness);
+                            }
+                        }
+                    }
+                }
+ 
+            } else {
+                float p = flyingHexes[i].progress;
+
+                flyingHexes[i].currentPos.x = flyingHexes[i].startPos.x + (flyingHexes[i].targetPos.x - flyingHexes[i].startPos.x) * p;
+                float linearY = flyingHexes[i].startPos.y + (flyingHexes[i].targetPos.y - flyingHexes[i].startPos.y) * p;
+                float arcY = sinf(p * PI) * 60.0f; 
+                flyingHexes[i].currentPos.y = linearY - arcY;
+
+                int iconX = (int)(flyingHexes[i].currentPos.x - (hexIcon.width / 2.0f));
+                int iconY = (int)(flyingHexes[i].currentPos.y - (hexIcon.height / 2.0f));
+                DrawTexture(hexIcon, iconX, iconY, flyingHexes[i].color);
+            }
+        }
+    }
+}
+
 void SetTheme(GridCell platform[ROWS][COLS],bool isMorning,Texture2D morningBG,Texture2D nightBG){
     if(isMorning){  
         DrawTexturePro(morningBG, 
@@ -798,144 +959,6 @@ void SetTheme(GridCell platform[ROWS][COLS],bool isMorning,Texture2D morningBG,T
                        (Vector2){ 0, 0 }, 0.0f, WHITE);   
     }
     
-}
-void TriggerMergeAnimation(GridCell platform[ROWS][COLS], int sourceY, int sourceX, int targetY, int targetX, FlyingHex flyingHexes[], float thickness) {
-    int topIdx = platform[sourceY][sourceX].stackSize - 1;
-
-int moveCount = 1;
-Color topColor = platform[sourceY][sourceX].color[topIdx];
-
-// 🔥 sadece üstteki aynı renkleri say
-for(int i = topIdx - 1; i >= 0; i--)
-{
-    if(ColorIsEqual(platform[sourceY][sourceX].color[i], topColor))
-        moveCount++;
-    else
-        break;
-}
-
-    for (int s = 0; s < moveCount; s++) {
-        // Boş bir "uçan altıgen" slotu bul
-        for (int i = 0; i < MAX_FLYING_HEX; i++) {
-            if (!flyingHexes[i].isActive) {
-                int sourceStackIndex = topIdx - s;
-                flyingHexes[i].isActive = true;
-                flyingHexes[i].color = platform[sourceY][sourceX].color[sourceStackIndex];
-
-                // Kaynak Pozisyonu (En üstteki altıgenden başlayarak havalanır)
-                
-                flyingHexes[i].startPos = (Vector2){ platform[sourceY][sourceX].position.x, platform[sourceY][sourceX].position.y - (sourceStackIndex * thickness) };
-
-                // Hedef Pozisyonu (Hedefteki yığının en üstüne konacak şekilde)
-                int targetStackIndex = platform[targetY][targetX].stackSize + s;
-                flyingHexes[i].targetPos = (Vector2){ platform[targetY][targetX].position.x, platform[targetY][targetX].position.y - (targetStackIndex * thickness) };
-
-                flyingHexes[i].progress = 0.0f;
-                // --- SAYFA ÇEVİRME EFEKTİ: Her altıgene 0.15 saniye gecikme vererek teker teker uçuruyoruz! ---
-                flyingHexes[i].delay = s * 0.15f; 
-                flyingHexes[i].targetY = targetY;
-                flyingHexes[i].targetX = targetX;
-                break;
-            }
-        }
-    }
-     // --- SİHİRLİ DOKUNUŞ: Kaynak petekten uçup giden altıgenleri eksilt! ---
-    platform[sourceY][sourceX].stackSize -= moveCount;
-
-    if (platform[sourceY][sourceX].stackSize <= 0) {
-        platform[sourceY][sourceX].stackSize = 0;
-        platform[sourceY][sourceX].isActive = false;
-    } else {
-        // --- BUG 1 ÇÖZÜMÜ: ZİNCİRLEME REAKSİYON (KAYNAK İÇİN) ---
-        // Üstteki renkler uçup gidince altta başka bir renk açığa çıktı!
-        // Bu yeni renk için komşuları hemen kontrol et ki peş peşe (combo) uçuşlar başlasın!
-        MergeBlocks(platform, sourceY, sourceX, flyingHexes, thickness);
-    }
-}
-void UpdateAndDrawFlyingHexes(FlyingHex flyingHexes[], GridCell platform[ROWS][COLS], Texture2D hexIcon, Sound mergeSound, float thickness, int* score) {
-    
-    float dt = GetFrameTime();
-    for (int i = 0; i < MAX_FLYING_HEX; i++) {
-        if (flyingHexes[i].isActive) {
-            
-            // Eğer gecikme süresi bitmediyse altıgen yerinde bekler (Teker teker gitme kuralı)
-            if (flyingHexes[i].delay > 0.0f) {
-                flyingHexes[i].delay -= dt;
-                continue;
-            }
-
-            flyingHexes[i].progress += dt * 3.5f; // Uçuş Hızı
-            
-            if (flyingHexes[i].progress >= 1.0f) {
-                flyingHexes[i].isActive = false;
-                int ty = flyingHexes[i].targetY;
-                int tx = flyingHexes[i].targetX;
-
-                // 1. Altıgeni hedefe ekle ve rengini kopyala
-                if (platform[ty][tx].stackSize < 50) {
-                    platform[ty][tx].color[platform[ty][tx].stackSize] = flyingHexes[i].color;
-                    platform[ty][tx].stackSize++;
-                }
-
-                // 2. HER MERGE'DE SES (Senin harika pitch eklentin)
-                float pitch = 1.0f + (platform[ty][tx].stackSize * 0.05f);
-                SetSoundPitch(mergeSound, pitch);
-                PlaySound(mergeSound);
-
-                // 3. 10'LU PATLAMA KONTROLÜ
-                int top = platform[ty][tx].stackSize - 1;
-                Color topColor = platform[ty][tx].color[top];
-
-                int count = 1;
-
-                // DİKKAT: Dıştaki döngü de 'i' kullandığı için burada 'k' kullanıyoruz! (Çökme Engellendi)
-                for (int k = top - 1; k >= 0; k--)
-                {
-                    if (ColorIsEqual(platform[ty][tx].color[k], topColor))
-                        count++;
-                    else
-                        break;
-                }
-
-                // 🔥 Sadece aynı renkten 10 olduysa patlat
-                if (count >= 10)
-                {
-                    platform[ty][tx].stackSize -= count;
-
-                    // Eğer patlamadan sonra petek tamamen boşaldıysa inaktif yap
-                    if (platform[ty][tx].stackSize <= 0) {
-                        platform[ty][tx].stackSize = 0;
-                        platform[ty][tx].isActive = false;
-                    } 
-                    else {
-                        // SİHİRLİ DOKUNUŞ: Petek boşalmadıysa altta yepyeni bir renk açığa çıktı demektir!
-                        // İşte Zincirleme Reaksiyonu (Combo) başlatacak olan kod burasıdır:
-                        MergeBlocks(platform, ty, tx, flyingHexes, thickness);
-                    }
-
-                    // Skoru artır
-                    *score += 10;
-                }
- 
-            } else {
-                float p = flyingHexes[i].progress;
-
-                // X ve Y ekseninde hedefe doğru doğrusal (linear) hareket
-                flyingHexes[i].currentPos.x = flyingHexes[i].startPos.x + (flyingHexes[i].targetPos.x - flyingHexes[i].startPos.x) * p;
-                float linearY = flyingHexes[i].startPos.y + (flyingHexes[i].targetPos.y - flyingHexes[i].startPos.y) * p;
-
-                // --- SİHİRLİ DOKUNUŞ: SİNÜS DALGASI İLE KAVİS (ARC) ---
-                float arcY = sinf(p * PI) * 60.0f; 
-                flyingHexes[i].currentPos.y = linearY - arcY;
-
-                // Uçan altıgeni çiz
-                int iconX = (int)(flyingHexes[i].currentPos.x - (hexIcon.width / 2.0f));
-                int iconY = (int)(flyingHexes[i].currentPos.y - (hexIcon.height / 2.0f));
-                
-                DrawTexture(hexIcon, iconX, iconY, flyingHexes[i].color);
-            }
-        }
-    }
 }
 void ReturnMenu(Rectangle previousIcon,GameState* currentState){
     if(IsMouseButtonPressed(MOUSE_LEFT_BUTTON)){
