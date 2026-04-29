@@ -1,6 +1,35 @@
 #include "ourLibrary.h"
 #include<math.h>
 
+void DrawMainMenu(GameState *currentState,Texture2D MenuExitIcon,Texture2D MenuPlayIcon,Texture2D levelMapIcon){
+    int MenuScreenWidth=GetScreenWidth();
+    int MenuScreenHeight=GetScreenHeight();
+    Vector2 Mouse = GetMousePosition();
+    const char* title = "HEXA SORT";
+    int titleFont = 135;
+    Color titleColor = RED;
+    Rectangle MenuExitIconBounds = {MenuScreenWidth-700,MenuScreenHeight-575,130,130};
+    Rectangle MenuPlayIconBounds = {MenuScreenWidth-1100,MenuScreenHeight-575,130,130};
+    Rectangle MenuLevelIconBounds = {MenuScreenWidth-900,MenuScreenHeight-575,130,130};
+    BeginDrawing();
+        ClearBackground(RAYWHITE);
+        DrawText(title,MenuScreenWidth-1225,MenuScreenHeight-750,titleFont,titleColor);
+        DrawTexture(MenuExitIcon,MenuScreenWidth-700,MenuScreenHeight-575,WHITE);
+        DrawTexture(MenuPlayIcon,MenuScreenWidth-1100,MenuScreenHeight-575,WHITE);
+        DrawTexture(levelMapIcon,MenuScreenWidth-900,MenuScreenHeight-575,WHITE);
+    EndDrawing();
+    if(IsMouseButtonPressed(MOUSE_LEFT_BUTTON)){
+        if(CheckCollisionPointRec(Mouse,MenuExitIconBounds)){
+            CloseWindow();
+        }if(CheckCollisionPointRec(Mouse,MenuPlayIconBounds)){
+            *currentState = STATE_GAME;
+        }
+    }
+
+    //Rectangle ExitBtnBounds = 
+
+
+}
 void TimedMessage(const char *Message,Color MessageColor,int FontSize,int PosX,int PosY,float Time,float *MessageTimer){  
     if(*MessageTimer<Time){
         DrawText(Message,PosX,PosY,FontSize,MessageColor);
@@ -125,7 +154,7 @@ void RefillWaitSlots(HexStack activeHexagons[], float hexRadius) {
         }
     }
 }
-void DrawGameGrid(GridCell platform[ROWS][COLS], Texture2D hexIcon, float thickness, bool* isHGNIconSelected, Texture2D swordIcon,Texture2D heartIcon,Texture2D lightningIcon,Texture2D fireIcon,Texture2D keyIcon,Texture2D skullIcon) {
+void DrawGameGrid(GridCell platform[ROWS][COLS], Texture2D hexIcon, float thickness,bool isMorning, bool* isHGNIconSelected, Texture2D swordIcon,Texture2D heartIcon,Texture2D lightningIcon,Texture2D fireIcon,Texture2D diamondIcon,Texture2D skullIcon) {
     for (int y = 0; y < ROWS; y++) {
         for (int pass = 0; pass < 2; pass++) {
             for (int x = pass; x < COLS; x += 2) {
@@ -137,7 +166,14 @@ void DrawGameGrid(GridCell platform[ROWS][COLS], Texture2D hexIcon, float thickn
                 // 1. ZEMİNİ ÇİZME
                 // Düzeltme: Artık dizi olduğu için, boş peteğin zemin rengini [0] indisinden alıyoruz
                 Color baseColor = platform[y][x].color[0];
-                DrawTexture(hexIcon, iconX, iconY, baseColor);
+                if(isMorning){
+                    DrawTexture(hexIcon, iconX, iconY,  ColorAlpha(baseColor,0.85f));
+                    
+                }
+                else{
+                    DrawTexture(hexIcon, iconX, iconY, ColorAlpha(baseColor,0.83f));
+                }
+                
 
                 // 2. YIĞINI (STACK) ÇİZME
                 if (platform[y][x].isActive) {
@@ -167,7 +203,7 @@ void DrawGameGrid(GridCell platform[ROWS][COLS], Texture2D hexIcon, float thickn
                             DrawText(TextFormat("%d", currentStackSize),
                             currentIconX + hexIcon.width/2 - 5,
                             currentIconY + hexIcon.height/2 - 10,
-                            20, BLACK);
+                            23.6f, BLACK);
                             }
                             else{
                                 if(ColorIsEqual(platform[y][x].color[s],RED)){
@@ -179,15 +215,15 @@ void DrawGameGrid(GridCell platform[ROWS][COLS], Texture2D hexIcon, float thickn
                                             currentIconY + hexIcon.height/2 - 25, WHITE);
                                 }
                                 else if(ColorIsEqual(platform[y][x].color[s],BLUE)){
-                                    DrawTexture(lightningIcon, currentIconX + hexIcon.width/2 - 25, // İkon ortalama ayarı
+                                    DrawTexture(diamondIcon, currentIconX + hexIcon.width/2 - 25, // İkon ortalama ayarı
                                             currentIconY + hexIcon.height/2 - 25, WHITE);
                                 }
                                 else if(ColorIsEqual(platform[y][x].color[s],YELLOW)){
                                     DrawTexture(fireIcon, currentIconX + hexIcon.width/2 - 25, // İkon ortalama ayarı
                                             currentIconY + hexIcon.height/2 - 25, WHITE);
                                 }
-                                else if(ColorIsEqual(platform[y][x].color[s],PINK)){
-                                    DrawTexture(keyIcon, currentIconX + hexIcon.width/2 - 25, // İkon ortalama ayarı
+                                else if(ColorIsEqual(platform[y][x].color[s],MAGENTA)){
+                                    DrawTexture(lightningIcon, currentIconX + hexIcon.width/2 - 25, // İkon ortalama ayarı
                                             currentIconY + hexIcon.height/2 - 25, WHITE);
                                 }
                                 else if(ColorIsEqual(platform[y][x].color[s],GREEN)){
@@ -205,7 +241,7 @@ void DrawGameGrid(GridCell platform[ROWS][COLS], Texture2D hexIcon, float thickn
         }
     }
 }
-void DrawWaitArea(GridCell waitSlots[], HexStack activeHexagons[], Texture2D hexIcon, int *selectedSlotIndex, float thickness,bool* isHGNIconSelected, Texture2D swordIcon,Texture2D heartIcon,Texture2D lightningIcon,Texture2D fireIcon,Texture2D keyIcon,Texture2D skullIcon) {        
+void DrawWaitArea(GridCell waitSlots[], HexStack activeHexagons[], Texture2D hexIcon, int *selectedSlotIndex, float thickness,bool* isHGNIconSelected, Texture2D swordIcon,Texture2D heartIcon,Texture2D lightningIcon,Texture2D fireIcon,Texture2D diamodIcon,Texture2D skullIcon) {        
     for (int i = 0; i < 3; i++) {
         Vector2 slotPos = waitSlots[i].position;
         // YUVAYI ÇİZ (Her zaman sabit yerinde çizilir)
@@ -250,7 +286,7 @@ void DrawWaitArea(GridCell waitSlots[], HexStack activeHexagons[], Texture2D hex
                     DrawText(TextFormat("%d", activeHexagons[i].stackSize),
                     currentIconX + hexIcon.width/2 - 5,
                     currentIconY + hexIcon.height/2 - 10,
-                    20,
+                    23.6f,
                     BLACK
                     );
                 }
@@ -264,15 +300,15 @@ void DrawWaitArea(GridCell waitSlots[], HexStack activeHexagons[], Texture2D hex
                                 currentIconY + hexIcon.height/2 - 25, WHITE);
                     }
                     else if(ColorIsEqual(activeHexagons[i].color[s],BLUE)){
-                        DrawTexture(lightningIcon, currentIconX + hexIcon.width/2 - 25, // İkon ortalama ayarı
+                        DrawTexture(diamodIcon, currentIconX + hexIcon.width/2 - 25, // İkon ortalama ayarı
                                 currentIconY + hexIcon.height/2 - 25, WHITE);
                     }
                     else if(ColorIsEqual(activeHexagons[i].color[s],YELLOW)){
                         DrawTexture(fireIcon, currentIconX + hexIcon.width/2 - 25, // İkon ortalama ayarı
                                 currentIconY + hexIcon.height/2 - 25, WHITE);
                     }
-                    else if(ColorIsEqual(activeHexagons[i].color[s],PINK)){
-                        DrawTexture(keyIcon, currentIconX + hexIcon.width/2 - 25, // İkon ortalama ayarı
+                    else if(ColorIsEqual(activeHexagons[i].color[s],MAGENTA)){
+                        DrawTexture(lightningIcon, currentIconX + hexIcon.width/2 - 25, // İkon ortalama ayarı
                                 currentIconY + hexIcon.height/2 - 25, WHITE);
                     }
                     else if(ColorIsEqual(activeHexagons[i].color[s],GREEN)){
@@ -375,7 +411,7 @@ void HandleHoverSound(GridCell platform[ROWS][COLS],int hoverX,int hoverY, int *
         *lastY = -1;
     }
 }
-void PlayPause(Color *playColor,Color *pauseColor,bool* isMusicPlay,Rectangle PlayIconBounds,Rectangle PauseIconBounds,bool isMorning){
+void SetColorAccDayCycle(Color *playColor,Color *pauseColor,Color *ScoreColor,bool* isMusicPlay,Rectangle PlayIconBounds,Rectangle PauseIconBounds,bool isMorning,Color* GridColor){
     Color NightClicked = ColorBrightness(GOLD,0.25f);
     Color MorningClicked = ColorBrightness(DARKGREEN,0.2f);
     Color Unclicked = GRAY;
@@ -403,6 +439,14 @@ void PlayPause(Color *playColor,Color *pauseColor,bool* isMusicPlay,Rectangle Pl
         *playColor = GRAY;
         *pauseColor = NightClicked;
     }
+    if(!isMorning){
+        *ScoreColor = NightClicked;
+        *GridColor = (Color){140, 200, 255, 120};
+    }
+    else{
+        *ScoreColor = DARKBLUE;
+        *GridColor = (Color){235, 235, 235, 255};
+    }
 }
 Texture2D LoadIcon(const char* FileName, int width, int height){
     Image image= LoadImage(FileName);
@@ -427,7 +471,7 @@ Color GetRandomColor(){
 
     lastColor = newColor;
 
-    Color colors[]={RED,BLUE,GREEN,YELLOW,ColorBrightness(DARKGRAY,0.3f),PINK};
+    Color colors[]={RED,BLUE,GREEN,YELLOW,ColorBrightness(DARKGRAY,0.3f),MAGENTA};
     return colors[newColor];
 }
 void CheckSelectWaitSlots(GridCell waitSlots[], HexStack activeHexagons[], int* selectedSlotIndex, float thickness) 
@@ -551,12 +595,15 @@ void CheckIconClickUI(Rectangle iconRec,bool *isMenuOpen,bool *isIconSelected){
         }
     }
 }
-bool CheckMenuStatus(Rectangle settingsBtnBounds,bool *isMenuOpen,Sound settingsOpenSound,Sound settingsCloseSound){
+bool CheckMenuStatus(Rectangle WholeMenuBounds,Rectangle settingsBtnBounds,bool *isMenuOpen,Sound settingsOpenSound,Sound settingsCloseSound){
     if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
-        if (CheckCollisionPointRec(GetMousePosition(), settingsBtnBounds)) {
-            *isMenuOpen = !*isMenuOpen;
+        if (CheckCollisionPointRec(GetMousePosition(), settingsBtnBounds)&&*isMenuOpen==false) {
+            *isMenuOpen = true;
             if(*isMenuOpen==true)PlaySound(settingsOpenSound);
             if(*isMenuOpen==false)PlaySound(settingsCloseSound);
+        }
+        else if(!CheckCollisionPointRec(GetMousePosition(), WholeMenuBounds)&&*isMenuOpen==true){
+            *isMenuOpen=false;
         }
         
     }
@@ -701,8 +748,6 @@ void GetHexNeighbors(int y, int x, int neighbors[6][2]) {
         neighbors[5][0] = y + 1; neighbors[5][1] = x + 1; // Sağ Alt
     }
 }
-
-
 void MergeBlocks(GridCell platform[ROWS][COLS], int y, int x, FlyingHex flyingHexes[], float thickness) {
     
     // 1. Önce hedef hücre aktif mi ve içinde bir şey var mı kontrol et
@@ -754,8 +799,6 @@ void SetTheme(GridCell platform[ROWS][COLS],bool isMorning,Texture2D morningBG,T
     }
     
 }
-
-
 void TriggerMergeAnimation(GridCell platform[ROWS][COLS], int sourceY, int sourceX, int targetY, int targetX, FlyingHex flyingHexes[], float thickness) {
     int topIdx = platform[sourceY][sourceX].stackSize - 1;
 
@@ -894,4 +937,10 @@ void UpdateAndDrawFlyingHexes(FlyingHex flyingHexes[], GridCell platform[ROWS][C
         }
     }
 }
-
+void ReturnMenu(Rectangle previousIcon,GameState* currentState){
+    if(IsMouseButtonPressed(MOUSE_LEFT_BUTTON)){
+        if(CheckCollisionPointRec(GetMousePosition(),previousIcon)){
+            *currentState = STATE_MAIN_MENU;
+        }
+    }
+}
