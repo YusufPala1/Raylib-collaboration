@@ -28,8 +28,8 @@ typedef struct {
     Vector2 targetPos;
     Vector2 currentPos;
     Color color;
-    float progress;   // 0.0'dan 1.0'a kadar uçuş süresi
-    float delay;      // SİHİRLİ NOKTA: Teker teker uçmaları için bekleme süresi
+    float progress;   
+    float delay;     
     bool isActive;
     int targetY;
     int targetX;
@@ -53,6 +53,7 @@ typedef struct {
     int stackSize;
 } HexStack;
 // Fonksiyon Prototipleri (Sadece isimleri ve parametreleri, süslü parantez yok!)
+
 void DrawMainMenu(GameState *currentState,Texture2D MenuExitIcon,Texture2D MenuPlayIcon,Texture2D levelMapIcon);
 void InitGameGrid(GridCell platform[ROWS][COLS],bool* isMorning,float startX, float startY, float hexSpacingX, float hexSpacingY, float hexRadius);
 void InitWaitArea(GridCell waitSlots[], HexStack activeHexagons[], float screenWidth, float screenHeight, float hexRadius);
@@ -70,16 +71,16 @@ void DrawCircleToSelect(GridCell waitSlots[],HexStack activeHexagons[],float thi
 void HandleDragAndDrop(GridCell waitSlots[], HexStack activeHexagons[], GridCell platform[ROWS][COLS], int *selectedSlotIndex, float thickness, int hoverX, int hoverY, float *MessageTimer,Sound holdSound,Sound releaseSound,Sound errorSound,FlyingHex flyingHexes[],int* score);
 void CheckIconClickUI(Rectangle iconRec,bool *isUIMenuOpen,bool *IsIconSelected);
 void refreshGame(GridCell platform[ROWS][COLS],HexStack activeHexagons[],bool* isREFIconSelected,Sound refreshGameSound);
-void VolumeOnOff(bool* isSNDIconSelected,Music music);
 void SetTheme(GridCell platform[ROWS][COLS],bool isMorning,Texture2D morningBG,Texture2D nightBG);
 void DrawDayCycle(bool isMorning,Texture2D MoonIcon,Texture2D SunIcon,Rectangle dayCycleBtnBounds);
 void PlayDayCycle(bool isMorning,bool prevState,Sound morningSound,Sound nightSound);
 bool DayCycle(bool* isMorning,Rectangle moonBtnBounds,float* timer);
-bool CheckMenuStatus(Rectangle WholeMenuBounds,Rectangle settingsBtnBounds,bool *isMenuOpen,Sound settingsOpenSound,Sound settingsCloseSound);
+bool CheckMenuStatus(Rectangle WholeMenuBounds,Rectangle settingsBtnBounds,bool *isMenuOpen,Sound settingsOpenSound,Sound settingsCloseSound,bool isGameOver);
+bool isGridFull(GridCell platform[ROWS][COLS]);
 int GetBalancedStackSize();
 void UpdateGameMusic(Music BackGroundMusic, bool MenuOpen, bool MusicPlay);
-void HandleMenuButtonClicks(bool *MenuOpen, Rectangle previousBtnBounds, bool *isPREIconSelected, Rectangle soundBtnBounds, bool *isSNDIconSelected, Rectangle refreshBtnBounds, bool *isREFIconSelected, Rectangle hexagonnumberBtnBounds, bool *isHGNIconSelected);
-void DrawMenuUI(bool MenuOpen, Texture2D settingsIcon, Rectangle settingsBtnBounds, Texture2D previousIcon, Rectangle previousBtnBounds, Texture2D refreshIcon, Rectangle refreshBtnBounds, Texture2D SoundIcon, Texture2D MuteIcon, Rectangle soundBtnBounds, bool isSNDIconSelected, Texture2D hexagonnumberIcon, Texture2D falsehexagonnumberIcon, Rectangle hexagonnumberBtnBounds, bool isHGNIconSelected);
+void HandleMenuButtonClicks(bool *MenuOpen, Rectangle previousBtnBounds, bool *isPREIconSelected, Rectangle soundBtnBounds, bool *isSNDIconSelected, Rectangle refreshBtnBounds, bool *isREFIconSelected, Rectangle hexagonnumberBtnBounds, bool *isHGNIconSelected,Rectangle MusicOnOffbtnBounds,bool *isMusicPlay);
+void DrawMenuUI(bool MenuOpen,bool isMusicPlay,Texture2D MusicOn,Texture2D MusicOff, Texture2D settingsIcon,Rectangle MusicOnOffBtnBounds, Rectangle settingsBtnBounds, Texture2D previousIcon, Rectangle previousBtnBounds, Texture2D refreshIcon, Rectangle refreshBtnBounds, Texture2D SoundIcon, Texture2D MuteIcon, Rectangle soundBtnBounds, bool isSNDIconSelected, Texture2D hexagonnumberIcon, Texture2D falsehexagonnumberIcon, Rectangle hexagonnumberBtnBounds, bool isHGNIconSelected);
 void UpdateWaitSlotsCell(GridCell waitSlots[]);
 Texture2D LoadIcon(const char* FileName, int width, int height);
 Music AddMusic(const char* FileName);
@@ -89,4 +90,7 @@ void MergeBlocks(GridCell platform[ROWS][COLS], int y, int x,FlyingHex flyingHex
 void UpdateAndDrawFlyingHexes(FlyingHex flyingHexes[], GridCell platform[ROWS][COLS], Texture2D hexIcon, Sound mergeSound, float thickness,int* score);
 void TriggerMergeAnimation(GridCell platform[ROWS][COLS], int sourceY, int sourceX, int targetY, int targetX, FlyingHex flyingHexes[], float thickness);
 void ReturnMenu(Rectangle previousIcon,GameState* currentState);
+void SetSoundsVolume(bool isSNDIconSelected,Sound mergeSound,Sound hoverSound,Sound holdSound,Sound releaseSound,Sound settingsCloseSound,Sound settingsOpenSound,Sound refreshGameSound,Sound morningSound,Sound nightSound,Sound errorSound);
+void SetMusicsVolume(bool isMusicPlay,Music BackGroundMusic);
+void GameOverScreen(bool isGameOver, Shader blurShader, RenderTexture2D target,Texture2D gameOverIcon);
 #endif
