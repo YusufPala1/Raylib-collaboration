@@ -13,7 +13,6 @@ int main(void)
     InitAudioDevice();   
     SetTargetFPS(60);
     SetRandomSeed(time(NULL));
-    float BackGroundMusicVolume = 0.7f;
     
 
     Sound mergeSound = LoadSound("SoundEffects\\mergeSound.mp3");
@@ -28,17 +27,9 @@ int main(void)
     Sound errorSound = LoadSound("SoundEffects\\Error.mp3");
 
     Music BackGroundMusic = AddMusic("Music\\Snowman.mp3");
-    Music music = AddMusic("Music\\held.mp3");
-
-    SetSoundVolume(morningSound,0.6f);
-    SetSoundVolume(nightSound,0.35f);
-    SetSoundVolume(settingsCloseSound,0.55f);
-    SetSoundVolume(settingsOpenSound,0.55f);
-    SetSoundVolume(releaseSound, 0.2f);
-    SetSoundVolume(holdSound, 0.2f);
-    SetSoundVolume(hoverSound, 0.1f);
-    SetMusicVolume(BackGroundMusic, BackGroundMusicVolume);
     
+    Texture2D MusicOff = LoadIcon("icon\\MusicOff.png",50,50);
+    Texture2D MusicOn = LoadIcon("icon\\MusicOn.png",50,50);
     Texture2D MenuExitIcon = LoadIcon("icon\\ExitButton.png",130,130);
     Texture2D MenuPlayIcon = LoadIcon("icon\\play-button.png",130,130);
     Texture2D nightBG = LoadTexture("icon\\nightBG.jpg");
@@ -59,16 +50,20 @@ int main(void)
     Texture2D skullIcon = LoadIcon("icon\\skull.png",50,50);
     Texture2D fireIcon = LoadIcon("icon\\fire.png",50,50);
     Texture2D levelMapIcon = LoadIcon("icon\\old-map.png",130,130);
+    Texture2D gameOverIcon = LoadIcon("icon\\grave.png",250,250);
     
-
     // 3. Tıklama alanlarını (Hitbox) belirliyoruz
     Rectangle settingsBtnBounds = { screenWidth - 80, 30, 60, 60 };
-    Rectangle soundBtnBounds = { screenWidth - 75, 100, 50, 50 }; 
-    Rectangle previousBtnBounds = { screenWidth - 75, 160, 50, 50 };  
-    Rectangle refreshBtnBounds = { screenWidth - 75, 220, 50, 50 };
-    Rectangle hexagonnumberBtnBounds = { screenWidth - 75, 280, 50, 50 };
+    Rectangle MusicOnOffBtnBounds = {screenWidth - 75, 100, 50, 50};
+    Rectangle soundBtnBounds = { screenWidth - 75, 160, 50, 50 }; 
+    Rectangle previousBtnBounds = { screenWidth - 75, 220, 50, 50 };  
+    Rectangle refreshBtnBounds = { screenWidth - 75, 280, 50, 50 };
+    Rectangle hexagonnumberBtnBounds = { screenWidth - 75, 340, 50, 50 };
+    Rectangle WholeMenuBounds = {screenWidth-80, 100, 80, 300};
     Rectangle dayCylceBtnBounds = { screenWidth - 1670, 30, MoonIcon.width,MoonIcon.height };
-    Rectangle WholeMenuBounds = {screenWidth-80,100,80,250};
+    
+    
+    
 
     float MessageTimer = 10.0f;
     float MessageTimerD = 10.0f;
@@ -97,14 +92,15 @@ int main(void)
     float startX = (screenWidth - gridWidth) / 2.0f;
     float startY = (screenHeight * 0.40f) - (gridHeight / 2.0f);
 
+    bool isGameOver        = false;
     bool MenuOpen          = false;
-    bool isMorning         = true;
-    bool PrevDayState      = isMorning;
-    bool MusicPlay         = true;
+    bool isMusicPlay       = true;
     bool isHGNIconSelected = false;
     bool isPREIconSelected = false;
     bool isSNDIconSelected = false;
     bool isREFIconSelected = false;
+    bool isMorning         = true;
+    bool PrevDayState      = isMorning;
 
     InitGameGrid(platform,&isMorning, startX, startY, hexSpacingX, hexSpacingY, hexRadius);
 
@@ -170,25 +166,31 @@ int main(void)
             break;
         
         case STATE_GAME:
-            if (MenuOpen == false) {
+            if (!isGameOver&&MenuOpen == false) {
             UpdateHoveredCell(platform, hexRadius, &hoverX, &hoverY);
             HandleDragAndDrop(waitSlots, activeHexagons, platform, &selectedSlotIndex, thickness, hoverX, hoverY, &MessageTimer, holdSound, releaseSound,errorSound,flyingHexes,&score);
             HandleHoverSound(platform, hoverX, hoverY,  &lastHoveredX, &lastHoveredY, hoverSound);
             UpdateWaitSlotsCell(waitSlots);
-            SetColorAccDayCycle(&playColor,&pauseColor,&ScoreColor,&MusicPlay,PlayIconBounds,PauseIconBounds,isMorning,&GridColor);
+            SetColorAccDayCycle(&playColor,&pauseColor,&ScoreColor,&isMusicPlay,PlayIconBounds,PauseIconBounds,isMorning,&GridColor);
             DayCycle(&isMorning,dayCylceBtnBounds,&MessageTimerD);
+            if(!isGameOver && isGridFull(platform)){
+                isGameOver = true;
+            }
             
             // İsteğe bağlı: Seçim iptali vs varsa onlar da buraya
         }
        // --- Müzik Güncellemeleri ---
-        UpdateGameMusic(BackGroundMusic, MenuOpen, MusicPlay);
+        UpdateGameMusic(BackGroundMusic, MenuOpen, isMusicPlay);
         
-        CheckMenuStatus(WholeMenuBounds,settingsBtnBounds,&MenuOpen,settingsOpenSound,settingsCloseSound);
+        CheckMenuStatus(WholeMenuBounds,settingsBtnBounds,&MenuOpen,settingsOpenSound,settingsCloseSound,isGameOver);
 
         // Menü butonlarının tıklama kontrolleri
-        HandleMenuButtonClicks(&MenuOpen, previousBtnBounds, &isPREIconSelected, soundBtnBounds, &isSNDIconSelected, refreshBtnBounds, &isREFIconSelected, hexagonnumberBtnBounds, &isHGNIconSelected);
+        HandleMenuButtonClicks(&MenuOpen, previousBtnBounds, &isPREIconSelected, soundBtnBounds, &isSNDIconSelected, refreshBtnBounds, &isREFIconSelected, hexagonnumberBtnBounds, &isHGNIconSelected,MusicOnOffBtnBounds,&isMusicPlay);
         ReturnMenu(previousBtnBounds,&currentState);
+        SetSoundsVolume(isSNDIconSelected,mergeSound,hoverSound,holdSound,releaseSound,settingsCloseSound,settingsOpenSound,refreshGameSound,morningSound,nightSound,errorSound);
+        SetMusicsVolume(isMusicPlay,BackGroundMusic);
         // --- ÇİZİM AŞAMASI ---
+        BeginDrawing();
             BeginTextureMode(target);
             SetTheme(platform,isMorning,morningBG,nightBG);
             DrawText(TextFormat("SCORE:%d",score),30,100,80,ScoreColor);
@@ -201,7 +203,6 @@ int main(void)
             UpdateAndDrawFlyingHexes(flyingHexes, platform, hexaIcon, mergeSound, thickness,&score);
             DrawWaitArea(waitSlots, activeHexagons, hexaIcon, &selectedSlotIndex, thickness, &isHGNIconSelected,swordIcon,heartIcon,lightningIcon,fireIcon,diamondIcon,skullIcon);
             refreshGame(platform, activeHexagons, &isREFIconSelected, refreshGameSound);
-            VolumeOnOff( &isSNDIconSelected, BackGroundMusic);
 
             DrawDayCycle(isMorning,MoonIcon,SunIcon,dayCylceBtnBounds);
             PlayDayCycle(isMorning,PrevDayState,morningSound,nightSound);
@@ -231,8 +232,8 @@ int main(void)
 
             // --- 3. AŞAMA: ARAYÜZ (UI) BUTONLARINI ÇİZ ---
             // Arayüz en son çizilir ki blur'dan etkilenmesin, ekranda cam gibi net kalsın.
-            DrawMenuUI(MenuOpen, settingsIcon, settingsBtnBounds, previousIcon, previousBtnBounds, refreshIcon, refreshBtnBounds, SoundIcon, MuteIcon, soundBtnBounds, isSNDIconSelected, hexagonnumberIcon, falsehexagonnumberIcon, hexagonnumberBtnBounds, isHGNIconSelected);
-        
+            DrawMenuUI(MenuOpen,isMusicPlay,MusicOn,MusicOff, settingsIcon,MusicOnOffBtnBounds, settingsBtnBounds, previousIcon, previousBtnBounds, refreshIcon, refreshBtnBounds, SoundIcon, MuteIcon, soundBtnBounds, isSNDIconSelected, hexagonnumberIcon, falsehexagonnumberIcon, hexagonnumberBtnBounds, isHGNIconSelected);
+            GameOverScreen(isGameOver,blurShader,target,gameOverIcon);
             EndDrawing();
             break;
         }
@@ -271,7 +272,6 @@ int main(void)
 
     //MUSIC
     UnloadMusicStream(BackGroundMusic);
-    UnloadMusicStream(music);
     
     CloseAudioDevice();
     //BLUR
