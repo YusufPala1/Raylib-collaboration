@@ -13,7 +13,8 @@
 // Struct Tanımlamalarımız
 typedef enum {
     STATE_MAIN_MENU,
-    STATE_GAME
+    STATE_GAME,
+    STATE_GAME_OVER
 } GameState;
 typedef struct {
     Vector2 position;
@@ -54,7 +55,7 @@ typedef struct {
 } HexStack;
 // Fonksiyon Prototipleri (Sadece isimleri ve parametreleri, süslü parantez yok!)
 
-void DrawMainMenu(GameState *currentState,Texture2D MenuExitIcon,Texture2D MenuPlayIcon,Texture2D levelMapIcon);
+void DrawMainMenu(GameState *currentState,Texture2D MenuExitIcon,Texture2D MenuPlayIcon,Texture2D levelMapIcon,GridCell platform[ROWS][COLS],HexStack activeHexagons[],int *score,bool *isGameOver,Music* BackGroundMusic);
 void InitGameGrid(GridCell platform[ROWS][COLS],bool* isMorning,float startX, float startY, float hexSpacingX, float hexSpacingY, float hexRadius);
 void InitWaitArea(GridCell waitSlots[], HexStack activeHexagons[], float screenWidth, float screenHeight, float hexRadius);
 void RefillWaitSlots(HexStack activeHexagons[],float hexRadius);
@@ -65,7 +66,6 @@ void UpdateCellColors(GridCell platform[ROWS][COLS], int hoverX, int hoverY, Col
 void HandleHoverSound(GridCell platform[ROWS][COLS],int hoverX, int hoverY,int *lastX, int *lastY,Sound hoverSound);
 void SetColorAccDayCycle(Color *playColor,Color *pauseColor,Color *ScoreColor,bool* isMusicPlay,Rectangle PlayIconBounds,Rectangle PauseIconBounds,bool isMorning,Color* GridColor);
 void TimedMessage(const char *Message,Color MessageColor,int FontSize,int PosX,int PosY,float Time,float *MessageTimer);
-void CheckGridClick(GridCell platform[ROWS][COLS], int outHoverX, int outHoverY, float *MessageTimer, HexStack activeHexagons[], int *selectedSlotIndex);
 void CheckSelectWaitSlots(GridCell waitSlots[],HexStack activeHexagons[],int* selectedSlotIndex,float thickness);
 void DrawCircleToSelect(GridCell waitSlots[],HexStack activeHexagons[],float thickness);
 void HandleDragAndDrop(GridCell waitSlots[], HexStack activeHexagons[], GridCell platform[ROWS][COLS], int *selectedSlotIndex, float thickness, int hoverX, int hoverY, float *MessageTimer,Sound holdSound,Sound releaseSound,Sound errorSound,FlyingHex flyingHexes[],int* score);
@@ -90,7 +90,9 @@ void MergeBlocks(GridCell platform[ROWS][COLS], int y, int x,FlyingHex flyingHex
 void UpdateAndDrawFlyingHexes(FlyingHex flyingHexes[], GridCell platform[ROWS][COLS], Texture2D hexIcon, Sound mergeSound, float thickness,int* score);
 void TriggerMergeAnimation(GridCell platform[ROWS][COLS], int sourceY, int sourceX, int targetY, int targetX, FlyingHex flyingHexes[], float thickness);
 void ReturnMenu(Rectangle previousIcon,GameState* currentState);
-void SetSoundsVolume(bool isSNDIconSelected,Sound mergeSound,Sound hoverSound,Sound holdSound,Sound releaseSound,Sound settingsCloseSound,Sound settingsOpenSound,Sound refreshGameSound,Sound morningSound,Sound nightSound,Sound errorSound);
+void SetSoundsVolume(bool isSNDIconSelected,Sound RIPSound,Sound mergeSound,Sound hoverSound,Sound holdSound,Sound releaseSound,Sound settingsCloseSound,Sound settingsOpenSound,Sound refreshGameSound,Sound morningSound,Sound nightSound,Sound errorSound);
 void SetMusicsVolume(bool isMusicPlay,Music BackGroundMusic);
-void GameOverScreen(bool isGameOver, Shader blurShader, RenderTexture2D target,Texture2D gameOverIcon);
+void GameOverScreen(GameState *currentState,bool* isGameOverRetry,bool* isMusicPlay,bool isGameOver, Shader blurShader, RenderTexture2D target,Texture2D gameOverIcon,Sound RIPSound, Texture2D homeIcon, Texture2D retryIcon);
+void StartGameAgainGO(GameState *currentState,GridCell platform[ROWS][COLS],HexStack activeHexagons[],bool* isGameOverRetry,bool* isGameOver,int* score,Music* BackGroundMusic);
+void ResetGame(GridCell platform[ROWS][COLS], HexStack activeHexagons[], int *score, bool *isGameOver,Music* BackGroundMusic);
 #endif
