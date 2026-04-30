@@ -2,7 +2,7 @@
 #include<math.h>
 
 
-void DrawMainMenu(GameState *currentState,Texture2D MenuExitIcon,Texture2D MenuPlayIcon,Texture2D levelMapIcon){
+void DrawMainMenu(GameState *currentState,Texture2D MenuExitIcon,Texture2D MenuPlayIcon,Texture2D levelMapIcon,GridCell platform[ROWS][COLS],HexStack activeHexagons[],int *score,bool *isGameOver,Music* BackGroundMusic){
     int MenuScreenWidth=GetScreenWidth();
     int MenuScreenHeight=GetScreenHeight();
     Vector2 Mouse = GetMousePosition();
@@ -23,7 +23,9 @@ void DrawMainMenu(GameState *currentState,Texture2D MenuExitIcon,Texture2D MenuP
         if(CheckCollisionPointRec(Mouse,MenuExitIconBounds)){
             CloseWindow();
         }if(CheckCollisionPointRec(Mouse,MenuPlayIconBounds)){
+            ResetGame(platform, activeHexagons, score, isGameOver,BackGroundMusic);
             *currentState = STATE_GAME;
+
         }
     }
 
@@ -357,38 +359,6 @@ void UpdateHoveredCell(GridCell platform[ROWS][COLS], float radius, int *outHove
             if (CheckCollisionPointCircle(mousePos, platform[y][x].position, radius)) {
                 *outHoverX = x;
                 *outHoverY = y;
-            }
-        }
-    }
-}
-void CheckGridClick(GridCell platform[ROWS][COLS], int outHoverX, int outHoverY, float *MessageTimer, HexStack activeHexagons[], int *selectedSlotIndex) {
-    if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
-        if (outHoverX != -1 && outHoverY != -1) {
-            
-            // DURUM 1: Tıklanan grid peteği zaten dolu mu?
-            if (platform[outHoverY][outHoverX].isActive == true) {
-                // Zaten dolu, uyarı mesajını tetikle
-                *MessageTimer = 0.0f; 
-            }
-            
-            // DURUM 2: Petek boş. Peki bekleme alanından bir yığın seçilmiş mi?
-            else if (*selectedSlotIndex != -1) { 
-                int idx = *selectedSlotIndex;
-
-                // 1. Bekleme alanındaki veriyi Grid'e kopyala
-                platform[outHoverY][outHoverX].isActive = true;
-                for (int s = 0; s < activeHexagons[idx].stackSize; s++){
-                    platform[outHoverY][outHoverX].color[s] = activeHexagons[idx].color[s];
-                }
-                // Eğer bekleme alanında stackSize ataması yaptıysan onu al, yoksa varsayılan katman sayısını (örn: 5) ver
-                platform[outHoverY][outHoverX].stackSize = activeHexagons[idx].stackSize;
-
-                // 2. Bekleme alanındaki o yığını (stack) tamamen boşalt
-                activeHexagons[idx].isActive = false; 
-                activeHexagons[idx].isSelected = false;
-                
-                // 3. Seçim değişkenini sıfırla (Artık elimizde altıgen yok)
-                *selectedSlotIndex = -1;
             }
         }
     }
@@ -963,7 +933,7 @@ void ReturnMenu(Rectangle previousIcon,GameState* currentState){
         }
     }
 }
-void SetSoundsVolume(bool isSNDIconSelected,Sound mergeSound,Sound hoverSound,Sound holdSound,Sound releaseSound,Sound settingsCloseSound,Sound settingsOpenSound,Sound refreshGameSound,Sound morningSound,Sound nightSound,Sound errorSound){
+void SetSoundsVolume(bool isSNDIconSelected,Sound RIPSound,Sound mergeSound,Sound hoverSound,Sound holdSound,Sound releaseSound,Sound settingsCloseSound,Sound settingsOpenSound,Sound refreshGameSound,Sound morningSound,Sound nightSound,Sound errorSound){
     if(isSNDIconSelected){
         SetSoundVolume(mergeSound,0);
         SetSoundVolume(hoverSound,0);
@@ -975,6 +945,7 @@ void SetSoundsVolume(bool isSNDIconSelected,Sound mergeSound,Sound hoverSound,So
         SetSoundVolume(morningSound,0);
         SetSoundVolume(nightSound,0);
         SetSoundVolume(refreshGameSound,0);
+        SetSoundVolume(RIPSound,0);
     }
     else{
         SetSoundVolume(morningSound,0.6f);
@@ -987,6 +958,7 @@ void SetSoundsVolume(bool isSNDIconSelected,Sound mergeSound,Sound hoverSound,So
         SetSoundVolume(refreshGameSound, 0.6f);
         SetSoundVolume(errorSound, 0.8f);
         SetSoundVolume(mergeSound, 0.6f);
+        SetSoundVolume(RIPSound,0.8f);
     }
 }
 void SetMusicsVolume(bool isMusicPlay,Music BackGroundMusic){
@@ -1007,22 +979,95 @@ bool isGridFull(GridCell platform[ROWS][COLS]){
     }
     return true;
 }
-void GameOverScreen(bool isGameOver, Shader blurShader, RenderTexture2D target,Texture2D gameOverIcon){
-
-    if(!isGameOver){
+void GameOverScreen(GameState *currentState, bool* isGameOverRetry, bool* isMusicPlay, bool isGameOver, Shader blurShader, RenderTexture2D target, Texture2D gameOverIcon, Sound RIPSound, Texture2D homeIcon, Texture2D retryIcon) {
+    static bool soundPlayed = false;
+    static float startHeight = -300.0f;
+    
+    // Eğer oyun bitmemişse (normal oyun anı), değerleri sıfırda tut ve hiçbir şey çizme
+    if (!isGameOver) {
+        soundPlayed = false;
+        startHeight = -300.0f;
         return;
     }
-    else{
-        BeginShaderMode(blurShader);
-            DrawTextureRec(target.texture,
-            (Rectangle){0,0,target.texture.width,-target.texture.height},
-            (Vector2){0,0},
-            WHITE);
-        EndShaderMode();
 
-        DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), Fade(BLACK, 0.4f));
-        DrawText("GAME OVER !",GetScreenWidth()/2-450,GetScreenHeight()-750,150,BLUE);
-        DrawTexture(gameOverIcon,GetScreenWidth()/2-100,GetScreenHeight()-500,WHITE);
+    // 1. ADIM: ARKA PLANI BULANIKLAŞTIR (Shader ile)
+    BeginShaderMode(blurShader);
+        // ÖNEMLİ: RenderTexture Y ekseninde terstir, bu yüzden height eksi (-) olmalı
+        DrawTextureRec(target.texture, 
+            (Rectangle){ 0, 0, (float)target.texture.width, (float)-target.texture.height }, 
+            (Vector2){ 0, 0 }, WHITE);
+    EndShaderMode();
+
+    // 2. ADIM: KARARTMA VE METİN
+    DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), Fade(BLACK, 0.5f));
+    DrawText("GAME OVER !", GetScreenWidth()/2 - 400, 150, 120, RED);
+
+    // 3. ADIM: MEZARTAŞI HAREKETİ VE SES
+    int finalHeight = GetScreenHeight() / 2 - 150;
+    if (startHeight < finalHeight) {
+        startHeight += 2500.0f * GetFrameTime();
+        if (startHeight >= finalHeight) {
+            startHeight = (float)finalHeight;
+            if (!soundPlayed) {
+                PlaySound(RIPSound);
+                soundPlayed = true;
+            }
+        }
+    }
+    DrawTexture(gameOverIcon, GetScreenWidth()/2 - 125, (int)startHeight, WHITE);
+
+    // 4. ADIM: BUTONLAR (Sadece mezartaşı yere değince görünsünler)
+    if (startHeight >= finalHeight) {
+        Rectangle homeBtn = { GetScreenWidth()/2 - 250, finalHeight + 250, (float)homeIcon.width, (float)homeIcon.height };
+        Rectangle retryBtn = { GetScreenWidth()/2 + 100, finalHeight + 250, (float)retryIcon.width, (float)retryIcon.height };
+
+        DrawTexture(homeIcon, homeBtn.x, homeBtn.y, WHITE);
+        DrawTexture(retryIcon, retryBtn.x, retryBtn.y, WHITE);
+
+        if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
+            if (CheckCollisionPointRec(GetMousePosition(), homeBtn)) {
+                *currentState = STATE_MAIN_MENU;
+            }
+            if (CheckCollisionPointRec(GetMousePosition(), retryBtn)) {
+                *isGameOverRetry = true; // StartGameAgainGO bunu yakalayıp sıfırlayacak
+            }
+        }
+    }
+}
+void StartGameAgainGO(GameState *currentState,GridCell platform[ROWS][COLS],HexStack activeHexagons[],bool* isGameOverRetry,bool* isGameOver,int* score,Music* BackGroundMusic){ // start game again after game over
+    if(*isGameOverRetry){
+        ResetGame(platform,activeHexagons,score,isGameOver,BackGroundMusic);
+        *isGameOverRetry = false;
+        
+        *currentState = STATE_GAME;
+    }
+    
+}
+void ResetGame(GridCell platform[ROWS][COLS], HexStack activeHexagons[], int *score, bool *isGameOver,Music* BackGroundMusic)
+{
+    for(int y = 0; y < ROWS; y++){
+        for(int x = 0; x < COLS; x++){
+            platform[y][x].stackSize = 0;
+            platform[y][x].isActive = false;
+            platform[y][x].isSelected = false;
+        }
     }
 
+    for(int i = 0; i < 3; i++){
+        activeHexagons[i].isActive = false;
+        activeHexagons[i].isSelected = false;
+        activeHexagons[i].stackSize = 0;
+    }
+    for(int y = 0; y < ROWS; y++){
+        for(int x = 0; x < COLS; x++){
+            for(int s = 0; s < 10; s++){
+            platform[y][x].color[s] = (Color){0,0,0,0};
+            }
+        }
+    }
+
+    *score = 0;
+    *isGameOver = false;
+    StopMusicStream(*BackGroundMusic);
+    PlayMusicStream(*BackGroundMusic);
 }
