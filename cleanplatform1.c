@@ -25,13 +25,14 @@ int main(void)
     Sound morningSound = LoadSound("SoundEffects\\SunSoundEffect.mp3");
     Sound nightSound = LoadSound("SoundEffects\\NightSoundEffect.wav");
     Sound errorSound = LoadSound("SoundEffects\\Error.mp3");
+    Sound RIPSound = LoadSound("SoundEffects\\RIPSound.mp3");
 
     Music BackGroundMusic = AddMusic("Music\\Snowman.mp3");
     
     Texture2D MusicOff = LoadIcon("icon\\MusicOff.png",50,50);
     Texture2D MusicOn = LoadIcon("icon\\MusicOn.png",50,50);
     Texture2D MenuExitIcon = LoadIcon("icon\\ExitButton.png",130,130);
-    Texture2D MenuPlayIcon = LoadIcon("icon\\MenuPlayIcon.png",130,130);
+    Texture2D MenuPlayIcon = LoadIcon("icon\\play-button.png",130,130);
     Texture2D nightBG = LoadTexture("icon\\nightBG.jpg");
     Texture2D morningBG = LoadTexture("icon\\morningBG.jpg");
     Texture2D settingsIcon = LoadIcon("icon\\SettingIcon.png",60,60);
@@ -51,6 +52,8 @@ int main(void)
     Texture2D fireIcon = LoadIcon("icon\\fire.png",50,50);
     Texture2D levelMapIcon = LoadIcon("icon\\old-map.png",130,130);
     Texture2D gameOverIcon = LoadIcon("icon\\grave.png",250,250);
+    Texture2D homeIcon = LoadIcon("icon\\home.png",125,125);
+    Texture2D retryIcon = LoadIcon("icon\\retry.png",125,125);
     
     // 3. Tıklama alanlarını (Hitbox) belirliyoruz
     Rectangle settingsBtnBounds = { screenWidth - 80, 30, 60, 60 };
@@ -61,10 +64,8 @@ int main(void)
     Rectangle hexagonnumberBtnBounds = { screenWidth - 75, 340, 50, 50 };
     Rectangle WholeMenuBounds = {screenWidth-80, 100, 80, 300};
     Rectangle dayCylceBtnBounds = { screenWidth - 1670, 30, MoonIcon.width,MoonIcon.height };
-    
-    
-    
 
+    
     float MessageTimer = 10.0f;
     float MessageTimerD = 10.0f;
 
@@ -93,6 +94,7 @@ int main(void)
     float startY = (screenHeight * 0.40f) - (gridHeight / 2.0f);
 
     bool isGameOver        = false;
+    bool isGameOverRetry   = false;
     bool MenuOpen          = false;
     bool isMusicPlay       = true;
     bool isHGNIconSelected = false;
@@ -158,11 +160,10 @@ int main(void)
 
     while (!WindowShouldClose())
     {
-        
         switch (currentState)
         {
         case STATE_MAIN_MENU:
-            DrawMainMenu(&currentState,MenuExitIcon,MenuPlayIcon,levelMapIcon);
+            DrawMainMenu(&currentState,MenuExitIcon,MenuPlayIcon,levelMapIcon, platform,activeHexagons, &score, &isGameOver,&BackGroundMusic);
             break;
         
         case STATE_GAME:
@@ -175,70 +176,77 @@ int main(void)
             DayCycle(&isMorning,dayCylceBtnBounds,&MessageTimerD);
             if(!isGameOver && isGridFull(platform)){
                 isGameOver = true;
+                currentState = STATE_GAME_OVER;
             }
-            
-            // İsteğe bağlı: Seçim iptali vs varsa onlar da buraya
         }
-       // --- Müzik Güncellemeleri ---
-        UpdateGameMusic(BackGroundMusic, MenuOpen, isMusicPlay);
-        
-        CheckMenuStatus(WholeMenuBounds,settingsBtnBounds,&MenuOpen,settingsOpenSound,settingsCloseSound,isGameOver);
-
-        // Menü butonlarının tıklama kontrolleri
-        HandleMenuButtonClicks(&MenuOpen, previousBtnBounds, &isPREIconSelected, soundBtnBounds, &isSNDIconSelected, refreshBtnBounds, &isREFIconSelected, hexagonnumberBtnBounds, &isHGNIconSelected,MusicOnOffBtnBounds,&isMusicPlay);
-        ReturnMenu(previousBtnBounds,&currentState);
-        SetSoundsVolume(isSNDIconSelected,mergeSound,hoverSound,holdSound,releaseSound,settingsCloseSound,settingsOpenSound,refreshGameSound,morningSound,nightSound,errorSound);
-        SetMusicsVolume(isMusicPlay,BackGroundMusic);
-        // --- ÇİZİM AŞAMASI ---
-        BeginDrawing();
-            BeginTextureMode(target);
-            SetTheme(platform,isMorning,morningBG,nightBG);
-            DrawText(TextFormat("SCORE:%d",score),30,100,80,ScoreColor);
-            // TÜM OYUN ÇİZİMLERİN (Menü butonları HARİÇ her şey!)
-            DrawTexture(PlayIcon, PlayIconBounds.x, PlayIconBounds.y, playColor);
-            DrawTexture(PauseIcon, PauseIconBounds.x, PauseIconBounds.y, pauseColor);
-            UpdateCellColors(platform, hoverX, hoverY, GridColor,isMorning);
-            TimedMessage("The place already occupied!", RED, 35, screenWidth-500, screenHeight-50, 3.0f, &MessageTimer);
-            DrawGameGrid(platform, hexaIcon, thickness, isMorning, &isHGNIconSelected,swordIcon,heartIcon,lightningIcon,fireIcon,diamondIcon,skullIcon);
-            UpdateAndDrawFlyingHexes(flyingHexes, platform, hexaIcon, mergeSound, thickness,&score);
-            DrawWaitArea(waitSlots, activeHexagons, hexaIcon, &selectedSlotIndex, thickness, &isHGNIconSelected,swordIcon,heartIcon,lightningIcon,fireIcon,diamondIcon,skullIcon);
-            refreshGame(platform, activeHexagons, &isREFIconSelected, refreshGameSound);
-
-            DrawDayCycle(isMorning,MoonIcon,SunIcon,dayCylceBtnBounds);
-            PlayDayCycle(isMorning,PrevDayState,morningSound,nightSound);
-            PrevDayState = isMorning;
+            // --- Müzik Güncellemeleri ---
+            UpdateGameMusic(BackGroundMusic, MenuOpen, isMusicPlay);
             
-            if (!MenuOpen) DrawCircleToSelect(waitSlots, activeHexagons, thickness);
-            RefillWaitSlots(activeHexagons, hexRadius);
-            EndTextureMode();
+            CheckMenuStatus(WholeMenuBounds,settingsBtnBounds,&MenuOpen,settingsOpenSound,settingsCloseSound,isGameOver);
 
-            // --- 2. AŞAMA: SANAL TUVALİ GERÇEK EKRANA BAS ---
-            
+            // Menü butonlarının tıklama kontrolleri    
+            HandleMenuButtonClicks(&MenuOpen, previousBtnBounds, &isPREIconSelected, soundBtnBounds, &isSNDIconSelected, refreshBtnBounds, &isREFIconSelected, hexagonnumberBtnBounds, &isHGNIconSelected,MusicOnOffBtnBounds,&isMusicPlay);
+            ReturnMenu(previousBtnBounds,&currentState);
+            SetSoundsVolume(isSNDIconSelected,RIPSound,mergeSound,hoverSound,holdSound,releaseSound,settingsCloseSound,settingsOpenSound,refreshGameSound,morningSound,nightSound,errorSound);
+            SetMusicsVolume(isMusicPlay,BackGroundMusic);
+            // --- ÇİZİM AŞAMASI ---
+            BeginDrawing();
+                BeginTextureMode(target);
+                SetTheme(platform,isMorning,morningBG,nightBG);
+                DrawText(TextFormat("SCORE:%d",score),30,100,80,ScoreColor);
+                // TÜM OYUN ÇİZİMLERİN (Menü butonları HARİÇ her şey!)
+                DrawTexture(PlayIcon, PlayIconBounds.x, PlayIconBounds.y, playColor);
+                DrawTexture(PauseIcon, PauseIconBounds.x, PauseIconBounds.y, pauseColor);
+                UpdateCellColors(platform, hoverX, hoverY, GridColor,isMorning);
+                TimedMessage("The place already occupied!", RED, 35, screenWidth-500, screenHeight-50, 3.0f, &MessageTimer);
+                DrawGameGrid(platform, hexaIcon, thickness, isMorning, &isHGNIconSelected,swordIcon,heartIcon,lightningIcon,fireIcon,diamondIcon,skullIcon);
+                UpdateAndDrawFlyingHexes(flyingHexes, platform, hexaIcon, mergeSound, thickness,&score);
+                DrawWaitArea(waitSlots, activeHexagons, hexaIcon, &selectedSlotIndex, thickness, &isHGNIconSelected,swordIcon,heartIcon,lightningIcon,fireIcon,diamondIcon,skullIcon);
+                refreshGame(platform, activeHexagons, &isREFIconSelected, refreshGameSound);
 
-            if (MenuOpen) {
-                // EĞER MENÜ AÇIKSA: Blur (Bulanıklık) Shader'ını çalıştır!
-                BeginShaderMode(blurShader);
-                // Not: OpenGL'de RenderTexture Y ekseninde terstir, bu yüzden yüksekliğe eksi (-) koyarak ters çeviriyoruz.
-                DrawTextureRec(target.texture, (Rectangle){ 0, 0, (float)target.texture.width, (float)-target.texture.height }, (Vector2){ 0, 0 }, WHITE);
-                EndShaderMode();
+                DrawDayCycle(isMorning,MoonIcon,SunIcon,dayCylceBtnBounds);
+                PlayDayCycle(isMorning,PrevDayState,morningSound,nightSound);
+                PrevDayState = isMorning;
 
-                // Kusursuz "Buzlu Cam" hissi için blurun üzerine çok hafif kırık beyaz bir perde at
-                DrawRectangle(0, 0, screenWidth, screenHeight, Fade(RAYWHITE, 0.3f));
-            }
-            else {
-                // Menü kapalıysa oyunu normal (net) şekilde ekrana bas
-                DrawTextureRec(target.texture, (Rectangle){ 0, 0, (float)target.texture.width, (float)-target.texture.height }, (Vector2){ 0, 0 }, WHITE);
-            }
+                if (!MenuOpen) DrawCircleToSelect(waitSlots, activeHexagons, thickness);
+                RefillWaitSlots(activeHexagons, hexRadius);
+                EndTextureMode();
+                // --- 2. AŞAMA: SANAL TUVALİ GERÇEK EKRANA BAS ---
+                if (MenuOpen) {
+                    // EĞER MENÜ AÇIKSA: Blur (Bulanıklık) Shader'ını çalıştır!
+                    BeginShaderMode(blurShader);
+                    // Not: OpenGL'de RenderTexture Y ekseninde terstir, bu yüzden yüksekliğe eksi (-) koyarak ters çeviriyoruz.
+                    DrawTextureRec(target.texture, (Rectangle){ 0, 0, (float)target.texture.width, (float)-target.texture.height }, (Vector2){ 0, 0 }, WHITE);
+                    EndShaderMode();
 
-            // --- 3. AŞAMA: ARAYÜZ (UI) BUTONLARINI ÇİZ ---
-            // Arayüz en son çizilir ki blur'dan etkilenmesin, ekranda cam gibi net kalsın.
-            DrawMenuUI(MenuOpen,isMusicPlay,MusicOn,MusicOff, settingsIcon,MusicOnOffBtnBounds, settingsBtnBounds, previousIcon, previousBtnBounds, refreshIcon, refreshBtnBounds, SoundIcon, MuteIcon, soundBtnBounds, isSNDIconSelected, hexagonnumberIcon, falsehexagonnumberIcon, hexagonnumberBtnBounds, isHGNIconSelected);
-            GameOverScreen(isGameOver,blurShader,target,gameOverIcon);
+                    // Kusursuz "Buzlu Cam" hissi için blurun üzerine çok hafif kırık beyaz bir perde at
+                    DrawRectangle(0, 0, screenWidth, screenHeight, Fade(RAYWHITE, 0.3f));
+                }
+                else {
+                    // Menü kapalıysa oyunu normal (net) şekilde ekrana bas
+                    DrawTextureRec(target.texture, (Rectangle){ 0, 0, (float)target.texture.width, (float)-target.texture.height }, (Vector2){ 0, 0 }, WHITE);
+                }
+
+                // --- 3. AŞAMA: ARAYÜZ (UI) BUTONLARINI ÇİZ ---
+                // Arayüz en son çizilir ki blur'dan etkilenmesin, ekranda cam gibi net kalsın.
+                DrawMenuUI(MenuOpen,isMusicPlay,MusicOn,MusicOff, settingsIcon,MusicOnOffBtnBounds, settingsBtnBounds, previousIcon, previousBtnBounds, refreshIcon, refreshBtnBounds, SoundIcon, MuteIcon, soundBtnBounds, isSNDIconSelected, hexagonnumberIcon, falsehexagonnumberIcon, hexagonnumberBtnBounds, isHGNIconSelected);
+
+                EndDrawing();
+                break;
+        case STATE_GAME_OVER:
+            BeginDrawing();
+                GameOverScreen(&currentState, &isGameOverRetry, &isMusicPlay, isGameOver, blurShader, target, gameOverIcon, RIPSound, homeIcon, retryIcon);
             EndDrawing();
-            break;
+            
+            
+           if (isGameOverRetry) {
+               StartGameAgainGO(&currentState, platform, activeHexagons, &isGameOverRetry, &isGameOver,&score,&BackGroundMusic);
+               
+           }
+            
         }
-        
     }
+
     //ICON
     UnloadTexture(PlayIcon);
     UnloadTexture(PauseIcon);
@@ -257,14 +265,6 @@ int main(void)
     UnloadTexture(skullIcon);
     UnloadTexture(lightningIcon);
     UnloadTexture(heartIcon);
-    UnloadTexture(MenuExitIcon);
-    UnloadTexture(MenuPlayIcon);
-    UnloadTexture(levelMapIcon);
-    UnloadTexture(MusicOff);
-    UnloadTexture(MusicOn);
-    UnloadTexture(morningBG);    
-    UnloadTexture(nightBG);      
-    UnloadTexture(gameOverIcon); 
     
     //SOUND
     UnloadSound(hoverSound);
@@ -277,7 +277,7 @@ int main(void)
     UnloadSound(nightSound);
     UnloadSound(errorSound);
     UnloadSound(mergeSound);
-
+    UnloadSound(RIPSound);
     //MUSIC
     UnloadMusicStream(BackGroundMusic);
     
