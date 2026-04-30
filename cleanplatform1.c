@@ -31,7 +31,7 @@ int main(void)
     Texture2D MusicOff = LoadIcon("icon\\MusicOff.png",50,50);
     Texture2D MusicOn = LoadIcon("icon\\MusicOn.png",50,50);
     Texture2D MenuExitIcon = LoadIcon("icon\\ExitButton.png",130,130);
-    Texture2D MenuPlayIcon = LoadIcon("icon\\play-button.png",130,130);
+    Texture2D MenuPlayIcon = LoadIcon("icon\\MenuPlayIcon.png",130,130);
     Texture2D nightBG = LoadTexture("icon\\nightBG.jpg");
     Texture2D morningBG = LoadTexture("icon\\morningBG.jpg");
     Texture2D settingsIcon = LoadIcon("icon\\SettingIcon.png",60,60);
@@ -257,6 +257,14 @@ int main(void)
     UnloadTexture(skullIcon);
     UnloadTexture(lightningIcon);
     UnloadTexture(heartIcon);
+    UnloadTexture(MenuExitIcon);
+    UnloadTexture(MenuPlayIcon);
+    UnloadTexture(levelMapIcon);
+    UnloadTexture(MusicOff);
+    UnloadTexture(MusicOn);
+    UnloadTexture(morningBG);    
+    UnloadTexture(nightBG);      
+    UnloadTexture(gameOverIcon); 
     
     //SOUND
     UnloadSound(hoverSound);
