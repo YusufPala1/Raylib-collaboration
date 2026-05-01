@@ -29,6 +29,7 @@ int main(void)
 
     Music BackGroundMusic = AddMusic("Music\\Snowman.mp3");
     
+    Texture2D LevelSelectionPage = LoadTexture("icon\\LevelSelectionPage2.png");
     Texture2D MusicOff = LoadIcon("icon\\MusicOff.png",50,50);
     Texture2D MusicOn = LoadIcon("icon\\MusicOn.png",50,50);
     Texture2D MenuExitIcon = LoadIcon("icon\\ExitButton.png",130,130);
@@ -46,7 +47,7 @@ int main(void)
     Texture2D MoonIcon = LoadIcon("icon\\half-moon.png",50,50);
     Texture2D diamondIcon = LoadIcon("icon\\diamond.png",50,50);
     Texture2D swordIcon = LoadIcon("icon\\sword.png",50,50);
-    Texture2D heartIcon = LoadIcon("icon\\heart.png",50,50);
+    Texture2D heartIcon = LoadIcon("icon\\heart2.png",50,50);
     Texture2D lightningIcon = LoadIcon("icon\\flash.png",50,50);
     Texture2D skullIcon = LoadIcon("icon\\skull.png",50,50);
     Texture2D fireIcon = LoadIcon("icon\\fire.png",50,50);
@@ -54,6 +55,11 @@ int main(void)
     Texture2D gameOverIcon = LoadIcon("icon\\grave.png",250,250);
     Texture2D homeIcon = LoadIcon("icon\\home.png",125,125);
     Texture2D retryIcon = LoadIcon("icon\\retry.png",125,125);
+    Texture2D level1 = LoadIcon("icon\\level1.png",130,130);
+    Texture2D level2 = LoadIcon("icon\\level2.png",130,130);
+    Texture2D level3 = LoadIcon("icon\\level3.png",130,130);
+    Texture2D level4 = LoadIcon("icon\\level4.png",130,130);
+    Texture2D level5 = LoadIcon("icon\\level5.png",130,130);
     
     // 3. Tıklama alanlarını (Hitbox) belirliyoruz
     Rectangle settingsBtnBounds = { screenWidth - 80, 30, 60, 60 };
@@ -164,6 +170,12 @@ int main(void)
         {
         case STATE_MAIN_MENU:
             DrawMainMenu(&currentState,MenuExitIcon,MenuPlayIcon,levelMapIcon, platform,activeHexagons, &score, &isGameOver,&BackGroundMusic);
+            break;
+        case STATE_LEVEL_SELECTION:
+            BeginDrawing();
+                ClearBackground(RAYWHITE);
+                DrawLevelSelection(LevelSelectionPage,previousIcon,&currentState,level1,level2,level3,level4,level5);
+            EndDrawing();
             break;
         
         case STATE_GAME:
