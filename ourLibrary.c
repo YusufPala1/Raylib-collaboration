@@ -11,7 +11,7 @@ void DrawMainMenu(GameState *currentState,Texture2D MenuExitIcon,Texture2D MenuP
     Color titleColor = RED;
     Rectangle MenuExitIconBounds = {MenuScreenWidth-700,MenuScreenHeight-575,130,130};
     Rectangle MenuPlayIconBounds = {MenuScreenWidth-1100,MenuScreenHeight-575,130,130};
-    //Rectangle MenuLevelIconBounds = {MenuScreenWidth-900,MenuScreenHeight-575,130,130};
+    Rectangle MenuLevelIconBounds = {MenuScreenWidth-900,MenuScreenHeight-575,130,130};
     BeginDrawing();
         ClearBackground(RAYWHITE);
         DrawText(title,MenuScreenWidth-1225,MenuScreenHeight-750,titleFont,titleColor);
@@ -22,9 +22,14 @@ void DrawMainMenu(GameState *currentState,Texture2D MenuExitIcon,Texture2D MenuP
     if(IsMouseButtonPressed(MOUSE_LEFT_BUTTON)){
         if(CheckCollisionPointRec(Mouse,MenuExitIconBounds)){
             CloseWindow();
-        }if(CheckCollisionPointRec(Mouse,MenuPlayIconBounds)){
+        }
+        if(CheckCollisionPointRec(Mouse,MenuPlayIconBounds)){
             ResetGame(platform, activeHexagons, score, isGameOver,BackGroundMusic);
             *currentState = STATE_GAME;
+
+        }
+        if(CheckCollisionPointRec(Mouse,MenuLevelIconBounds)){
+            *currentState = STATE_LEVEL_SELECTION;
 
         }
     }
@@ -1070,4 +1075,22 @@ void ResetGame(GridCell platform[ROWS][COLS], HexStack activeHexagons[], int *sc
     *isGameOver = false;
     StopMusicStream(*BackGroundMusic);
     PlayMusicStream(*BackGroundMusic);
+}
+void DrawLevelSelection(Texture2D LevelSelectionPage,Texture2D previousIcon,GameState *currentState,Texture2D level1,Texture2D level2,Texture2D level3,Texture2D level4,Texture2D level5){
+    Rectangle previousIconLvlSectionBtnBounds = {10,10,previousIcon.width,previousIcon.height};
+    DrawTexturePro(LevelSelectionPage, 
+                     (Rectangle){ 0, 0, (float)LevelSelectionPage.width, (float)LevelSelectionPage.height }, 
+                     (Rectangle){ 0, 0, 1700, 950 }, 
+                     (Vector2){ 0, 0 }, 0.0f, WHITE);
+    DrawTexture(previousIcon,previousIconLvlSectionBtnBounds.x,previousIconLvlSectionBtnBounds.y,WHITE);
+    if(IsMouseButtonPressed(MOUSE_LEFT_BUTTON)){
+        if(CheckCollisionPointRec(GetMousePosition(),previousIconLvlSectionBtnBounds)){
+            *currentState = STATE_MAIN_MENU;
+        }
+    }
+    DrawTexture(level1,GetScreenWidth()/2-235,5*GetScreenHeight()/5-290,WHITE);
+    DrawTexture(level2,GetScreenWidth()/2+70,3*GetScreenHeight()/5-90,WHITE);
+    DrawTexture(level3,GetScreenWidth()/2-190,2*GetScreenHeight()/4-175,WHITE);
+    DrawTexture(level4,GetScreenWidth()/2+105,1*GetScreenHeight()/4-45,WHITE);
+    DrawTexture(level5,GetScreenWidth()/2-17,GetScreenHeight()/4-235,WHITE);
 }
