@@ -50,7 +50,6 @@ int main(void)
     Texture2D lightningIcon = LoadIcon("icon\\flash.png",50,50);
     Texture2D skullIcon = LoadIcon("icon\\skull.png",50,50);
     Texture2D fireIcon = LoadIcon("icon\\fire.png",50,50);
-
     Texture2D levelMapIcon = LoadIcon("icon\\old-map.png",130,130);
     Texture2D gameOverIcon = LoadIcon("icon\\grave.png",250,250);
     Texture2D homeIcon = LoadIcon("icon\\home.png",125,125);
@@ -67,10 +66,6 @@ int main(void)
     Texture2D ScoreList_2_nd=LoadIcon("icon\\rank2.png",36,36);
     Texture2D ScoreList_3_rd=LoadIcon("icon\\rank3.png",36,36);
     
-
-
-
-    
     // 3. Tıklama alanlarını (Hitbox) belirliyoruz
     Rectangle settingsBtnBounds = { screenWidth - 80, 30, 60, 60 };
     Rectangle MusicOnOffBtnBounds = {screenWidth - 75, 100, 50, 50};
@@ -80,11 +75,6 @@ int main(void)
     Rectangle hexagonnumberBtnBounds = { screenWidth - 75, 340, 50, 50 };
     Rectangle WholeMenuBounds = {screenWidth-80, 100, 80, 300};
     Rectangle dayCylceBtnBounds = { screenWidth - 1670, 30, MoonIcon.width,MoonIcon.height };
-
-   
-    
-    
-    
 
     float MessageTimer = 10.0f;
     float MessageTimerD = 10.0f;
@@ -219,11 +209,6 @@ int main(void)
             SetColorAccDayCycle(&playColor,&pauseColor,&ScoreColor,&isMusicPlay,PlayIconBounds,PauseIconBounds,isMorning,&GridColor);
             DayCycle(&isMorning,dayCylceBtnBounds,&MessageTimerD);
         
-        
-
-
-           
-
             // ---Game Over ve Skor Kaydı ---
             if(!isGameOver && isGridFull(platform)){
                 
@@ -234,7 +219,6 @@ int main(void)
                 isGameOver = true;
                 currentState = STATE_GAME_OVER;
             }
-                
         }
        // --- Müzik Güncellemeleri ---
         UpdateGameMusic(BackGroundMusic, MenuOpen, isMusicPlay);
@@ -271,7 +255,6 @@ int main(void)
 
             // --- 2. AŞAMA: SANAL TUVALİ GERÇEK EKRANA BAS ---
             
-
             if (MenuOpen) {
                 // EĞER MENÜ AÇIKSA: Blur (Bulanıklık) Shader'ını çalıştır!
                 BeginShaderMode(blurShader);
@@ -295,7 +278,7 @@ int main(void)
             break;
             case STATE_GAME_OVER:
             BeginDrawing();
-                GameOverScreen(&currentState, &isGameOverRetry, &isMusicPlay, isGameOver, blurShader, target, gameOverIcon, RIPSound, homeIcon, retryIcon);
+                GameOverScreen(&currentState,score, &isGameOverRetry, &isMusicPlay, isGameOver, blurShader, target, gameOverIcon, RIPSound, homeIcon, retryIcon);
             EndDrawing();
              if (isGameOverRetry) {
                StartGameAgainGO(&currentState, platform, activeHexagons, &isGameOverRetry, &isGameOver,&score,&BackGroundMusic);
