@@ -859,10 +859,20 @@ void UpdateAndDrawFlyingHexes(FlyingHex flyingHexes[], GridCell platform[ROWS][C
     for (int i = 0; i < MAX_FLYING_HEX; i++) {
         if (flyingHexes[i].isActive) {
             
+            // --- DEĞİŞİKLİK BURADA BAŞLIYOR ---
             if (flyingHexes[i].delay > 0.0f) {
                 flyingHexes[i].delay -= dt;
-                continue;
+                
+                // Bekleyenleri (kuyruktakileri) görünmez yapmak yerine,
+                // eski yerlerinde (kalkış noktasında) çizmeye devam et!
+                // Böylece aniden kaybolmazlar, sırası gelen en üstten kalkar.
+                int iconX = (int)(flyingHexes[i].startPos.x - (hexIcon.width / 2.0f));
+                int iconY = (int)(flyingHexes[i].startPos.y - (hexIcon.height / 2.0f));
+                DrawTexture(hexIcon, iconX, iconY, flyingHexes[i].color);
+                
+                continue; // Çizdikten sonra devam et, henüz uçurma
             }
+            // --- DEĞİŞİKLİK BURADA BİTİYOR ---
 
             flyingHexes[i].progress += dt * 3.5f; 
             
@@ -873,7 +883,7 @@ void UpdateAndDrawFlyingHexes(FlyingHex flyingHexes[], GridCell platform[ROWS][C
 
                 if (!platform[ty][tx].isActive) platform[ty][tx].isActive = true;
 
-                // Altıgeni hedefe ekle (Kapasite 50'ye kadar kule olabilir)
+                // Altıgeni hedefe ekle 
                 if (platform[ty][tx].stackSize < 50) {
                     platform[ty][tx].color[platform[ty][tx].stackSize] = flyingHexes[i].color;
                     platform[ty][tx].stackSize++;
@@ -892,14 +902,10 @@ void UpdateAndDrawFlyingHexes(FlyingHex flyingHexes[], GridCell platform[ROWS][C
                     }
                 }
 
-                // Eğer havada bu peteğe uçan İLK PARTİ bittiyse:
                 if (!stillIncoming) {
-                    
-                    // --- GERÇEK HEXA SORT ALGORİTMASI BURADA BAŞLIYOR ---
-                    // 1. Patlamadan ÖNCE etrafta aynı renkten başka komşu var mı diye bak ve Mıknatıs gibi çek!
+                    // ... (Buradan sonrası senin o kusursuz patlama ve mıknatıs kodlarınla aynı kalıyor)
                     MergeBlocks(platform, ty, tx, flyingHexes, thickness);
 
-                    // 2. Mıknatıs etkisiyle etraftan bana doğru yola çıkan YENİ kargolar var mı?
                     bool newIncoming = false;
                     for (int k = 0; k < MAX_FLYING_HEX; k++) {
                         if (flyingHexes[k].isActive && flyingHexes[k].targetY == ty && flyingHexes[k].targetX == tx) {
@@ -908,7 +914,6 @@ void UpdateAndDrawFlyingHexes(FlyingHex flyingHexes[], GridCell platform[ROWS][C
                         }
                     }
 
-                    // 3. Eğer etraftan çekilecek HİÇBİR ŞEY KALMADIYSA, artık güvenle patlayabilirsin!
                     if (!newIncoming) {
                         int top = platform[ty][tx].stackSize - 1;
                         Color topColor = platform[ty][tx].color[top];
@@ -920,7 +925,6 @@ void UpdateAndDrawFlyingHexes(FlyingHex flyingHexes[], GridCell platform[ROWS][C
                         }
 
                         if (count >= 10) {
-                            // Sülale boyu patlama! (Kaç tane varsa hepsi silinir)
                             platform[ty][tx].stackSize -= count;
                             *score += (count * 1);
 
@@ -928,13 +932,11 @@ void UpdateAndDrawFlyingHexes(FlyingHex flyingHexes[], GridCell platform[ROWS][C
                                 platform[ty][tx].stackSize = 0;
                                 platform[ty][tx].isActive = false;
                             } else {
-                                // Alttaki farklı renk tamamen açığa çıktı, yeni kombo için hemen etrafı tara!
                                 MergeBlocks(platform, ty, tx, flyingHexes, thickness);
                             }
                         }
                     }
                 }
- 
             } else {
                 float p = flyingHexes[i].progress;
 
