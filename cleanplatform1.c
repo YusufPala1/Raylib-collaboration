@@ -14,6 +14,7 @@ int main(void)
     SetTargetFPS(60);
     SetRandomSeed(time(NULL));
     
+    
 
     Sound mergeSound = LoadSound("SoundEffects\\mergeSound.mp3");
     Sound hoverSound = LoadSound("SoundEffects\\HoverSound.mp3");
@@ -32,7 +33,6 @@ int main(void)
     Texture2D MusicOff = LoadIcon("icon\\MusicOff.png",50,50);
     Texture2D MusicOn = LoadIcon("icon\\MusicOn.png",50,50);
     Texture2D MenuExitIcon = LoadIcon("icon\\ExitButton.png",130,130);
-    Texture2D MenuPlayIcon = LoadIcon("icon\\MenuPlayIcon.png",130,130);
     Texture2D nightBG = LoadTexture("icon\\nightBG.jpg");
     Texture2D morningBG = LoadTexture("icon\\morningBG.jpg");
     Texture2D settingsIcon = LoadIcon("icon\\SettingIcon.png",60,60);
@@ -102,7 +102,8 @@ int main(void)
 
     float startX = (screenWidth - gridWidth) / 2.0f;
     float startY = (screenHeight * 0.40f) - (gridHeight / 2.0f);
-
+    bool levelJustSelected = false;
+    bool PageSwitch        = false;
     bool isGameOver        = false;
     bool isGameOverRetry   = false;
     bool MenuOpen          = false;
@@ -114,7 +115,8 @@ int main(void)
     bool isMorning         = true;
     bool PrevDayState      = isMorning;
 
-    InitGameGrid(platform,&isMorning, startX, startY, hexSpacingX, hexSpacingY, hexRadius);
+    InitGameGrid(platform, startX, startY, hexSpacingX, hexSpacingY, hexRadius);
+    int selectedLevel = -1;
 
     GridCell waitSlots[3];
 
@@ -185,13 +187,13 @@ int main(void)
                 break;
 
             case STATE_MAIN_MENU:
-            DrawMainMenu(&currentState,MenuExitIcon,MenuPlayIcon,levelMapIcon,ScoreListIcon, platform,activeHexagons, &score, &isGameOver,&BackGroundMusic);
+            DrawMainMenu(&currentState,MenuExitIcon,levelMapIcon,ScoreListIcon, platform,activeHexagons,&PageSwitch, &score, &isGameOver,&BackGroundMusic);
             break;
 
             case STATE_LEVEL_SELECTION:
             BeginDrawing();
                 ClearBackground(RAYWHITE);
-                DrawLevelSelection(LevelSelectionPage,previousIcon,&currentState,level1,level2,level3,level4,level5);
+                LevelSelection(platform,&PageSwitch,LevelSelectionPage,previousIcon,&currentState,&selectedLevel,&levelJustSelected,level1,level2,level3,level4,level5);
             EndDrawing();
             break;
 
@@ -201,6 +203,20 @@ int main(void)
             break;
         
             case STATE_GAME:
+                if(levelJustSelected){
+        
+                    ResetGame(platform, activeHexagons, &score, &isGameOver, &BackGroundMusic);
+
+                    switch(selectedLevel){
+                        case 1: LoadLevelFromFile(platform,"levels\\level1.txt"); break;
+                        case 2: LoadLevelFromFile(platform,"levels\\level2.txt"); break;
+                        case 3: LoadLevelFromFile(platform,"levels\\level3.txt"); break;
+                        case 4: LoadLevelFromFile(platform,"levels\\level4.txt"); break;
+                        case 5: LoadLevelFromFile(platform,"levels\\level5.txt"); break;
+                    }
+                
+                        levelJustSelected = false;
+                }
             if (!isGameOver&&MenuOpen == false) {
             UpdateHoveredCell(platform, hexRadius, &hoverX, &hoverY);
             HandleDragAndDrop(waitSlots, activeHexagons, platform, &selectedSlotIndex, thickness, hoverX, hoverY, &MessageTimer, holdSound, releaseSound,errorSound,flyingHexes,&score);
@@ -278,7 +294,7 @@ int main(void)
             break;
             case STATE_GAME_OVER:
             BeginDrawing();
-                GameOverScreen(&currentState,score, &isGameOverRetry, &isMusicPlay, isGameOver, blurShader, target, gameOverIcon, RIPSound, homeIcon, retryIcon);
+                GameOverScreen(&currentState,flyingHexes,score, &isGameOverRetry, &isMusicPlay, isGameOver, blurShader, target, gameOverIcon, RIPSound, homeIcon, retryIcon);
             EndDrawing();
              if (isGameOverRetry) {
                StartGameAgainGO(&currentState, platform, activeHexagons, &isGameOverRetry, &isGameOver,&score,&BackGroundMusic);
@@ -306,7 +322,6 @@ int main(void)
     UnloadTexture(lightningIcon);
     UnloadTexture(heartIcon);
     UnloadTexture(MenuExitIcon);
-    UnloadTexture(MenuPlayIcon);
     UnloadTexture(levelMapIcon);
     UnloadTexture(MusicOff);
     UnloadTexture(MusicOn);
