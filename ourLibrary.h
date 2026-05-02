@@ -108,7 +108,7 @@ void SetSoundsVolume(bool isSNDIconSelected,Sound RIPSound,Sound mergeSound,Soun
 void SetMusicsVolume(bool isMusicPlay,Music BackGroundMusic);
 
 
-void GameOverScreen(GameState *currentState,bool* isGameOverRetry,bool* isMusicPlay,bool isGameOver, Shader blurShader, RenderTexture2D target,Texture2D gameOverIcon,Sound RIPSound, Texture2D homeIcon, Texture2D retryIcon);
+void GameOverScreen(GameState *currentState,int score,bool* isGameOverRetry,bool* isMusicPlay,bool isGameOver, Shader blurShader, RenderTexture2D target,Texture2D gameOverIcon,Sound RIPSound, Texture2D homeIcon, Texture2D retryIcon);
 void StartGameAgainGO(GameState *currentState,GridCell platform[ROWS][COLS],HexStack activeHexagons[],bool* isGameOverRetry,bool* isGameOver,int* score,Music* BackGroundMusic);
 void ResetGame(GridCell platform[ROWS][COLS], HexStack activeHexagons[], int *score, bool *isGameOver,Music* BackGroundMusic);
 void DrawLevelSelection(Texture2D LevelSelectionPage,Texture2D previousIcon,GameState *currentState,Texture2D level1,Texture2D level2,Texture2D level3,Texture2D level4,Texture2D level5);
