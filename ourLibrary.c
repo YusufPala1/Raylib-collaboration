@@ -1,29 +1,32 @@
 #include "ourLibrary.h"
 #include<math.h>
+#include <string.h> // İsim kopyalamak için gerekli
+#include <stdio.h>
 
 
-void DrawMainMenu(GameState *currentState,Texture2D MenuExitIcon,Texture2D MenuPlayIcon,Texture2D levelMapIcon,GridCell platform[ROWS][COLS],HexStack activeHexagons[],int *score,bool *isGameOver,Music* BackGroundMusic){
+void DrawMainMenu(GameState *currentState,Texture2D MenuExitIcon,Texture2D MenuPlayIcon,Texture2D levelMapIcon,Texture2D ScoreListIcon,GridCell platform[ROWS][COLS],HexStack activeHexagons[],int *score,bool *isGameOver,Music* BackGroundMusic){
     int MenuScreenWidth=GetScreenWidth();
     int MenuScreenHeight=GetScreenHeight();
     Vector2 Mouse = GetMousePosition();
     const char* title = "HEXA SORT";
     int titleFont = 135;
     Color titleColor = RED;
-    Rectangle MenuExitIconBounds = {MenuScreenWidth-700,MenuScreenHeight-575,130,130};
+    Rectangle MenuExitIconBounds = {MenuScreenWidth-900,MenuScreenHeight-575,130,130};
     Rectangle MenuPlayIconBounds = {MenuScreenWidth-1100,MenuScreenHeight-575,130,130};
-    Rectangle MenuLevelIconBounds = {MenuScreenWidth-900,MenuScreenHeight-575,130,130};
+    Rectangle ScoreListBounds = {MenuScreenWidth-500,MenuScreenHeight-575,130,130};
+    Rectangle MenuLevelIconBounds = {MenuScreenWidth-700,MenuScreenHeight-575,130,130};
     BeginDrawing();
         ClearBackground(RAYWHITE);
         DrawText(title,MenuScreenWidth-1225,MenuScreenHeight-750,titleFont,titleColor);
-        DrawTexture(MenuExitIcon,MenuScreenWidth-700,MenuScreenHeight-575,WHITE);
+        DrawTexture(MenuExitIcon,MenuScreenWidth-900,MenuScreenHeight-575,WHITE);
         DrawTexture(MenuPlayIcon,MenuScreenWidth-1100,MenuScreenHeight-575,WHITE);
-        DrawTexture(levelMapIcon,MenuScreenWidth-900,MenuScreenHeight-575,WHITE);
+        DrawTexture(levelMapIcon,MenuScreenWidth-700,MenuScreenHeight-575,WHITE);
+        DrawTexture(ScoreListIcon,MenuScreenWidth-500,MenuScreenHeight-575,WHITE);
     EndDrawing();
     if(IsMouseButtonPressed(MOUSE_LEFT_BUTTON)){
         if(CheckCollisionPointRec(Mouse,MenuExitIconBounds)){
             CloseWindow();
-        }
-        if(CheckCollisionPointRec(Mouse,MenuPlayIconBounds)){
+        }if(CheckCollisionPointRec(Mouse,MenuPlayIconBounds)){
             ResetGame(platform, activeHexagons, score, isGameOver,BackGroundMusic);
             *currentState = STATE_GAME;
 
@@ -32,11 +35,10 @@ void DrawMainMenu(GameState *currentState,Texture2D MenuExitIcon,Texture2D MenuP
             *currentState = STATE_LEVEL_SELECTION;
 
         }
+          if(CheckCollisionPointRec(Mouse, ScoreListBounds)){
+        *currentState = STATE_HIGHSCORE;
     }
-
-    //Rectangle ExitBtnBounds = 
-
-
+    }
 }
 void TimedMessage(const char *Message,Color MessageColor,int FontSize,int PosX,int PosY,float Time,float *MessageTimer){  
     if(*MessageTimer<Time){
@@ -364,6 +366,38 @@ void UpdateHoveredCell(GridCell platform[ROWS][COLS], float radius, int *outHove
             if (CheckCollisionPointCircle(mousePos, platform[y][x].position, radius)) {
                 *outHoverX = x;
                 *outHoverY = y;
+            }
+        }
+    }
+}
+void CheckGridClick(GridCell platform[ROWS][COLS], int outHoverX, int outHoverY, float *MessageTimer, HexStack activeHexagons[], int *selectedSlotIndex) {
+    if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
+        if (outHoverX != -1 && outHoverY != -1) {
+            
+            // DURUM 1: Tıklanan grid peteği zaten dolu mu?
+            if (platform[outHoverY][outHoverX].isActive == true) {
+                // Zaten dolu, uyarı mesajını tetikle
+                *MessageTimer = 0.0f; 
+            }
+            
+            // DURUM 2: Petek boş. Peki bekleme alanından bir yığın seçilmiş mi?
+            else if (*selectedSlotIndex != -1) { 
+                int idx = *selectedSlotIndex;
+
+                // 1. Bekleme alanındaki veriyi Grid'e kopyala
+                platform[outHoverY][outHoverX].isActive = true;
+                for (int s = 0; s < activeHexagons[idx].stackSize; s++){
+                    platform[outHoverY][outHoverX].color[s] = activeHexagons[idx].color[s];
+                }
+                // Eğer bekleme alanında stackSize ataması yaptıysan onu al, yoksa varsayılan katman sayısını (örn: 5) ver
+                platform[outHoverY][outHoverX].stackSize = activeHexagons[idx].stackSize;
+
+                // 2. Bekleme alanındaki o yığını (stack) tamamen boşalt
+                activeHexagons[idx].isActive = false; 
+                activeHexagons[idx].isSelected = false;
+                
+                // 3. Seçim değişkenini sıfırla (Artık elimizde altıgen yok)
+                *selectedSlotIndex = -1;
             }
         }
     }
@@ -984,6 +1018,7 @@ bool isGridFull(GridCell platform[ROWS][COLS]){
     }
     return true;
 }
+
 void GameOverScreen(GameState *currentState, bool* isGameOverRetry, bool* isMusicPlay, bool isGameOver, Shader blurShader, RenderTexture2D target, Texture2D gameOverIcon, Sound RIPSound, Texture2D homeIcon, Texture2D retryIcon) {
     static bool soundPlayed = false;
     static float startHeight = -300.0f;
@@ -1093,4 +1128,205 @@ void DrawLevelSelection(Texture2D LevelSelectionPage,Texture2D previousIcon,Game
     DrawTexture(level3,GetScreenWidth()/2-190,2*GetScreenHeight()/4-175,WHITE);
     DrawTexture(level4,GetScreenWidth()/2+105,1*GetScreenHeight()/4-45,WHITE);
     DrawTexture(level5,GetScreenWidth()/2-17,GetScreenHeight()/4-235,WHITE);
+}
+
+
+
+
+
+
+// 1. SKORLARI DOSYADAN OKUMA (Load)
+void LoadHighScores(PlayerScore highScores[], int maxScores) {
+    // Başlangıçta hepsini temizle (Eğer dosya boşsa listede çöp değer görünmesin)
+    for (int i = 0; i < maxScores; i++) {
+        strcpy(highScores[i].name, "---");
+        highScores[i].score = 0;
+    }
+
+    FILE *file = fopen("highscores.txt", "r");
+    if (file != NULL) {
+        for (int i = 0; i < maxScores; i++) {
+            // İsim ve skoru boşlukla ayırarak dosyadan oku
+            if (fscanf(file, "%s %d", highScores[i].name, &highScores[i].score) == EOF) break;
+        }
+        fclose(file);
+    }
+}
+
+// 2. SKORU DOSYAYA KAYDETME (Save & Sort)
+void SaveScore(const char* name, int score) {
+    if (score <= 0) return; // 0 veya daha düşük puanı kaydetmeye gerek yok
+    if (strlen(name) == 0) return;
+
+    int totalElements = MAX_TOTAL_SCORES + 1; // 100 eski skor + 1 yeni skor = 101
+    PlayerScore scores[totalElements]; 
+    
+    // Eski skorları yükle
+    LoadHighScores(scores, MAX_TOTAL_SCORES);
+
+    // Yeni skoru dizinin en sonuna ekle
+    strcpy(scores[MAX_TOTAL_SCORES].name, name);
+    scores[MAX_TOTAL_SCORES].score = score;
+
+    // Bubble Sort
+    for (int i = 0; i < totalElements - 1; i++) {
+        for (int j = 0; j < totalElements - i - 1; j++) {
+            if (scores[j].score < scores[j + 1].score) {
+                PlayerScore temp = scores[j];
+                scores[j] = scores[j + 1];
+                scores[j + 1] = temp;
+            }
+        }
+    }
+
+    // Sıralanmış listenin sadece ilk 100'ünü (MAX_TOTAL_SCORES) dosyaya yazdır
+    FILE *file = fopen("highscores.txt", "w");
+    if (file != NULL) {
+        for (int i = 0; i < MAX_TOTAL_SCORES; i++) {
+            if (scores[i].score > 0) {
+                fprintf(file, "%s %d\n", scores[i].name, scores[i].score);
+            }
+        }
+        fclose(file);
+    }
+}
+
+// 3. KULLANICI ADI GİRİŞ EKRANI
+void DrawNameInputScreen(GameState *currentState, char *playerName, int *letterCount) {
+    BeginDrawing();
+    ClearBackground(RAYWHITE);
+
+    DrawText("ENTER YOUR USERNAME", GetScreenWidth()/2 - 250, GetScreenHeight()/2 - 100, 40, DARKBLUE);
+    
+    // Metin Kutusu
+    DrawRectangle(GetScreenWidth()/2 - 200, GetScreenHeight()/2 - 20, 400, 60, LIGHTGRAY);
+    DrawText(playerName, GetScreenWidth()/2 - 180, GetScreenHeight()/2, 40, MAROON);
+
+    DrawText("Press ENTER to begin...", GetScreenWidth()/2 - 120, GetScreenHeight()/2 + 80, 20, DARKGRAY);
+    EndDrawing();
+
+    // Klavyeden harf alma 
+    int key = GetCharPressed();
+    while (key > 0) {
+        // Sadece harf, rakam vb. (ASCII 32-125) ve maksimum 15 karakter
+        if ((key >= 33) && (key <= 125) && (*letterCount < 15)) {
+            playerName[*letterCount] = (char)key;
+            playerName[*letterCount + 1] = '\0';
+            (*letterCount)++;
+        }
+        key = GetCharPressed(); // Sonraki tuşu kontrol et
+    }
+
+    // Silme (Backspace) işlemi
+    if (IsKeyPressed(KEY_BACKSPACE)) {
+        (*letterCount)--;
+        if (*letterCount < 0) *letterCount = 0;
+        playerName[*letterCount] = '\0';
+    }
+
+    // İsim yazıldıysa ENTER ile ana menüye geç
+    if (IsKeyPressed(KEY_ENTER) && *letterCount > 0) {
+        *currentState = STATE_MAIN_MENU; 
+    }
+}
+
+
+// 4. LİDERLİK TABLOSU (HIGH SCORE) EKRANI
+void DrawHighScoreScreen(GameState *currentState, PlayerScore highScores[], int maxScores,Texture2D previousIcon,Texture2D ScoreList_1_st,Texture2D ScoreList_2_nd,Texture2D ScoreList_3_rd) {
+
+    static int currentPage = 0;
+    
+    
+    
+    BeginDrawing();
+    ClearBackground(DARKBLUE);  
+
+    Vector2 Mouse = GetMousePosition();
+
+    Rectangle previousIconBounds = {20, 20, 80, 40};
+    DrawTexture(previousIcon ,20,20, WHITE);
+
+    if(IsMouseButtonPressed(MOUSE_LEFT_BUTTON)){
+        if(CheckCollisionPointRec(Mouse,previousIconBounds)){
+            *currentState = STATE_MAIN_MENU;
+        }
+    }
+
+    DrawText("HIGHEST SCORES", GetScreenWidth()/2 - 200, 100, 40, GOLD);
+
+    //SAYFALAMA HESABI
+    int start = currentPage * SCORES_PER_PAGE;
+    int end = start + SCORES_PER_PAGE;
+    if (end > maxScores) end = maxScores;
+
+    //SKORLARI ÇİZ
+    int drawIndex = 0;
+
+for(int i = start; i < end; i++) {
+
+    if(highScores[i].score <= 0) continue;
+
+    int yPos = 200 + (drawIndex * 45);
+
+     // --- İLK 3 İÇİN KUPA/MADALYA İKONLARI ---
+        // Sadece ilk sayfada ve ilk 3'te iseler ikonları çiz.
+        // X koordinatını isimlerden (-150) biraz daha sola (-200) kaydırdım.
+        // Y koordinatını (yPos - 5) yaparak yazıyla aynı hizaya getirdim. (İkon boyutuna göre -5'i değiştirebilirsin)
+        if (i == 0) {
+            DrawTexture(ScoreList_1_st, GetScreenWidth()/2 - 200, yPos - 5, WHITE);
+        } 
+        else if (i == 1) {
+            DrawTexture(ScoreList_2_nd, GetScreenWidth()/2 - 200, yPos - 5, WHITE);
+        } 
+        else if (i == 2) {
+            DrawTexture(ScoreList_3_rd, GetScreenWidth()/2 - 200, yPos - 5, WHITE);
+        }
+
+    DrawText(TextFormat("%d. %s", i+1, highScores[i].name),
+             GetScreenWidth()/2 - 150,
+             yPos,
+             30, RAYWHITE);
+
+    DrawText(TextFormat("%d", highScores[i].score),
+             GetScreenWidth()/2 + 100,
+             yPos,
+             30, GREEN);
+
+    drawIndex++;
+}
+
+    //BUTONLAR
+    int lastY = 200 + (drawIndex * 45);
+
+    Rectangle nextBtn = {GetScreenWidth()/2 + 60, lastY + 30, 120, 50};
+    Rectangle prevBtn = {GetScreenWidth()/2 - 180, lastY + 30, 120, 50};
+
+    DrawRectangleRec(nextBtn, GRAY);
+    DrawText("NEXT", nextBtn.x + 25, nextBtn.y + 15, 20, WHITE);
+
+    DrawRectangleRec(prevBtn, GRAY);
+    DrawText("PREV", prevBtn.x + 25, prevBtn.y + 15, 20, WHITE);
+
+    //SAYFA
+    int maxPage = (maxScores - 1) / SCORES_PER_PAGE;
+
+    //CLICK
+    if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
+
+        if (CheckCollisionPointRec(Mouse, nextBtn)) {
+            if (currentPage < maxPage)
+                currentPage++;
+        }
+
+        if (CheckCollisionPointRec(Mouse, prevBtn)) {
+            if (currentPage > 0)
+                currentPage--;
+        }
+    }
+
+    //SAYFA NUMARASI
+    DrawText(TextFormat("Page %d / %d", currentPage + 1, maxPage + 1),
+         GetScreenWidth()/2 - 60, lastY + 100, 25, YELLOW);
+
+    EndDrawing();
 }
