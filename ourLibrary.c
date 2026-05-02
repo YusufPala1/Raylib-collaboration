@@ -1021,9 +1021,9 @@ bool isGridFull(GridCell platform[ROWS][COLS]){
     return true;
 }
 
-void GameOverScreen(GameState *currentState, bool* isGameOverRetry, bool* isMusicPlay, bool isGameOver, Shader blurShader, RenderTexture2D target, Texture2D gameOverIcon, Sound RIPSound, Texture2D homeIcon, Texture2D retryIcon) {
+void GameOverScreen(GameState *currentState,int score, bool* isGameOverRetry, bool* isMusicPlay, bool isGameOver, Shader blurShader, RenderTexture2D target, Texture2D gameOverIcon, Sound RIPSound, Texture2D homeIcon, Texture2D retryIcon) {
     static bool soundPlayed = false;
-    static float startHeight = -300.0f;
+    static float startHeight = -200.0f;
     
     // Eğer oyun bitmemişse (normal oyun anı), değerleri sıfırda tut ve hiçbir şey çizme
     if (!isGameOver) {
@@ -1042,7 +1042,7 @@ void GameOverScreen(GameState *currentState, bool* isGameOverRetry, bool* isMusi
 
     // 2. ADIM: KARARTMA VE METİN
     DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), Fade(BLACK, 0.5f));
-    DrawText("GAME OVER !", GetScreenWidth()/2 - 400, 150, 120, RED);
+    DrawText("GAME OVER !", GetScreenWidth()/2 - 400, 125, 120, RED);
 
     // 3. ADIM: MEZARTAŞI HAREKETİ VE SES
     int finalHeight = GetScreenHeight() / 2 - 150;
@@ -1057,11 +1057,13 @@ void GameOverScreen(GameState *currentState, bool* isGameOverRetry, bool* isMusi
         }
     }
     DrawTexture(gameOverIcon, GetScreenWidth()/2 - 125, (int)startHeight, WHITE);
-
+    
     // 4. ADIM: BUTONLAR (Sadece mezartaşı yere değince görünsünler)
     if (startHeight >= finalHeight) {
-        Rectangle homeBtn = { GetScreenWidth()/2 - 250, finalHeight + 250, (float)homeIcon.width, (float)homeIcon.height };
-        Rectangle retryBtn = { GetScreenWidth()/2 + 100, finalHeight + 250, (float)retryIcon.width, (float)retryIcon.height };
+        Rectangle homeBtn = { GetScreenWidth()/2 - 250, finalHeight + 350, (float)homeIcon.width, (float)homeIcon.height };
+        Rectangle retryBtn = { GetScreenWidth()/2 + 100, finalHeight + 350, (float)retryIcon.width, (float)retryIcon.height };
+
+        DrawText(TextFormat("YOUR SCORE:%d",score),GetScreenWidth()/2-250,finalHeight-75,60,BLUE);
 
         DrawTexture(homeIcon, homeBtn.x, homeBtn.y, WHITE);
         DrawTexture(retryIcon, retryBtn.x, retryBtn.y, WHITE);
@@ -1131,11 +1133,6 @@ void DrawLevelSelection(Texture2D LevelSelectionPage,Texture2D previousIcon,Game
     DrawTexture(level4,GetScreenWidth()/2+105,1*GetScreenHeight()/4-45,WHITE);
     DrawTexture(level5,GetScreenWidth()/2-17,GetScreenHeight()/4-235,WHITE);
 }
-
-
-
-
-
 
 // 1. SKORLARI DOSYADAN OKUMA (Load)
 void LoadHighScores(PlayerScore highScores[], int maxScores) {
