@@ -10,13 +10,25 @@
 #define MAX_FLYING_HEX 50
 #define MAX_FLOATING_TEXT 50
 
+#define SCORES_PER_PAGE 10
+#define MAX_TOTAL_SCORES 100
+
 // Struct Tanımlamalarımız
 typedef enum {
+    STATE_NAME_INPUT, // Oyun artık isim girme ekranıyla başlayacak
     STATE_MAIN_MENU,
     STATE_GAME,
+    STATE_HIGHSCORE, // Yüksek Skor ekranı
     STATE_LEVEL_SELECTION,
-    STATE_GAME_OVER
+    STATE_GAME_OVER  
 } GameState;
+
+// --- YENİ: İSİM VE SKOR YAPISI ---
+typedef struct {
+    char name[16]; // 15 Karakter + 1 bitiş (\0) karakteri için!
+    int score;
+} PlayerScore;
+
 typedef struct {
     Vector2 position;
     int value;
@@ -56,7 +68,7 @@ typedef struct {
 } HexStack;
 // Fonksiyon Prototipleri (Sadece isimleri ve parametreleri, süslü parantez yok!)
 
-void DrawMainMenu(GameState *currentState,Texture2D MenuExitIcon,Texture2D MenuPlayIcon,Texture2D levelMapIcon,GridCell platform[ROWS][COLS],HexStack activeHexagons[],int *score,bool *isGameOver,Music* BackGroundMusic);
+void DrawMainMenu(GameState *currentState,Texture2D MenuExitIcon,Texture2D MenuPlayIcon,Texture2D levelMapIcon,Texture2D ScoreListIcon ,GridCell platform[ROWS][COLS],HexStack activeHexagons[],int *score,bool *isGameOver,Music* BackGroundMusic);
 void InitGameGrid(GridCell platform[ROWS][COLS],bool* isMorning,float startX, float startY, float hexSpacingX, float hexSpacingY, float hexRadius);
 void InitWaitArea(GridCell waitSlots[], HexStack activeHexagons[], float screenWidth, float screenHeight, float hexRadius);
 void RefillWaitSlots(HexStack activeHexagons[],float hexRadius);
@@ -67,6 +79,7 @@ void UpdateCellColors(GridCell platform[ROWS][COLS], int hoverX, int hoverY, Col
 void HandleHoverSound(GridCell platform[ROWS][COLS],int hoverX, int hoverY,int *lastX, int *lastY,Sound hoverSound);
 void SetColorAccDayCycle(Color *playColor,Color *pauseColor,Color *ScoreColor,bool* isMusicPlay,Rectangle PlayIconBounds,Rectangle PauseIconBounds,bool isMorning,Color* GridColor);
 void TimedMessage(const char *Message,Color MessageColor,int FontSize,int PosX,int PosY,float Time,float *MessageTimer);
+void CheckGridClick(GridCell platform[ROWS][COLS], int outHoverX, int outHoverY, float *MessageTimer, HexStack activeHexagons[], int *selectedSlotIndex);
 void CheckSelectWaitSlots(GridCell waitSlots[],HexStack activeHexagons[],int* selectedSlotIndex,float thickness);
 void DrawCircleToSelect(GridCell waitSlots[],HexStack activeHexagons[],float thickness);
 void HandleDragAndDrop(GridCell waitSlots[], HexStack activeHexagons[], GridCell platform[ROWS][COLS], int *selectedSlotIndex, float thickness, int hoverX, int hoverY, float *MessageTimer,Sound holdSound,Sound releaseSound,Sound errorSound,FlyingHex flyingHexes[],int* score);
@@ -93,8 +106,19 @@ void TriggerMergeAnimation(GridCell platform[ROWS][COLS], int sourceY, int sourc
 void ReturnMenu(Rectangle previousIcon,GameState* currentState);
 void SetSoundsVolume(bool isSNDIconSelected,Sound RIPSound,Sound mergeSound,Sound hoverSound,Sound holdSound,Sound releaseSound,Sound settingsCloseSound,Sound settingsOpenSound,Sound refreshGameSound,Sound morningSound,Sound nightSound,Sound errorSound);
 void SetMusicsVolume(bool isMusicPlay,Music BackGroundMusic);
+
+
 void GameOverScreen(GameState *currentState,bool* isGameOverRetry,bool* isMusicPlay,bool isGameOver, Shader blurShader, RenderTexture2D target,Texture2D gameOverIcon,Sound RIPSound, Texture2D homeIcon, Texture2D retryIcon);
 void StartGameAgainGO(GameState *currentState,GridCell platform[ROWS][COLS],HexStack activeHexagons[],bool* isGameOverRetry,bool* isGameOver,int* score,Music* BackGroundMusic);
 void ResetGame(GridCell platform[ROWS][COLS], HexStack activeHexagons[], int *score, bool *isGameOver,Music* BackGroundMusic);
 void DrawLevelSelection(Texture2D LevelSelectionPage,Texture2D previousIcon,GameState *currentState,Texture2D level1,Texture2D level2,Texture2D level3,Texture2D level4,Texture2D level5);
+
+
+
+void LoadHighScores(PlayerScore highScores[], int maxScores);
+void SaveScore(const char* name, int score);
+void DrawNameInputScreen(GameState *currentState, char *playerName, int *letterCount);
+void DrawHighScoreScreen(GameState *currentState, PlayerScore highScores[], int maxScores,Texture2D previousIcon,Texture2D ScoreList_1_st,Texture2D ScoreList_2_nd,Texture2D ScoreList_3_rd);
+
+
 #endif
