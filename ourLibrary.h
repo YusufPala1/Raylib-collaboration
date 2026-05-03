@@ -20,8 +20,7 @@ typedef enum {
     STATE_GAME,
     STATE_HIGHSCORE, // Yüksek Skor ekranı
     STATE_LEVEL_SELECTION,
-    STATE_GAME_OVER,
-    STATE_LEVEL_COMPLETED  
+    STATE_GAME_OVER  
 } GameState;
 
 // --- YENİ: İSİM VE SKOR YAPISI ---
@@ -59,6 +58,8 @@ typedef struct {
     bool isActive; 
     bool isAvailable;
     int stackSize;
+    bool isLocked;
+    int lockCounter;
 } GridCell;
 
 typedef struct {
@@ -68,14 +69,13 @@ typedef struct {
     bool isSelected;
     int stackSize;
 } HexStack;
-
 // Fonksiyon Prototipleri (Sadece isimleri ve parametreleri, süslü parantez yok!)
 
 void DrawMainMenu(GameState *currentState,Texture2D MenuExitIcon,Texture2D levelMapIcon,Texture2D ScoreListIcon ,GridCell platform[ROWS][COLS],HexStack activeHexagons[],bool* PageSwitch,int *score,bool *isGameOver,Music* BackGroundMusic);
-void InitGameGrid(GridCell platform[ROWS][COLS], float startX, float startY, float hexSpacingX, float hexSpacingY, float hexRadius);
+void InitGameGrid(GridCell platform[ROWS][COLS],bool* isMorning, float startX, float startY, float hexSpacingX, float hexSpacingY, float hexRadius);
 void InitWaitArea(GridCell waitSlots[], HexStack activeHexagons[], float screenWidth, float screenHeight, float hexRadius);
 void RefillWaitSlots(HexStack activeHexagons[],float hexRadius);
-void DrawGameGrid(GridCell platform[ROWS][COLS],  Texture2D hexIcon,float thickness,bool isMorning,bool* isHGNIconSelected,Texture2D swordIcon,Texture2D heartIcon,Texture2D lightningIcon,Texture2D fireIcon,Texture2D diamondIcon,Texture2D skullIcon);
+void DrawGameGrid(GridCell platform[ROWS][COLS],  Texture2D hexIcon,float thickness,bool isMorning,bool* isHGNIconSelected,Texture2D swordIcon,Texture2D heartIcon,Texture2D lightningIcon,Texture2D fireIcon,Texture2D diamondIcon,Texture2D skullIcon,Texture2D hexLock);
 void DrawWaitArea(GridCell waitSlots[], HexStack activeHexagons[],Texture2D hexIcon,int *selectedSlotIndex,float thickness,bool* isHGNIconSelected, Texture2D swordIcon,Texture2D heartIcon,Texture2D lightningIcon,Texture2D fireIcon,Texture2D diamondIcon,Texture2D skullIcon);
 void UpdateHoveredCell(GridCell platform[ROWS][COLS], float radius, int *outHoverX, int *outHoverY);
 void UpdateCellColors(GridCell platform[ROWS][COLS], int hoverX, int hoverY, Color defaultColor,bool isMorning);
@@ -112,16 +112,16 @@ void SetMusicsVolume(bool isMusicPlay,Music BackGroundMusic);
 
 
 void GameOverScreen(GameState *currentState,FlyingHex flyingHexes[],int score,bool* isGameOverRetry,bool* isMusicPlay,bool isGameOver, Shader blurShader, RenderTexture2D target,Texture2D gameOverIcon,Sound RIPSound, Texture2D homeIcon, Texture2D retryIcon);
-void StartGameAgainGO(GameState *currentState,GridCell platform[ROWS][COLS],HexStack activeHexagons[],bool* isGameOverRetry,bool* isGameOver,int* score,Music* BackGroundMusic,float *scoreBarValue,float *targetScoreValue);
-void ResetGame(GridCell platform[ROWS][COLS], HexStack activeHexagons[], int *score, bool *isGameOver,Music* BackGroundMusic,float *scoreBarValue, float *targetScoreValue);
+void StartGameAgainGO(GameState *currentState,GridCell platform[ROWS][COLS],HexStack activeHexagons[],bool* isGameOverRetry,bool* isGameOver,int* score,Music* BackGroundMusic,float *scoreBarValue, float *targetScoreValue);
+void ResetGame(GridCell platform[ROWS][COLS], HexStack activeHexagons[], int *score, bool *isGameOver, Music* BackGroundMusic,float *scoreBarValue, float *targetScoreValue);
 void LevelSelection(GridCell platform[ROWS][COLS],bool* PageSwitch,Texture2D LevelSelectionPage,Texture2D previousIcon,GameState *currentState, int *selectedLevel, bool *levelJustSelected,Texture2D level1,Texture2D level2,Texture2D level3,Texture2D level4,Texture2D level5);
 
-void DrawScoreBar(float value, float maxValue, int x, int y, int width, int height,Color Color);
 
 void SaveScore(const char* name, int score);
 void LoadHighScores(PlayerScore highScores[], int maxScores);
 void DrawNameInputScreen(GameState *currentState, char *playerName, int *letterCount);
 void DrawHighScoreScreen(GameState *currentState, PlayerScore highScores[], int maxScores,Texture2D previousIcon,Texture2D ScoreList_1_st,Texture2D ScoreList_2_nd,Texture2D ScoreList_3_rd);
 void LoadLevelFromFile(GridCell platform[ROWS][COLS], const char* filename);
+void DrawScoreBar(float value, float maxValue, int x, int y, int width, int height, Color color);
 void IncreaseScoreBar(float* scoreBarValue,float maxScoreBar,float speed,Color* barColor,int score);
 #endif
