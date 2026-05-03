@@ -41,7 +41,7 @@ void TimedMessage(const char *Message,Color MessageColor,int FontSize,int PosX,i
     }
 
 }
-void InitGameGrid(GridCell platform[ROWS][COLS], float startX, float startY, float hexSpacingX, float hexSpacingY, float hexRadius){
+void InitGameGrid(GridCell platform[ROWS][COLS],bool* isMorning, float startX, float startY, float hexSpacingX, float hexSpacingY, float hexRadius){
 
 // GRID oluşturma
     for (int y = 0; y < ROWS; y++) {
@@ -158,7 +158,7 @@ void RefillWaitSlots(HexStack activeHexagons[], float hexRadius) {
         }
     }
 }
-void DrawGameGrid(GridCell platform[ROWS][COLS], Texture2D hexIcon, float thickness,bool isMorning, bool* isHGNIconSelected, Texture2D swordIcon,Texture2D heartIcon,Texture2D lightningIcon,Texture2D fireIcon,Texture2D diamondIcon,Texture2D skullIcon) {
+void DrawGameGrid(GridCell platform[ROWS][COLS], Texture2D hexIcon, float thickness,bool isMorning, bool* isHGNIconSelected, Texture2D swordIcon,Texture2D heartIcon,Texture2D lightningIcon,Texture2D fireIcon,Texture2D diamondIcon,Texture2D skullIcon,Texture2D hexLock) {
     for (int y = 0; y < ROWS; y++) {
         for (int pass = 0; pass < 2; pass++) {
             for (int x = pass; x < COLS; x += 2) {
@@ -177,7 +177,21 @@ void DrawGameGrid(GridCell platform[ROWS][COLS], Texture2D hexIcon, float thickn
                 else{
                     DrawTexture(hexIcon, iconX, iconY, ColorAlpha(baseColor,0.83f));
                 }
-                
+                if(platform[y][x].isLocked){
+                    int lockX = platform[y][x].position.x - (hexLock.width/2);
+                    int lockY = platform[y][x].position.y - (hexLock.height/2);
+
+                    DrawTexture(hexLock,lockX,lockY,WHITE);
+
+                    int remaining = platform[y][x].lockCounter;
+                    if(remaining<0)remaining=0;
+
+                    const char* text = TextFormat("%d",remaining);
+                    int textWidth = MeasureText(text,25);
+
+                    DrawText(text,(int)(platform[y][x].position.x - (textWidth / 2.0f)),lockY+hexLock.height+5,25,MAROON);
+                    platform[y][x].isActive = true;
+                }
 
                 // 2. YIĞINI (STACK) ÇİZME
                 if (platform[y][x].isActive) {
@@ -545,7 +559,7 @@ void HandleDragAndDrop(GridCell waitSlots[], HexStack activeHexagons[], GridCell
             int idx = *selectedSlotIndex;
 
             
-            if (hoverX != -1 && hoverY != -1) {
+            if (hoverX != -1 && hoverY != -1 && !platform[hoverY][hoverX].isLocked) {
                 
                 if (!platform[hoverY][hoverX].isAvailable) {
                     PlaySound(errorSound);
@@ -819,7 +833,6 @@ void TriggerMergeAnimation(GridCell platform[ROWS][COLS], int sourceY, int sourc
             incoming++;
         }
     }
-
     // Füzeleri havaya kaldır (Tek Tek!)
     for (int s = 0; s < moveCount; s++) {
         for (int i = 0; i < MAX_FLYING_HEX; i++) {
@@ -935,6 +948,25 @@ void UpdateAndDrawFlyingHexes(FlyingHex flyingHexes[], GridCell platform[ROWS][C
                             platform[ty][tx].stackSize -= count;
                             *score += (count * 1);
 
+                            int neighbors[6][2];
+                            GetHexNeighbors(ty,tx,neighbors);
+
+                            for(int n = 0; n < 6; n++){
+                                int ny= neighbors[n][0];
+                                int nx= neighbors[n][1];
+
+                                if(ny >= 0 && ny < ROWS && nx >= 0 && nx < COLS){
+                                    if(platform[ny][nx].isLocked){
+                                        platform[ny][nx].lockCounter-=count;
+                                        if(platform[ny][nx].lockCounter<0)platform[ny][nx].lockCounter=0;
+
+                                        if(platform[ny][nx].lockCounter<=0){
+                                            platform[ny][nx].isLocked = false;
+                                            platform[ny][nx].isActive = false;
+                                        } 
+                                    }
+                                }
+                            }
                             if (platform[ty][tx].stackSize <= 0) {
                                 platform[ty][tx].stackSize = 0;
                                 platform[ty][tx].isActive = false;
@@ -1095,9 +1127,9 @@ void GameOverScreen(GameState *currentState,FlyingHex flyingHexes[],int score, b
         }
     }
 }
-void StartGameAgainGO(GameState *currentState,GridCell platform[ROWS][COLS],HexStack activeHexagons[],bool* isGameOverRetry,bool* isGameOver,int* score,Music* BackGroundMusic,float *scoreBarValue,float *targetScorevalue){ // start game again after game over
+void StartGameAgainGO(GameState *currentState,GridCell platform[ROWS][COLS],HexStack activeHexagons[],bool* isGameOverRetry,bool* isGameOver,int* score,Music* BackGroundMusic,float *scoreBarValue, float *targetScoreValue){ // start game again after game over
     if(*isGameOverRetry){
-        ResetGame(platform,activeHexagons,score,isGameOver,BackGroundMusic,scoreBarValue,targetScorevalue);
+        ResetGame(platform,activeHexagons,score,isGameOver,BackGroundMusic,scoreBarValue,targetScoreValue);
         *isGameOverRetry = false;
         
         *currentState = STATE_GAME;
@@ -1391,6 +1423,8 @@ void LoadLevelFromFile(GridCell platform[ROWS][COLS], const char* filename) {
         for (int x = 0; x < COLS; x++) {
             platform[y][x].isAvailable = false;
             platform[y][x].isActive = false;
+            platform[y][x].isLocked = false; // Kilidi kaldır
+            platform[y][x].lockCounter = 0;
             platform[y][x].stackSize = 0;
             platform[y][x].color[0] = (Color){0,0,0,0};
         }
@@ -1403,6 +1437,13 @@ void LoadLevelFromFile(GridCell platform[ROWS][COLS], const char* filename) {
                 if (value == 1) {
                     platform[y][x].isAvailable = true;
                     platform[y][x].color[0] = RED;
+                }
+                else if(value==2){
+                    platform[y][x].isAvailable = true;
+                    platform[y][x].lockCounter = 10;
+                    platform[y][x].isLocked = true;
+                    platform[y][x].isActive = true;
+                    platform[y][x].color[0] = (Color){200, 200, 200, 255};
                 }
             }
         }
@@ -1432,5 +1473,6 @@ void IncreaseScoreBar(float* scoreBarValue,float maxScoreBar,float speed,Color* 
         *barColor=GREEN;
     }
     if(*scoreBarValue > maxScoreBar)*scoreBarValue=maxScoreBar;
-    
+   
+   //score bar içerisindeki score gösteren sayı.
 }
