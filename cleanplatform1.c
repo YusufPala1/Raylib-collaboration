@@ -8,11 +8,15 @@ int main(void)
     int screenWidth = 1700;
     int screenHeight = 950;
     int score = 0;
+    float scoreBarValue = 0.0f;
+    float targetScoreValue = 0.0f;
+    float maxScoreBar = 100.0f; // barın dolacağı max değer
     SetConfigFlags(FLAG_MSAA_4X_HINT);
     InitWindow(screenWidth, screenHeight, "Hexa Sort - Platform");
     InitAudioDevice();   
     SetTargetFPS(60);
     SetRandomSeed(time(NULL));
+    
     
 
     Sound mergeSound = LoadSound("SoundEffects\\mergeSound.mp3");
@@ -32,7 +36,6 @@ int main(void)
     Texture2D MusicOff = LoadIcon("icon\\MusicOff.png",50,50);
     Texture2D MusicOn = LoadIcon("icon\\MusicOn.png",50,50);
     Texture2D MenuExitIcon = LoadIcon("icon\\ExitButton.png",130,130);
-    Texture2D MenuPlayIcon = LoadIcon("icon\\MenuPlayIcon.png",130,130);
     Texture2D nightBG = LoadTexture("icon\\nightBG.jpg");
     Texture2D morningBG = LoadTexture("icon\\morningBG.jpg");
     Texture2D settingsIcon = LoadIcon("icon\\SettingIcon.png",60,60);
@@ -60,7 +63,6 @@ int main(void)
     Texture2D level3 = LoadIcon("icon\\level3.png",130,130);
     Texture2D level4 = LoadIcon("icon\\level4.png",130,130);
     Texture2D level5 = LoadIcon("icon\\level5.png",130,130);
-    Texture2D hexLock = LoadIcon("icon\\hexlock.png",36,36);
     
     Texture2D ScoreListIcon = LoadIcon("icon\\ScoreListIcon.png",130,130);
     Texture2D ScoreList_1_st=LoadIcon("icon\\rank1.png",36,36);
@@ -104,6 +106,8 @@ int main(void)
     float startX = (screenWidth - gridWidth) / 2.0f;
     float startY = (screenHeight * 0.40f) - (gridHeight / 2.0f);
 
+    bool levelJustSelected = false;
+    bool PageSwitch        = false;
     bool isGameOver        = false;
     bool isGameOverRetry   = false;
     bool MenuOpen          = false;
@@ -115,7 +119,8 @@ int main(void)
     bool isMorning         = true;
     bool PrevDayState      = isMorning;
 
-    InitGameGrid(platform,&isMorning, startX, startY, hexSpacingX, hexSpacingY, hexRadius);
+    InitGameGrid(platform, startX, startY, hexSpacingX, hexSpacingY, hexRadius);
+    int selectedLevel = -1;
 
     GridCell waitSlots[3];
 
@@ -186,42 +191,15 @@ int main(void)
                 break;
 
             case STATE_MAIN_MENU:
-            DrawMainMenu(&currentState,MenuExitIcon,MenuPlayIcon,levelMapIcon,ScoreListIcon, platform,activeHexagons, &score, &isGameOver,&BackGroundMusic);
+            DrawMainMenu(&currentState,MenuExitIcon,levelMapIcon,ScoreListIcon, platform,activeHexagons,&PageSwitch, &score, &isGameOver,&BackGroundMusic);
             break;
 
             case STATE_LEVEL_SELECTION:
-                // 1. Ekran Çizimleri (Mevcut kodun)
-                BeginDrawing();
+            BeginDrawing();
                 ClearBackground(RAYWHITE);
-                DrawLevelSelection(LevelSelectionPage, previousIcon, &currentState, level1, level2, level3, level4, level5);
-                EndDrawing();
-
-                // 2. Tıklama Kontrolleri (Yeni Eklenen Kısım)
-                if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
-                    Vector2 mousePos = GetMousePosition();
-                    
-                    // Level 1 İkonunun Sınırları (Y Ekseni düzeltildi!)
-                    // Ekranda nerede çizdirdiysen Y eksenindeki o eksi değeri ona göre hizalamalısın. 
-                    // Örnek: Eğer ikon ekranda üstlerde bir yerde duruyorsa -90 civarı idealdir.
-                    Rectangle level1Bounds = {GetScreenWidth()/2-235,5*GetScreenHeight()/5-290, (float)level1.width, (float)level1.height};
-                    
-                    // Level 2 İkonunun Sınırları
-                    Rectangle level2Bounds = {GetScreenWidth()/2 + 70, 3 * GetScreenHeight()/5 - 90, (float)level2.width, (float)level2.height};
-
-                    if (CheckCollisionPointRec(mousePos, level1Bounds)) {
-                        LoadLevel(platform, 1);     // 1. Bölümü Yükle!
-                        score = 0;                  // Skoru sıfırla
-                        isGameOver = false;         // Oyunu başlat
-                        currentState = STATE_GAME;  // Oyun ekranına geç
-                    }
-                    else if (CheckCollisionPointRec(mousePos, level2Bounds)) {
-                        LoadLevel(platform, 2);     // 2. Bölümü Yükle!
-                        score = 0; 
-                        isGameOver = false;
-                        currentState = STATE_GAME;
-                    }
-                }
-                break;
+                LevelSelection(platform,&PageSwitch,LevelSelectionPage,previousIcon,&currentState,&selectedLevel,&levelJustSelected,level1,level2,level3,level4,level5);
+            EndDrawing();
+            break;
 
            case STATE_HIGHSCORE:
             LoadHighScores(highScores, MAX_TOTAL_SCORES);
@@ -229,11 +207,28 @@ int main(void)
             break;
         
             case STATE_GAME:
+                if(levelJustSelected){
+        
+                    ResetGame(platform, activeHexagons, &score, &isGameOver, &BackGroundMusic,&scoreBarValue, &targetScoreValue);
+
+                    switch(selectedLevel){
+                        case 1: LoadLevelFromFile(platform,"levels\\level1.txt"); break;
+                        case 2: LoadLevelFromFile(platform,"levels\\level2.txt"); break;
+                        case 3: LoadLevelFromFile(platform,"levels\\level3.txt"); break;
+                        case 4: LoadLevelFromFile(platform,"levels\\level4.txt"); break;
+                        case 5: LoadLevelFromFile(platform,"levels\\level5.txt"); break;
+                    }
+                
+                        levelJustSelected = false;
+                }
             if (!isGameOver&&MenuOpen == false) {
             UpdateHoveredCell(platform, hexRadius, &hoverX, &hoverY);
             HandleDragAndDrop(waitSlots, activeHexagons, platform, &selectedSlotIndex, thickness, hoverX, hoverY, &MessageTimer, holdSound, releaseSound,errorSound,flyingHexes,&score);
             HandleHoverSound(platform, hoverX, hoverY,  &lastHoveredX, &lastHoveredY, hoverSound);
             UpdateWaitSlotsCell(waitSlots);
+            // SCORE BAR SMOOTH UPDATE
+            float speed = 5.0f;
+            scoreBarValue += (targetScoreValue - scoreBarValue) * speed * GetFrameTime();
             SetColorAccDayCycle(&playColor,&pauseColor,&ScoreColor,&isMusicPlay,PlayIconBounds,PauseIconBounds,isMorning,&GridColor);
             DayCycle(&isMorning,dayCylceBtnBounds,&MessageTimerD);
         
@@ -262,14 +257,22 @@ int main(void)
         BeginDrawing();
             BeginTextureMode(target);
             SetTheme(platform,isMorning,morningBG,nightBG);
-            DrawText(TextFormat("SCORE:%d",score),30,100,80,ScoreColor);
+           // DrawText(TextFormat("SCORE:%d",score),30,100,80,ScoreColor);
+            Color barColor=GREEN;
+            if(scoreBarValue>maxScoreBar*0.7f)
+            barColor=ORANGE;
+            if(scoreBarValue>=maxScoreBar)
+            barColor=RED;
+            DrawScoreBar(scoreBarValue,maxScoreBar,30,200,400,30,barColor);
             // TÜM OYUN ÇİZİMLERİN (Menü butonları HARİÇ her şey!)
             DrawTexture(PlayIcon, PlayIconBounds.x, PlayIconBounds.y, playColor);
             DrawTexture(PauseIcon, PauseIconBounds.x, PauseIconBounds.y, pauseColor);
             UpdateCellColors(platform, hoverX, hoverY, GridColor,isMorning);
             TimedMessage("The place already occupied!", RED, 35, screenWidth-500, screenHeight-50, 3.0f, &MessageTimer);
-            DrawGameGrid(platform, hexaIcon, thickness, isMorning, &isHGNIconSelected,swordIcon,heartIcon,lightningIcon,fireIcon,diamondIcon,skullIcon,hexLock,score);
+            DrawGameGrid(platform, hexaIcon, thickness, isMorning, &isHGNIconSelected,swordIcon,heartIcon,lightningIcon,fireIcon,diamondIcon,skullIcon);
             UpdateAndDrawFlyingHexes(flyingHexes, platform, hexaIcon, mergeSound, thickness,&score);
+            targetScoreValue=(float)score;
+            scoreBarValue += 2.0f; // küçük “pop” hissi
             DrawWaitArea(waitSlots, activeHexagons, hexaIcon, &selectedSlotIndex, thickness, &isHGNIconSelected,swordIcon,heartIcon,lightningIcon,fireIcon,diamondIcon,skullIcon);
             refreshGame(platform, activeHexagons, &isREFIconSelected, refreshGameSound);
 
@@ -306,10 +309,11 @@ int main(void)
             break;
             case STATE_GAME_OVER:
             BeginDrawing();
-                GameOverScreen(&currentState,score, &isGameOverRetry, &isMusicPlay, isGameOver, blurShader, target, gameOverIcon, RIPSound, homeIcon, retryIcon);
+                GameOverScreen(&currentState,flyingHexes,score, &isGameOverRetry, &isMusicPlay, isGameOver, blurShader, target, gameOverIcon, RIPSound, homeIcon, retryIcon);
             EndDrawing();
              if (isGameOverRetry) {
-               StartGameAgainGO(&currentState, platform, activeHexagons, &isGameOverRetry, &isGameOver,&score,&BackGroundMusic);
+               
+                StartGameAgainGO(&currentState, platform, activeHexagons, &isGameOverRetry, &isGameOver,&score,&BackGroundMusic,&scoreBarValue,&targetScoreValue);
                
            }
         }
@@ -334,7 +338,6 @@ int main(void)
     UnloadTexture(lightningIcon);
     UnloadTexture(heartIcon);
     UnloadTexture(MenuExitIcon);
-    UnloadTexture(MenuPlayIcon);
     UnloadTexture(levelMapIcon);
     UnloadTexture(MusicOff);
     UnloadTexture(MusicOn);
