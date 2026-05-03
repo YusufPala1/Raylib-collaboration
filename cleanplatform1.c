@@ -137,8 +137,11 @@ int main(void)
     int selectedSlotIndex = -1;
     float thickness = 5.0f;  
 
+    float speed = 5.0f;
+
     Color playColor  = ColorAlpha(DARKBLUE,0.7f);
     Color pauseColor = GRAY;
+    Color barColor;
     
     Texture2D hexaIcon  = LoadIcon("icon\\3dhexagon.png", (int)(hexRadius * 2.0f), (int)(hexRadius * 1.8f));
     Texture2D PlayIcon  = LoadIcon("icon\\play.png",36,36);
@@ -221,14 +224,15 @@ int main(void)
                 
                         levelJustSelected = false;
                 }
-            if (!isGameOver&&MenuOpen == false) {
+
+            if (!isGameOver&&!MenuOpen) {
             UpdateHoveredCell(platform, hexRadius, &hoverX, &hoverY);
             HandleDragAndDrop(waitSlots, activeHexagons, platform, &selectedSlotIndex, thickness, hoverX, hoverY, &MessageTimer, holdSound, releaseSound,errorSound,flyingHexes,&score);
             HandleHoverSound(platform, hoverX, hoverY,  &lastHoveredX, &lastHoveredY, hoverSound);
             UpdateWaitSlotsCell(waitSlots);
             // SCORE BAR SMOOTH UPDATE
-            float speed = 5.0f;
-            scoreBarValue += (targetScoreValue - scoreBarValue) * speed * GetFrameTime();
+            
+            
             SetColorAccDayCycle(&playColor,&pauseColor,&ScoreColor,&isMusicPlay,PlayIconBounds,PauseIconBounds,isMorning,&GridColor);
             DayCycle(&isMorning,dayCylceBtnBounds,&MessageTimerD);
         
@@ -242,6 +246,7 @@ int main(void)
                 isGameOver = true;
                 currentState = STATE_GAME_OVER;
             }
+            
         }
        // --- Müzik Güncellemeleri ---
         UpdateGameMusic(BackGroundMusic, MenuOpen, isMusicPlay);
@@ -255,15 +260,14 @@ int main(void)
         SetMusicsVolume(isMusicPlay,BackGroundMusic);
         // --- ÇİZİM AŞAMASI ---
         BeginDrawing();
+            IncreaseScoreBar(&scoreBarValue,maxScoreBar,speed,&barColor,score);
             BeginTextureMode(target);
             SetTheme(platform,isMorning,morningBG,nightBG);
            // DrawText(TextFormat("SCORE:%d",score),30,100,80,ScoreColor);
-            Color barColor=GREEN;
-            if(scoreBarValue>maxScoreBar*0.7f)
-            barColor=ORANGE;
-            if(scoreBarValue>=maxScoreBar)
-            barColor=RED;
+            
+
             DrawScoreBar(scoreBarValue,maxScoreBar,30,200,400,30,barColor);
+            DrawText(TextFormat("%d/%d",(int)scoreBarValue,(int)maxScoreBar),200,205,30,BLACK);//score bar içerisindeki score gösteren sayı.
             // TÜM OYUN ÇİZİMLERİN (Menü butonları HARİÇ her şey!)
             DrawTexture(PlayIcon, PlayIconBounds.x, PlayIconBounds.y, playColor);
             DrawTexture(PauseIcon, PauseIconBounds.x, PauseIconBounds.y, pauseColor);
@@ -271,10 +275,9 @@ int main(void)
             TimedMessage("The place already occupied!", RED, 35, screenWidth-500, screenHeight-50, 3.0f, &MessageTimer);
             DrawGameGrid(platform, hexaIcon, thickness, isMorning, &isHGNIconSelected,swordIcon,heartIcon,lightningIcon,fireIcon,diamondIcon,skullIcon);
             UpdateAndDrawFlyingHexes(flyingHexes, platform, hexaIcon, mergeSound, thickness,&score);
-            targetScoreValue=(float)score;
-            scoreBarValue += 2.0f; // küçük “pop” hissi
+             // küçük “pop” hissi
             DrawWaitArea(waitSlots, activeHexagons, hexaIcon, &selectedSlotIndex, thickness, &isHGNIconSelected,swordIcon,heartIcon,lightningIcon,fireIcon,diamondIcon,skullIcon);
-            refreshGame(platform, activeHexagons, &isREFIconSelected, refreshGameSound);
+            refreshGame(platform, activeHexagons, &isREFIconSelected, refreshGameSound,&score);
 
             DrawDayCycle(isMorning,MoonIcon,SunIcon,dayCylceBtnBounds);
             PlayDayCycle(isMorning,PrevDayState,morningSound,nightSound);
