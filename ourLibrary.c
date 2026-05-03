@@ -804,52 +804,64 @@ void MergeBlocks(GridCell platform[ROWS][COLS], int y, int x, FlyingHex flyingHe
     }
 }
 void TriggerMergeAnimation(GridCell platform[ROWS][COLS], int sourceY, int sourceX, int targetY, int targetX, FlyingHex flyingHexes[], float thickness) {
+    // Güvenlik kontrolü
     if (!platform[sourceY][sourceX].isActive || platform[sourceY][sourceX].stackSize <= 0) return;
 
-
-    // --- YENİ BUG ÇÖZÜMÜ: KARGO KİLİDİ (DELIVERY LOCK) ---
-    // Eğer bu peteğe (source) doğru havada uçan BAŞKA altıgenler varsa,
-    // teslimat bitene kadar bu peteğin yerinden kalkmasına (bölünmesine) izin verme!
+    // --- KARGO KİLİDİ (DELIVERY LOCK) ---
+    // Eğer bu peteğe doğru havada uçan başka hexler varsa, işlem bitene kadar bekle
     for (int k = 0; k < MAX_FLYING_HEX; k++) {
         if (flyingHexes[k].isActive && flyingHexes[k].targetY == sourceY && flyingHexes[k].targetX == sourceX) {
-            return; // Kargo bekliyor, kilitli kal ve uçma!
+            return; 
         }
     }
 
+    // 1. ADIM: SADECE EN ÜSTTEKİ AYNI RENKLİ GRUBU TESPİT ET
     int topIdx = platform[sourceY][sourceX].stackSize - 1;
-    Color topColor = platform[sourceY][sourceX].color[topIdx];
-    int moveCount = 1;
+    Color colorToMove = platform[sourceY][sourceX].color[topIdx];
+    int moveCount = 0;
 
-    // Sadece üstteki aynı renkleri say
-    for(int i = topIdx - 1; i >= 0; i--) {
-        if(ColorIsEqual(platform[sourceY][sourceX].color[i], topColor)) moveCount++;
-        else break;
+    // Üstten aşağıya doğru bak, farklı renk gördüğün an DUR
+    for (int i = topIdx; i >= 0; i--) {
+        if (ColorIsEqual(platform[sourceY][sourceX].color[i], colorToMove)) {
+            moveCount++;
+        } else {
+            // Videodaki bug'ı çözen kritik yer burası: 
+            // Farklı renkli katmana (örneğin griye) ulaştık, saymayı bırak!
+            break; 
+        }
     }
-
-    // --- SİHİRLİ DOKUNUŞ 1: Havadaki Kuyruk (Queue) Sistemi ---
+    // 2. ADIM: HEDEFTEKİ MEVCUT DOLULUĞU HESAPLA
+    // (Uçuşlar bindiğinde yüksekliklerin doğru olması için)
     int incoming = 0;
     for (int k = 0; k < MAX_FLYING_HEX; k++) {
         if (flyingHexes[k].isActive && flyingHexes[k].targetY == targetY && flyingHexes[k].targetX == targetX) {
             incoming++;
         }
     }
-    // Füzeleri havaya kaldır (Tek Tek!)
+
+    // 3. ADIM: BELİRLENEN ADET KADAR HEX'İ HAVAYA KALDIR
     for (int s = 0; s < moveCount; s++) {
         for (int i = 0; i < MAX_FLYING_HEX; i++) {
             if (!flyingHexes[i].isActive) {
                 flyingHexes[i].isActive = true;
-                flyingHexes[i].color = topColor;
+                flyingHexes[i].color = colorToMove;
 
-                int sourceStackIndex = topIdx - s;
-                flyingHexes[i].startPos = (Vector2){ platform[sourceY][sourceX].position.x, platform[sourceY][sourceX].position.y - (sourceStackIndex * thickness) };
+                // Kaynak Pozisyonu: En üstten başlayarak sırayla
+                int currentSourceStackIdx = topIdx - s;
+                flyingHexes[i].startPos = (Vector2){ 
+                    platform[sourceY][sourceX].position.x, 
+                    platform[sourceY][sourceX].position.y - (currentSourceStackIdx * thickness) 
+                };
 
-                // Hedefte üst üste binsinler diye yüksekliği ayarla
+                // Hedef Pozisyonu: Hedefteki yığının üstüne gelecek şekilde
                 int targetStackIndex = platform[targetY][targetX].stackSize + incoming + s;
-                flyingHexes[i].targetPos = (Vector2){ platform[targetY][targetX].position.x, platform[targetY][targetX].position.y - (targetStackIndex * thickness) };
+                flyingHexes[i].targetPos = (Vector2){ 
+                    platform[targetY][targetX].position.x, 
+                    platform[targetY][targetX].position.y - (targetStackIndex * thickness) 
+                };
 
                 flyingHexes[i].progress = 0.0f;
-                
-                // BUG ÇÖZÜMÜ: Uçuşlar aynı anda değil, 'incoming' sayısına göre sırayla tek tek olacak!
+                // Kuyruk sistemi: Her hex bir öncekinden biraz sonra kalkar
                 flyingHexes[i].delay = (incoming + s) * 0.12f; 
                 
                 flyingHexes[i].targetY = targetY;
@@ -859,14 +871,15 @@ void TriggerMergeAnimation(GridCell platform[ROWS][COLS], int sourceY, int sourc
         }
     }
 
-    // Kaynaktan eksilt
+    // 4. ADIM: KAYNAK HÜCREYİ GÜNCELLE
+    // Sadece taşıdığımız miktar kadar azaltıyoruz
     platform[sourceY][sourceX].stackSize -= moveCount;
 
     if (platform[sourceY][sourceX].stackSize <= 0) {
         platform[sourceY][sourceX].stackSize = 0;
         platform[sourceY][sourceX].isActive = false;
     } else {
-        // Kaynakta yeni renk açığa çıktıysa komboları başlat!
+        // Kaynakta yeni bir renk grubu açığa çıktıysa, onun da etrafını kontrol et (Zincirleme reaksiyon)
         MergeBlocks(platform, sourceY, sourceX, flyingHexes, thickness);
     }
 }
@@ -1054,7 +1067,7 @@ bool isGridFull(GridCell platform[ROWS][COLS]){
         for(int x = 0; x < COLS; x++){
 
             // SADECE kullanılabilir hücreleri kontrol et
-            if(platform[y][x].isAvailable){
+            if(platform[y][x].isAvailable && !platform[y][x].isLocked){
                 
                 if(!platform[y][x].isActive || platform[y][x].stackSize == 0){
                     return false;
@@ -1064,40 +1077,41 @@ bool isGridFull(GridCell platform[ROWS][COLS]){
     }
     return true;
 }
-void GameOverScreen(GameState *currentState,FlyingHex flyingHexes[],int score, bool* isGameOverRetry, bool* isMusicPlay, bool isGameOver, Shader blurShader, RenderTexture2D target, Texture2D gameOverIcon, Sound RIPSound, Texture2D homeIcon, Texture2D retryIcon) {
+void GameOverScreen(GameState *currentState, FlyingHex flyingHexes[], int score, bool* isGameOverRetry, bool* isMusicPlay, bool isGameOver, Shader blurShader, RenderTexture2D target, Texture2D gameOverIcon, Sound RIPSound, Texture2D homeIcon, Texture2D retryIcon) {
     static bool soundPlayed = false;
-    static float startHeight = -200.0f;
-    
-    // Eğer oyun bitmemişse (normal oyun anı), değerleri sıfırda tut ve hiçbir şey çizme
+    static float startHeight = -300.0f; // Başlangıç değerini sabit tutalım
+
+    // --- 1. SIFIRLAMA MANTIĞI ---
+    // Oyun bitmemişse değerleri sürekli sıfırla ki bir sonraki Game Over için hazır beklesin
     if (!isGameOver) {
         soundPlayed = false;
-        startHeight = -300.0f;
+        startHeight = -300.0f; 
         return;
     }
+    // --- 2. ANİMASYON BEKLEME ---
+    // Eğer hala uçan altıgenler varsa çizime geçme ama 'return' yerine 'geç' diyelim
+    // Bu sayede statik değişkenler üzerindeki baskı kalkar
+    bool animationsOngoing = false;
     for (int i = 0; i < MAX_FLYING_HEX; i++) {
         if (flyingHexes[i].isActive) {
-            return; // hala animasyon var → game over çizme
+            animationsOngoing = true;
+            break;
         }
     }
-    
-
-    // 1. ADIM: ARKA PLANI BULANIKLAŞTIR (Shader ile)
+    if (animationsOngoing) return; // Animasyonlar bitene kadar ekranı çizme
+    // --- 3. ÇİZİM VE HAREKET ---
     BeginShaderMode(blurShader);
-        // ÖNEMLİ: RenderTexture Y ekseninde terstir, bu yüzden height eksi (-) olmalı
-        DrawTextureRec(target.texture, 
-            (Rectangle){ 0, 0, (float)target.texture.width, (float)-target.texture.height }, 
-            (Vector2){ 0, 0 }, WHITE);
+        DrawTextureRec(target.texture, (Rectangle){ 0, 0, (float)target.texture.width, (float)-target.texture.height }, (Vector2){ 0, 0 }, WHITE);
     EndShaderMode();
 
-    // 2. ADIM: KARARTMA VE METİN
     DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), Fade(BLACK, 0.5f));
     DrawText("GAME OVER !", GetScreenWidth()/2 - 400, 125, 120, RED);
 
-    // 3. ADIM: MEZARTAŞI HAREKETİ VE SES
     int finalHeight = GetScreenHeight() / 2 - 150;
-    if (startHeight < finalHeight) {
+    // Mezartaşı hareketi
+    if (startHeight < (float)finalHeight) {
         startHeight += 2500.0f * GetFrameTime();
-        if (startHeight >= finalHeight) {
+        if (startHeight >= (float)finalHeight) {
             startHeight = (float)finalHeight;
             if (!soundPlayed) {
                 PlaySound(RIPSound);
@@ -1106,23 +1120,25 @@ void GameOverScreen(GameState *currentState,FlyingHex flyingHexes[],int score, b
         }
     }
     DrawTexture(gameOverIcon, GetScreenWidth()/2 - 125, (int)startHeight, WHITE);
-    
-    // 4. ADIM: BUTONLAR (Sadece mezartaşı yere değince görünsünler)
-    if (startHeight >= finalHeight) {
-        Rectangle homeBtn = { GetScreenWidth()/2 - 250, finalHeight + 350, (float)homeIcon.width, (float)homeIcon.height };
-        Rectangle retryBtn = { GetScreenWidth()/2 + 100, finalHeight + 350, (float)retryIcon.width, (float)retryIcon.height };
+    // --- 4. BUTONLAR VE SKOR ---
+    if (startHeight >= (float)finalHeight) {
+        Rectangle homeBtn = { GetScreenWidth()/2 - 250, (float)finalHeight + 350, (float)homeIcon.width, (float)homeIcon.height };
+        Rectangle retryBtn = { GetScreenWidth()/2 + 100, (float)finalHeight + 350, (float)retryIcon.width, (float)retryIcon.height };
 
-        DrawText(TextFormat("YOUR SCORE:%d",score),GetScreenWidth()/2-250,finalHeight-75,60,BLUE);
-
+        DrawText(TextFormat("YOUR SCORE:%d", score), GetScreenWidth()/2 - 250, finalHeight - 75, 60, BLUE);
         DrawTexture(homeIcon, homeBtn.x, homeBtn.y, WHITE);
         DrawTexture(retryIcon, retryBtn.x, retryBtn.y, WHITE);
 
         if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
             if (CheckCollisionPointRec(GetMousePosition(), homeBtn)) {
                 *currentState = STATE_MAIN_MENU;
+                startHeight = -300.0f;
+                soundPlayed = false;
             }
             if (CheckCollisionPointRec(GetMousePosition(), retryBtn)) {
-                *isGameOverRetry = true; // StartGameAgainGO bunu yakalayıp sıfırlayacak
+                *isGameOverRetry = true;
+                startHeight = -300.0f;
+                soundPlayed = false;
             }
         }
     }
