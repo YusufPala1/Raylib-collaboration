@@ -621,7 +621,7 @@ bool CheckMenuStatus(Rectangle WholeMenuBounds,Rectangle settingsBtnBounds,bool 
     }
     return *isMenuOpen;
 }
-void refreshGame(GridCell platform[ROWS][COLS],HexStack activeHexagons[],bool* isREFIconSelected,Sound refreshGameSound){
+void refreshGame(GridCell platform[ROWS][COLS],HexStack activeHexagons[],bool* isREFIconSelected,Sound refreshGameSound,int* score){
     if(*isREFIconSelected==true){
         PlaySound(refreshGameSound);
         for(int y=0;y<ROWS;y++){
@@ -636,6 +636,7 @@ void refreshGame(GridCell platform[ROWS][COLS],HexStack activeHexagons[],bool* i
             activeHexagons[i].isSelected=false;
             activeHexagons[i].stackSize=0;
         }
+        *score=0;
         *isREFIconSelected=false;
     }
 }
@@ -1128,8 +1129,8 @@ void ResetGame(GridCell platform[ROWS][COLS], HexStack activeHexagons[], int *sc
         activeHexagons[i].isSelected = false;
         activeHexagons[i].stackSize = 0;
     }
-     *scoreBarValue = 0.0f;
-     *targetScoreValue = 0.0f;
+    *scoreBarValue = 0.0f;
+    *targetScoreValue = 0.0f;
     *score = 0;
     *isGameOver = false;
     StopMusicStream(*BackGroundMusic);
@@ -1417,4 +1418,19 @@ void DrawScoreBar(float value, float maxValue, int x, int y, int width, int heig
     DrawRectangle(x, y, width, height, GRAY);
     DrawRectangle(x, y, (int)(width * ratio), height, color);
     DrawRectangleLines(x, y, width, height, BLACK);
+}
+void IncreaseScoreBar(float* scoreBarValue,float maxScoreBar,float speed,Color* barColor,int score){
+    *barColor=RED;
+    
+    *scoreBarValue += (score - *scoreBarValue) * speed * GetFrameTime(); //bar çubuğunu ilerlettiğimiz kısım burası
+    if(score == 0) {
+        *scoreBarValue=0.0f;
+        score=0.0f;
+    }
+    if(*scoreBarValue>maxScoreBar*0.6f) *barColor=ORANGE;
+    if(*scoreBarValue>=maxScoreBar*0.8f){
+        *barColor=GREEN;
+    }
+    if(*scoreBarValue > maxScoreBar)*scoreBarValue=maxScoreBar;
+    
 }
