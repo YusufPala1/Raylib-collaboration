@@ -22,6 +22,35 @@ typedef enum {
     STATE_LEVEL_SELECTION,
     STATE_GAME_OVER  
 } GameState;
+typedef struct 
+{
+    float MessageTimer,MessageTimerD,gameAreaHeight,padding,scoreBarValue,targetScoreValue,maxScoreBar,speed,usableWidth,usableHeight,hexRadiusX,hexRadiusY,hexRadius,hexSpacingX,hexSpacingY,gridWidth,gridHeight,startX,startY,thickness;
+}GameFloats;
+typedef struct 
+{
+    int screenWidth,screenHeight,selectedLevel,score,hoverX,hoverY,lastHoveredX,lastHoveredY,selectedSlotIndex;
+}GameIntegers;
+
+typedef struct {
+    bool levelJustSelected,isGameOver,isGameOverRetry,isMusicPlay,isHGNIconSelected,isPREIconSelected,isSNDIconSelected,isREFIconSelected,isMorning,PrevDayState,pageSwitch,isMenuOpen,prevDayState; 
+}GameFlags;
+typedef struct
+{
+    Color GridColor,ScoreColor,barColor,playColor,pauseColor;
+}GameColors;
+
+typedef struct{
+    Texture2D refreshIcon,nightBG,morningBG,settingsIcon,SoundIcon,previousIcon,hexagonnumberIcon,falsehexagonnumberIcon,MuteIcon,SunIcon,MoonIcon,diamondIcon,swordIcon,heartIcon,lightningIcon,skullIcon,fireIcon,levelMapIcon,gameOverIcon,homeIcon,retryIcon, LevelSelectionPage,level1,level2,level3,level4,level5,hexLock,ScoreListIcon,ScoreList_1_st,ScoreList_2_nd,ScoreList_3_rd,MusicOff,MusicOn,MenuExitIcon,hexaIcon,PlayIcon,PauseIcon;
+    Sound mergeSound,hoverSound,holdSound,releaseSound,settingsOpenSound, settingsCloseSound,refreshGameSound,morningSound,nightSound,errorSound,RIPSound;
+    Music BackGroundMusic;
+    Shader blurShader;
+    RenderTexture2D target;
+    GameFlags flags;
+    GameColors _Colors;
+    GameFloats _floats;
+    GameIntegers _integers;
+    
+}GameAssets;
 
 // --- YENİ: İSİM VE SKOR YAPISI ---
 typedef struct {
@@ -69,61 +98,62 @@ typedef struct {
     bool isSelected;
     int stackSize;
 } HexStack;
-
-
 // Fonksiyon Prototipleri (Sadece isimleri ve parametreleri, süslü parantez yok!)
-
-void DrawMainMenu(GameState *currentState,Texture2D MenuExitIcon,Texture2D levelMapIcon,Texture2D ScoreListIcon ,GridCell platform[ROWS][COLS],HexStack activeHexagons[],bool* PageSwitch,int *score,bool *isGameOver,Music* BackGroundMusic);
-void InitGameGrid(GridCell platform[ROWS][COLS],bool* isMorning, float startX, float startY, float hexSpacingX, float hexSpacingY, float hexRadius);
-void InitWaitArea(GridCell waitSlots[], HexStack activeHexagons[], float screenWidth, float screenHeight, float hexRadius);
-void RefillWaitSlots(HexStack activeHexagons[],float hexRadius);
-void DrawGameGrid(GridCell platform[ROWS][COLS],  Texture2D hexIcon,float thickness,bool isMorning,bool* isHGNIconSelected,Texture2D swordIcon,Texture2D heartIcon,Texture2D lightningIcon,Texture2D fireIcon,Texture2D diamondIcon,Texture2D skullIcon,Texture2D hexLock);
-void DrawWaitArea(GridCell waitSlots[], HexStack activeHexagons[],Texture2D hexIcon,int *selectedSlotIndex,float thickness,bool* isHGNIconSelected, Texture2D swordIcon,Texture2D heartIcon,Texture2D lightningIcon,Texture2D fireIcon,Texture2D diamondIcon,Texture2D skullIcon);
-void UpdateHoveredCell(GridCell platform[ROWS][COLS], float radius, int *outHoverX, int *outHoverY);
-void UpdateCellColors(GridCell platform[ROWS][COLS], int hoverX, int hoverY, Color defaultColor,bool isMorning);
-void HandleHoverSound(GridCell platform[ROWS][COLS],int hoverX, int hoverY,int *lastX, int *lastY,Sound hoverSound);
-void SetColorAccDayCycle(Color *playColor,Color *pauseColor,Color *ScoreColor,bool* isMusicPlay,Rectangle PlayIconBounds,Rectangle PauseIconBounds,bool isMorning,Color* GridColor);
-void TimedMessage(const char *Message,Color MessageColor,int FontSize,int PosX,int PosY,float Time,float *MessageTimer);
-void CheckGridClick(GridCell platform[ROWS][COLS], int outHoverX, int outHoverY, float *MessageTimer, HexStack activeHexagons[], int *selectedSlotIndex);
-void CheckSelectWaitSlots(GridCell waitSlots[],HexStack activeHexagons[],int* selectedSlotIndex,float thickness);
-void DrawCircleToSelect(GridCell waitSlots[],HexStack activeHexagons[],float thickness);
-void HandleDragAndDrop(GridCell waitSlots[], HexStack activeHexagons[], GridCell platform[ROWS][COLS], int *selectedSlotIndex, float thickness, int hoverX, int hoverY, float *MessageTimer,Sound holdSound,Sound releaseSound,Sound errorSound,FlyingHex flyingHexes[],int* score);
-void CheckIconClickUI(Rectangle iconRec,bool *isUIMenuOpen,bool *IsIconSelected);
-void refreshGame(GridCell platform[ROWS][COLS],HexStack activeHexagons[],bool* isREFIconSelected,Sound refreshGameSound,int* score);
-void SetTheme(GridCell platform[ROWS][COLS],bool isMorning,Texture2D morningBG,Texture2D nightBG);
-void DrawDayCycle(bool isMorning,Texture2D MoonIcon,Texture2D SunIcon,Rectangle dayCycleBtnBounds);
-void PlayDayCycle(bool isMorning,bool prevState,Sound morningSound,Sound nightSound);
-bool DayCycle(bool* isMorning,Rectangle moonBtnBounds,float* timer);
-bool CheckMenuStatus(Rectangle WholeMenuBounds,Rectangle settingsBtnBounds,bool *isMenuOpen,Sound settingsOpenSound,Sound settingsCloseSound,bool isGameOver);
+void LoadGameAssets(GameAssets *ast);
+void UnloadGameAssets(GameAssets *ast);
+void DrawMainMenu(GameAssets *ast,GameState *currentState,GridCell platform[ROWS][COLS],HexStack activeHexagons[]);
+void InitGameGrid(GameAssets* ast,GridCell platform[ROWS][COLS]);
+void InitWaitArea(GameAssets* ast,GridCell waitSlots[], HexStack activeHexagons[]);
+void RefillWaitSlots(GameAssets* ast,HexStack activeHexagons[]);
+void DrawGameGrid(GameAssets *ast,GridCell platform[ROWS][COLS]);
+void DrawWaitArea(GameAssets* ast,GridCell waitSlots[], HexStack activeHexagons[]);
+void UpdateHoveredCell(GameAssets* ast,GridCell platform[ROWS][COLS]);
+void UpdateCellColors(GameAssets* ast,GridCell platform[ROWS][COLS]);
+void HandleHoverSound(GameAssets* ast,GridCell platform[ROWS][COLS]);
+void SetColorAccDayCycle(GameAssets* ast,Rectangle PlayIconBounds,Rectangle PauseIconBounds);
+void TimedMessage(GameAssets *ast, int PosX, int PosY, int FontSize, float Time, const char *Message);
+void CheckGridClick(GameAssets* ast,GridCell platform[ROWS][COLS], HexStack activeHexagons[]);
+void CheckSelectWaitSlots(GameAssets* ast, GridCell waitSlots[],HexStack activeHexagons[]); // ast eklendi
+void DrawCircleToSelect(GameAssets* ast,GridCell waitSlots[], HexStack activeHexagons[]);
+void HandleDragAndDrop(GameAssets* ast,GridCell waitSlots[], HexStack activeHexagons[], GridCell platform[ROWS][COLS],FlyingHex flyingHexes[]);
+void CheckIconClickUI(GameAssets* ast,Rectangle iconRec,bool* isIconSelected);
+void refreshGame(GameAssets* ast,GridCell platform[ROWS][COLS],HexStack activeHexagons[]);
+void SetTheme(GameAssets* ast,GridCell platform[ROWS][COLS]);
+void DrawDayCycle(GameAssets* ast,Rectangle dayCycleBtnBounds);
+void PlayDayCycle(GameAssets* ast);
+bool DayCycle(GameAssets *ast,Rectangle moonBtnBounds);
+bool CheckMenuStatus(GameAssets* ast,Rectangle WholeMenuBounds,Rectangle settingsBtnBounds);
 bool isGridFull(GridCell platform[ROWS][COLS]);
 int GetBalancedStackSize();
-void UpdateGameMusic(Music BackGroundMusic, bool MenuOpen, bool MusicPlay);
-void HandleMenuButtonClicks(bool *MenuOpen, Rectangle previousBtnBounds, bool *isPREIconSelected, Rectangle soundBtnBounds, bool *isSNDIconSelected, Rectangle refreshBtnBounds, bool *isREFIconSelected, Rectangle hexagonnumberBtnBounds, bool *isHGNIconSelected,Rectangle MusicOnOffbtnBounds,bool *isMusicPlay);
-void DrawMenuUI(bool MenuOpen,bool isMusicPlay,Texture2D MusicOn,Texture2D MusicOff, Texture2D settingsIcon,Rectangle MusicOnOffBtnBounds, Rectangle settingsBtnBounds, Texture2D previousIcon, Rectangle previousBtnBounds, Texture2D refreshIcon, Rectangle refreshBtnBounds, Texture2D SoundIcon, Texture2D MuteIcon, Rectangle soundBtnBounds, bool isSNDIconSelected, Texture2D hexagonnumberIcon, Texture2D falsehexagonnumberIcon, Rectangle hexagonnumberBtnBounds, bool isHGNIconSelected);
+void UpdateGameMusic(GameAssets* ast);
+void HandleMenuButtonClicks(GameAssets *ast,Rectangle previousBtnBounds, Rectangle soundBtnBounds, Rectangle refreshBtnBounds, Rectangle hexagonnumberBtnBounds,Rectangle MusicOnOffbtnBounds);
+void DrawMenuUI(GameAssets* ast,Rectangle MusicOnOffBtnBounds, Rectangle settingsBtnBounds, Rectangle previousBtnBounds, Rectangle refreshBtnBounds, Rectangle soundBtnBounds, Rectangle hexagonnumberBtnBounds);
 void UpdateWaitSlotsCell(GridCell waitSlots[]);
-Texture2D LoadIcon(const char* FileName, int width, int height);
+Texture2D LoadIcon(const char* FileName,int Width,int Height);
 Music AddMusic(const char* FileName);
 Color GetRandomColor();
-void GetHexNeighbors(int y, int x, int neighbors[6][2]);
-void MergeBlocks(GridCell platform[ROWS][COLS], int y, int x,FlyingHex flyingHexes[],float thickness);
-void UpdateAndDrawFlyingHexes(FlyingHex flyingHexes[], GridCell platform[ROWS][COLS], Texture2D hexIcon, Sound mergeSound, float thickness,int* score, float timeSinceLastMove);
+
+// KRİTİK DÜZELTMELER: Patlama ve Komşu bulma işlemleri X ve Y bilmek ZORUNDA
+void GetHexNeighbors(int y, int x, int neighbors[6][2]); 
+void MergeBlocks(GridCell platform[ROWS][COLS], int y, int x, FlyingHex flyingHexes[], float thickness);
 void TriggerMergeAnimation(GridCell platform[ROWS][COLS], int sourceY, int sourceX, int targetY, int targetX, FlyingHex flyingHexes[], float thickness);
-void ReturnMenu(Rectangle previousIcon,GameState* currentState);
-void SetSoundsVolume(bool isSNDIconSelected,Sound RIPSound,Sound mergeSound,Sound hoverSound,Sound holdSound,Sound releaseSound,Sound settingsCloseSound,Sound settingsOpenSound,Sound refreshGameSound,Sound morningSound,Sound nightSound,Sound errorSound);
-void SetMusicsVolume(bool isMusicPlay,Music BackGroundMusic);
+void UpdateAndDrawFlyingHexes(GameAssets* ast,FlyingHex flyingHexes[], GridCell platform[ROWS][COLS]);
 
-
-void GameOverScreen(GameState *currentState,FlyingHex flyingHexes[],int score,bool* isGameOverRetry,bool* isMusicPlay,bool isGameOver, Shader blurShader, RenderTexture2D target,Texture2D gameOverIcon,Sound RIPSound, Texture2D homeIcon, Texture2D retryIcon);
-void StartGameAgainGO(GameState *currentState,GridCell platform[ROWS][COLS],HexStack activeHexagons[],bool* isGameOverRetry,bool* isGameOver,int* score,Music* BackGroundMusic,float *scoreBarValue, float *targetScoreValue);
-void ResetGame(GridCell platform[ROWS][COLS], HexStack activeHexagons[], int *score, bool *isGameOver, Music* BackGroundMusic,float *scoreBarValue, float *targetScoreValue);
-void LevelSelection(GridCell platform[ROWS][COLS],bool* PageSwitch,Texture2D LevelSelectionPage,Texture2D previousIcon,GameState *currentState, int *selectedLevel, bool *levelJustSelected,Texture2D level1,Texture2D level2,Texture2D level3,Texture2D level4,Texture2D level5);
-
-
-void SaveScore(const char* name, int score);
-void LoadHighScores(PlayerScore highScores[], int maxScores);
-void DrawNameInputScreen(GameState *currentState, char *playerName, int *letterCount);
-void DrawHighScoreScreen(GameState *currentState, PlayerScore highScores[], int maxScores,Texture2D previousIcon,Texture2D ScoreList_1_st,Texture2D ScoreList_2_nd,Texture2D ScoreList_3_rd);
+void ReturnMenu(GameAssets* ast,Rectangle previousIcon,GameState* currentState);
+void SetSoundsVolume(GameAssets* ast);
+void SetMusicsVolume(GameAssets* ast);
+void GameOverScreen(GameAssets* ast,GameState *currentState, FlyingHex flyingHexes[]);
+void StartGameAgainGO(GameAssets* ast,GameState *currentState,GridCell platform[ROWS][COLS],HexStack activeHexagons[]);
+void ResetGame(GameAssets* ast,GridCell platform[ROWS][COLS], HexStack activeHexagons[]);
+void LevelSelection(GameAssets* ast,GridCell platform[ROWS][COLS],GameState *currentState);
+void SaveScore(GameAssets* ast,const char* name);
+void LoadHighScores(PlayerScore highScores[],int maxScores); // Parametreler düzeltildi
+void DrawNameInputScreen(GameState *currentState, char *playerName,int* letterCount);
+void DrawHighScoreScreen(GameAssets* ast,GameState *currentState, PlayerScore highScores[],int maxScores);
 void LoadLevelFromFile(GridCell platform[ROWS][COLS], const char* filename);
-void DrawScoreBar(float value, float maxValue, int x, int y, int width, int height, Color color);
-void IncreaseScoreBar(float* scoreBarValue,float maxScoreBar,float speed,Color* barColor,int score);
+
+// Bar parametreleri geri getirildi
+// ourLibrary.h içine bunu yapıştır:
+void DrawScoreBar(GameAssets *ast, float value, float maxValue, int x, int y, int width, int height);
+void IncreaseScoreBar(GameAssets *ast);
 #endif
