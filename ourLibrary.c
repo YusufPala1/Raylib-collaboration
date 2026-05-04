@@ -3,8 +3,158 @@
 #include <string.h> // İsim kopyalamak için gerekli
 #include <stdio.h>
 
+void LoadGameAssets(GameAssets *ast){
+    int screenWidth = 1700;
+    int screenHeight = 950;
 
-void DrawMainMenu(GameState *currentState,Texture2D MenuExitIcon,Texture2D levelMapIcon,Texture2D ScoreListIcon,GridCell platform[ROWS][COLS],HexStack activeHexagons[],bool* PageSwitch,int *score,bool *isGameOver,Music* BackGroundMusic){
+    float gameAreaHeight = screenHeight * 0.65f;
+    float padding = 0.15f;
+
+    float usableWidth = screenWidth * (1.0f - padding);
+    float usableHeight = gameAreaHeight * (1.0f - padding);
+
+    float hexRadiusX = usableWidth / (COLS * 2.5f);
+    float hexRadiusY = usableHeight / (ROWS * 2.2f);
+    float hexRadius = (hexRadiusX < hexRadiusY ? hexRadiusX : hexRadiusY)*1.2;
+    //-----------------------------TEXTURE2D-----------------------------
+    ast-> MusicOff = LoadIcon("icon\\MusicOff.png",50,50);
+    ast-> MusicOn = LoadIcon("icon\\MusicOn.png",50,50);
+    ast-> MenuExitIcon = LoadIcon("icon\\ExitButton.png",130,130);
+    ast-> nightBG = LoadTexture("icon\\nightBG.jpg");
+    ast-> morningBG = LoadTexture("icon\\morningBG.jpg");
+    ast-> settingsIcon = LoadIcon("icon\\SettingIcon.png",60,60);
+    ast-> SoundIcon = LoadIcon("icon\\VolumeIcon.png",50,50);
+    ast-> previousIcon = LoadIcon("icon\\previousIcon.png",50,50);
+    ast-> refreshIcon = LoadIcon("icon\\refreshIcon.png",50,50);
+    ast-> hexagonnumberIcon = LoadIcon("icon\\hexagonnumberIcon.png",50,50);
+    ast-> falsehexagonnumberIcon = LoadIcon("icon\\falsehexagonnumberIcon.png",50,50);
+    ast-> MuteIcon = LoadIcon("icon\\mute.png",50,50);
+    ast-> SunIcon = LoadIcon("icon\\sun.png",50,50);
+    ast-> MoonIcon = LoadIcon("icon\\half-moon.png",50,50);
+    ast-> diamondIcon = LoadIcon("icon\\diamond.png",50,50);
+    ast-> swordIcon = LoadIcon("icon\\sword.png",50,50);
+    ast-> heartIcon = LoadIcon("icon\\heart.png",50,50);
+    ast-> lightningIcon = LoadIcon("icon\\flash.png",50,50);
+    ast-> skullIcon = LoadIcon("icon\\skull.png",50,50);
+    ast-> fireIcon = LoadIcon("icon\\fire.png",50,50);
+    ast-> levelMapIcon = LoadIcon("icon\\old-map.png",130,130);
+    ast-> gameOverIcon = LoadIcon("icon\\grave.png",250,250);
+    ast-> homeIcon = LoadIcon("icon\\home.png",125,125);
+    ast-> retryIcon = LoadIcon("icon\\retry.png",125,125);
+    ast-> LevelSelectionPage = LoadTexture("icon\\LevelSelectionPage2.png");
+    ast-> level1 = LoadIcon("icon\\level1.png",130,130);
+    ast-> level2 = LoadIcon("icon\\level2.png",130,130);
+    ast-> level3 = LoadIcon("icon\\level3.png",130,130);
+    ast-> level4 = LoadIcon("icon\\level4.png",130,130);
+    ast-> level5 = LoadIcon("icon\\level5.png",130,130);
+    ast-> hexLock = LoadIcon("icon\\hexlock.png",36,36);
+    ast-> ScoreListIcon = LoadIcon("icon\\ScoreListIcon.png",130,130);
+    ast-> ScoreList_1_st=LoadIcon("icon\\rank1.png",36,36);
+    ast-> ScoreList_2_nd=LoadIcon("icon\\rank2.png",36,36);
+    ast-> ScoreList_3_rd=LoadIcon("icon\\rank3.png",36,36);
+    ast-> hexaIcon  = LoadIcon("icon\\3dhexagon.png", (int)(hexRadius * 2.0f), (int)(hexRadius * 1.8f));
+    ast-> PlayIcon  = LoadIcon("icon\\play.png",36,36);
+    ast-> PauseIcon = LoadIcon("icon\\pause.png",36,36);
+
+    //-----------------------------SOUNDS-----------------------------
+    ast-> mergeSound = LoadSound("SoundEffects\\mergeSound.mp3");
+    ast-> hoverSound = LoadSound("SoundEffects\\HoverSound.mp3");
+    ast-> holdSound = LoadSound("SoundEffects\\hold.wav");
+    ast-> releaseSound = LoadSound("SoundEffects\\release.wav");
+    ast-> settingsOpenSound = LoadSound("SoundEffects\\settingsOpen.wav");
+    ast-> settingsCloseSound = LoadSound("SoundEffects\\settingsClose.wav");
+    ast-> refreshGameSound = LoadSound("SoundEffects\\refreshGame.wav");
+    ast-> morningSound = LoadSound("SoundEffects\\SunSoundEffect.mp3");
+    ast-> nightSound = LoadSound("SoundEffects\\NightSoundEffect.wav");
+    ast-> errorSound = LoadSound("SoundEffects\\Error.mp3");
+    ast-> RIPSound = LoadSound("SoundEffects\\RIPSound.mp3");
+    //
+    ast-> BackGroundMusic = AddMusic("Music\\Snowman.mp3");
+
+    //-----------------------------RenderTexture2D-----------------------------
+    ast-> target = LoadRenderTexture(screenWidth, screenHeight); 
+
+    //-----------------------------SHADER-----------------------------
+    ast-> blurShader = LoadShader(0, "resources\\blur.fs.txt");
+
+    //-----------------------------BOOLEANS-----------------------------
+    ast->flags.levelJustSelected = false;
+    ast->flags.pageSwitch        = false;
+    ast->flags.isGameOver        = false;
+    ast->flags.isGameOverRetry   = false;
+    ast->flags.isMenuOpen        = false;
+    ast->flags.isMusicPlay       = true;
+    ast->flags.isHGNIconSelected = false;
+    ast->flags.isPREIconSelected = false;
+    ast->flags.isSNDIconSelected = false;
+    ast->flags.isREFIconSelected = false;
+    ast->flags.isMorning         = true;
+    ast->flags.prevDayState      = true;
+    //-----------------------------COLORS-----------------------------
+    ast->_Colors.GridColor  = (Color){235, 235, 235, 255}; // Varsayılan açık gri
+    ast->_Colors.ScoreColor = DARKBLUE;
+    ast->_Colors.barColor   = RED;
+    ast->_Colors.playColor  = ColorAlpha(DARKBLUE, 0.7f);
+    ast->_Colors.pauseColor = GRAY;
+}
+void UnloadGameAssets(GameAssets *ast){
+    //ICON
+    UnloadTexture(ast->PlayIcon);
+    UnloadTexture(ast->PauseIcon);
+    UnloadTexture(ast->settingsIcon);
+    UnloadTexture(ast->previousIcon);
+    UnloadTexture(ast->SoundIcon);
+    UnloadTexture(ast->hexagonnumberIcon);
+    UnloadTexture(ast->hexaIcon);
+    UnloadTexture(ast->refreshIcon);
+    UnloadTexture(ast->falsehexagonnumberIcon);
+    UnloadTexture(ast->SunIcon);
+    UnloadTexture(ast->MoonIcon);
+    UnloadTexture(ast->swordIcon);
+    UnloadTexture(ast->diamondIcon);
+    UnloadTexture(ast->fireIcon);
+    UnloadTexture(ast->skullIcon);
+    UnloadTexture(ast->lightningIcon);
+    UnloadTexture(ast->heartIcon);
+    UnloadTexture(ast->MenuExitIcon);
+    UnloadTexture(ast->levelMapIcon);
+    UnloadTexture(ast->MusicOff);
+    UnloadTexture(ast->MusicOn);
+    UnloadTexture(ast->morningBG);    
+    UnloadTexture(ast->nightBG);      
+    UnloadTexture(ast->gameOverIcon); 
+    UnloadTexture(ast->homeIcon); 
+    UnloadTexture(ast->retryIcon); 
+    UnloadTexture(ast->level1); 
+    UnloadTexture(ast->level2); 
+    UnloadTexture(ast->level3); 
+    UnloadTexture(ast->level4); 
+    UnloadTexture(ast->level5); 
+    UnloadTexture(ast->LevelSelectionPage);
+    UnloadTexture(ast->ScoreListIcon);
+    UnloadTexture(ast->ScoreList_1_st);
+    UnloadTexture(ast->ScoreList_2_nd);
+    UnloadTexture(ast->ScoreList_3_rd);
+    UnloadTexture(ast->hexLock);
+    //SOUND
+    UnloadSound(ast->hoverSound);
+    UnloadSound(ast->holdSound);
+    UnloadSound(ast->releaseSound);
+    UnloadSound(ast->settingsCloseSound);
+    UnloadSound(ast->settingsOpenSound);
+    UnloadSound(ast->refreshGameSound);
+    UnloadSound(ast->morningSound);
+    UnloadSound(ast->nightSound);
+    UnloadSound(ast->errorSound);
+    UnloadSound(ast->mergeSound);
+    UnloadSound(ast->RIPSound);
+    //MUSIC
+    UnloadMusicStream(ast->BackGroundMusic);
+    //BLUR
+    UnloadShader(ast->blurShader);
+    UnloadRenderTexture(ast->target);
+}
+void DrawMainMenu(GameAssets *ast,GameState *currentState,GridCell platform[ROWS][COLS],HexStack activeHexagons[],int *score){
     int MenuScreenWidth=GetScreenWidth();
     int MenuScreenHeight=GetScreenHeight();
     Vector2 Mouse = GetMousePosition();
@@ -17,9 +167,9 @@ void DrawMainMenu(GameState *currentState,Texture2D MenuExitIcon,Texture2D level
     BeginDrawing();
         ClearBackground(RAYWHITE);
         DrawText(title,MenuScreenWidth-1225,MenuScreenHeight-750,titleFont,titleColor);
-        DrawTexture(MenuExitIcon,MenuExitIconBounds.x,MenuExitIconBounds.y,WHITE);
-        DrawTexture(levelMapIcon,MenuLevelIconBounds.x,MenuLevelIconBounds.y,WHITE);
-        DrawTexture(ScoreListIcon,ScoreListBounds.x,ScoreListBounds.y,WHITE);
+        DrawTexture(ast->MenuExitIcon,MenuExitIconBounds.x,MenuExitIconBounds.y,WHITE);
+        DrawTexture(ast->levelMapIcon,MenuLevelIconBounds.x,MenuLevelIconBounds.y,WHITE);
+        DrawTexture(ast->ScoreListIcon,ScoreListBounds.x,ScoreListBounds.y,WHITE);
     EndDrawing();
     if(IsMouseButtonPressed(MOUSE_LEFT_BUTTON)){
         if(CheckCollisionPointRec(Mouse,MenuExitIconBounds)){
@@ -27,21 +177,21 @@ void DrawMainMenu(GameState *currentState,Texture2D MenuExitIcon,Texture2D level
         }
         else if(CheckCollisionPointRec(Mouse,MenuLevelIconBounds)){
             *currentState = STATE_LEVEL_SELECTION;
-            *PageSwitch = true;
+            ast->flags.pageSwitch = true;
         }
         else if(CheckCollisionPointRec(Mouse, ScoreListBounds)){
         *currentState = STATE_HIGHSCORE;
         }
     }
 }
-void TimedMessage(const char *Message,Color MessageColor,int FontSize,int PosX,int PosY,float Time,float *MessageTimer){  
+void TimedMessage(GameAssets *ast,const char *Message,int FontSize,int PosX,int PosY,float Time,float *MessageTimer){  
     if(*MessageTimer<Time){
-        DrawText(Message,PosX,PosY,FontSize,MessageColor);
+        DrawText(Message,PosX,PosY,FontSize,RED);
         *MessageTimer += GetFrameTime();
     }
 
 }
-void InitGameGrid(GridCell platform[ROWS][COLS],bool* isMorning, float startX, float startY, float hexSpacingX, float hexSpacingY, float hexRadius){
+void InitGameGrid(GameAssets* ast,GridCell platform[ROWS][COLS], float startX, float startY, float hexSpacingX, float hexSpacingY, float hexRadius){
 
 // GRID oluşturma
     for (int y = 0; y < ROWS; y++) {
@@ -158,30 +308,30 @@ void RefillWaitSlots(HexStack activeHexagons[], float hexRadius) {
         }
     }
 }
-void DrawGameGrid(GridCell platform[ROWS][COLS], Texture2D hexIcon, float thickness,bool isMorning, bool* isHGNIconSelected, Texture2D swordIcon,Texture2D heartIcon,Texture2D lightningIcon,Texture2D fireIcon,Texture2D diamondIcon,Texture2D skullIcon,Texture2D hexLock) {
+void DrawGameGrid(GameAssets *ast,GridCell platform[ROWS][COLS], float thickness) {
     for (int y = 0; y < ROWS; y++) {
         for (int pass = 0; pass < 2; pass++) {
             for (int x = pass; x < COLS; x += 2) {
                 if (!platform[y][x].isAvailable) continue;
                 Vector2 p = platform[y][x].position;
-                int iconX = (int)(p.x - (hexIcon.width / 2.0f));
-                int iconY = (int)(p.y - (hexIcon.height / 2.0f));
+                int iconX = (int)(p.x - (ast->hexaIcon.width / 2.0f));
+                int iconY = (int)(p.y - (ast->hexaIcon.height / 2.0f));
 
                 // 1. ZEMİNİ ÇİZME
                 // Düzeltme: Artık dizi olduğu için, boş peteğin zemin rengini [0] indisinden alıyoruz
                 Color baseColor = platform[y][x].color[0];
-                if(isMorning){
-                    DrawTexture(hexIcon, iconX, iconY,  ColorAlpha(baseColor,0.85f));
+                if(ast->flags.isMorning){
+                    DrawTexture(ast->hexaIcon, iconX, iconY,  ColorAlpha(baseColor,0.85f));
                     
                 }
                 else{
-                    DrawTexture(hexIcon, iconX, iconY, ColorAlpha(baseColor,0.83f));
+                    DrawTexture(ast->hexaIcon, iconX, iconY, ColorAlpha(baseColor,0.83f));
                 }
                 if(platform[y][x].isLocked){
-                    int lockX = platform[y][x].position.x - (hexLock.width/2);
-                    int lockY = platform[y][x].position.y - (hexLock.height/2);
+                    int lockX = platform[y][x].position.x - (ast->hexLock.width/2);
+                    int lockY = platform[y][x].position.y - (ast->hexLock.height/2);
 
-                    DrawTexture(hexLock,lockX,lockY,WHITE);
+                    DrawTexture(ast->hexLock,lockX,lockY,WHITE);
 
                     int remaining = platform[y][x].lockCounter;
                     if(remaining<0)remaining=0;
@@ -189,7 +339,7 @@ void DrawGameGrid(GridCell platform[ROWS][COLS], Texture2D hexIcon, float thickn
                     const char* text = TextFormat("%d",remaining);
                     int textWidth = MeasureText(text,25);
 
-                    DrawText(text,(int)(platform[y][x].position.x - (textWidth / 2.0f)),lockY+hexLock.height+5,25,MAROON);
+                    DrawText(text,(int)(platform[y][x].position.x - (textWidth / 2.0f)),lockY+ast->hexLock.height+5,25,MAROON);
                     platform[y][x].isActive = true;
                 }
 
@@ -199,8 +349,8 @@ void DrawGameGrid(GridCell platform[ROWS][COLS], Texture2D hexIcon, float thickn
 
                     for (int s = 0; s < currentStackSize; s++) {
                         Vector2 currentPos = { p.x, p.y - (s * thickness) };
-                        int currentIconX = (int)(currentPos.x - (hexIcon.width / 2.0f));
-                        int currentIconY = (int)(currentPos.y - (hexIcon.height / 2.0f));
+                        int currentIconX = (int)(currentPos.x - (ast->hexaIcon.width / 2.0f));
+                        int currentIconY = (int)(currentPos.y - (ast->hexaIcon.height / 2.0f));
 
                         // Düzeltme: Doğru katmanın rengini alıyoruz
                         Color layerColor = platform[y][x].color[s];
@@ -210,43 +360,43 @@ void DrawGameGrid(GridCell platform[ROWS][COLS], Texture2D hexIcon, float thickn
                             layerColor = ColorBrightness(layerColor, -0.4f); 
                         }
 
-                        DrawTexture(hexIcon, currentIconX, currentIconY, layerColor);
+                        DrawTexture(ast->hexaIcon, currentIconX, currentIconY, layerColor);
 
                         // En üst katmana parlama
 
                         if (s == currentStackSize - 1) {
-                            DrawTexture(hexIcon, currentIconX, currentIconY, Fade(RAYWHITE, 0.2f));
+                            DrawTexture(ast->hexaIcon, currentIconX, currentIconY, Fade(RAYWHITE, 0.2f));
 
-                            if(*isHGNIconSelected == false) {
+                            if(ast->flags.isHGNIconSelected == false) {
                             DrawText(TextFormat("%d", currentStackSize),
-                            currentIconX + hexIcon.width/2 - 5,
-                            currentIconY + hexIcon.height/2 - 10,
+                            currentIconX + ast->hexaIcon.width/2 - 5,
+                            currentIconY + ast->hexaIcon.height/2 - 10,
                             23.6f, BLACK);
                             }
                             else{
                                 if(ColorIsEqual(platform[y][x].color[s],RED)){
-                                    DrawTexture(heartIcon, currentIconX + hexIcon.width/2 - 25, // İkon ortalama ayarı
-                                            currentIconY + hexIcon.height/2 - 25, WHITE);
+                                    DrawTexture(ast->heartIcon, currentIconX + ast->hexaIcon.width/2 - 25, // İkon ortalama ayarı
+                                            currentIconY + ast->hexaIcon.height/2 - 25, WHITE);
                                 }
                                 else if(ColorIsEqual(platform[y][x].color[s],ColorBrightness(DARKGRAY,0.3f))){
-                                    DrawTexture(skullIcon, currentIconX + hexIcon.width/2 - 25, // İkon ortalama ayarı
-                                            currentIconY + hexIcon.height/2 - 25, WHITE);
+                                    DrawTexture(ast->skullIcon, currentIconX + ast->hexaIcon.width/2 - 25, // İkon ortalama ayarı
+                                            currentIconY + ast->hexaIcon.height/2 - 25, WHITE);
                                 }
                                 else if(ColorIsEqual(platform[y][x].color[s],BLUE)){
-                                    DrawTexture(diamondIcon, currentIconX + hexIcon.width/2 - 25, // İkon ortalama ayarı
-                                            currentIconY + hexIcon.height/2 - 25, WHITE);
+                                    DrawTexture(ast->diamondIcon, currentIconX + ast->hexaIcon.width/2 - 25, // İkon ortalama ayarı
+                                            currentIconY + ast->hexaIcon.height/2 - 25, WHITE);
                                 }
                                 else if(ColorIsEqual(platform[y][x].color[s],YELLOW)){
-                                    DrawTexture(fireIcon, currentIconX + hexIcon.width/2 - 25, // İkon ortalama ayarı
-                                            currentIconY + hexIcon.height/2 - 25, WHITE);
+                                    DrawTexture(ast->fireIcon, currentIconX + ast->hexaIcon.width/2 - 25, // İkon ortalama ayarı
+                                            currentIconY + ast->hexaIcon.height/2 - 25, WHITE);
                                 }
                                 else if(ColorIsEqual(platform[y][x].color[s],MAGENTA)){
-                                    DrawTexture(lightningIcon, currentIconX + hexIcon.width/2 - 25, // İkon ortalama ayarı
-                                            currentIconY + hexIcon.height/2 - 25, WHITE);
+                                    DrawTexture(ast->lightningIcon, currentIconX + ast->hexaIcon.width/2 - 25, // İkon ortalama ayarı
+                                            currentIconY + ast->hexaIcon.height/2 - 25, WHITE);
                                 }
                                 else if(ColorIsEqual(platform[y][x].color[s],GREEN)){
-                                    DrawTexture(swordIcon, currentIconX + hexIcon.width/2 - 25, // İkon ortalama ayarı
-                                            currentIconY + hexIcon.height/2 - 25, WHITE);
+                                    DrawTexture(ast->swordIcon, currentIconX + ast->hexaIcon.width/2 - 25, // İkon ortalama ayarı
+                                            currentIconY + ast->hexaIcon.height/2 - 25, WHITE);
                                 }
                             }
                         }
@@ -259,13 +409,13 @@ void DrawGameGrid(GridCell platform[ROWS][COLS], Texture2D hexIcon, float thickn
         }
     }
 }
-void DrawWaitArea(GridCell waitSlots[], HexStack activeHexagons[], Texture2D hexIcon, int *selectedSlotIndex, float thickness,bool* isHGNIconSelected, Texture2D swordIcon,Texture2D heartIcon,Texture2D lightningIcon,Texture2D fireIcon,Texture2D diamodIcon,Texture2D skullIcon) {        
+void DrawWaitArea(GameAssets* ast,GridCell waitSlots[], HexStack activeHexagons[], int *selectedSlotIndex, float thickness) {        
     for (int i = 0; i < 3; i++) {
         Vector2 slotPos = waitSlots[i].position;
         // YUVAYI ÇİZ (Her zaman sabit yerinde çizilir)
-        int iconX = (int)(slotPos.x - (hexIcon.width / 2.0f));
-        int iconY = (int)(slotPos.y - (hexIcon.height / 2.0f));
-        DrawTexture(hexIcon, iconX, iconY, waitSlots[i].color[0]);
+        int iconX = (int)(slotPos.x - (ast->hexaIcon.width / 2.0f));
+        int iconY = (int)(slotPos.y - (ast->hexaIcon.height / 2.0f));
+        DrawTexture(ast->hexaIcon, iconX, iconY, waitSlots[i].color[0]);
 
         // EĞER ÜZERİNDE BİR YIĞIN VARSA ONU ÇİZ
         if (activeHexagons[i].isActive) {
@@ -286,8 +436,8 @@ void DrawWaitArea(GridCell waitSlots[], HexStack activeHexagons[], Texture2D hex
                 float yOffset = s * 2.5f;   
                 Vector2 currentPos = { p.x,  -yOffset + p.y - (s * thickness) };
                 
-                int currentIconX = (int)(currentPos.x - (hexIcon.width / 2.0f));
-                int currentIconY = (int)(currentPos.y - (hexIcon.height / 2.0f));
+                int currentIconX = (int)(currentPos.x - (ast->hexaIcon.width / 2.0f));
+                int currentIconY = (int)(currentPos.y - (ast->hexaIcon.height / 2.0f));
 
                 Color layerColor = activeHexagons[i].color[s]; 
                 
@@ -295,43 +445,43 @@ void DrawWaitArea(GridCell waitSlots[], HexStack activeHexagons[], Texture2D hex
                     layerColor = ColorBrightness(layerColor, -0.1f); 
                 }
 
-                DrawTexture(hexIcon, currentIconX, currentIconY, layerColor);
+                DrawTexture(ast->hexaIcon, currentIconX, currentIconY, layerColor);
                 
                 if (s == activeHexagons[i].stackSize - 1) {
-                   DrawTexture(hexIcon, currentIconX, currentIconY, Fade(RAYWHITE, 0.2f));
-                   if(*isHGNIconSelected==false)
+                   DrawTexture(ast->hexaIcon, currentIconX, currentIconY, Fade(RAYWHITE, 0.2f));
+                   if(ast->flags.isHGNIconSelected==false)
                 {
                     DrawText(TextFormat("%d", activeHexagons[i].stackSize),
-                    currentIconX + hexIcon.width/2 - 5,
-                    currentIconY + hexIcon.height/2 - 10,
+                    currentIconX + ast->hexaIcon.width/2 - 5,
+                    currentIconY + ast->hexaIcon.height/2 - 10,
                     23.6f,
                     BLACK
                     );
                 }
                 else{
                     if(ColorIsEqual(activeHexagons[i].color[s],RED)){
-                        DrawTexture(heartIcon, currentIconX + hexIcon.width/2 - 25, // İkon ortalama ayarı
-                                currentIconY + hexIcon.height/2 - 25, WHITE);
+                        DrawTexture(ast->heartIcon, currentIconX + ast->hexaIcon.width/2 - 25, // İkon ortalama ayarı
+                                currentIconY + ast->hexaIcon.height/2 - 25, WHITE);
                     }
                     else if(ColorIsEqual(activeHexagons[i].color[s],ColorBrightness(DARKGRAY,0.3f))){
-                        DrawTexture(skullIcon, currentIconX + hexIcon.width/2 - 25, // İkon ortalama ayarı
-                                currentIconY + hexIcon.height/2 - 25, WHITE);
+                        DrawTexture(ast->skullIcon, currentIconX + ast->hexaIcon.width/2 - 25, // İkon ortalama ayarı
+                                currentIconY + ast->hexaIcon.height/2 - 25, WHITE);
                     }
                     else if(ColorIsEqual(activeHexagons[i].color[s],BLUE)){
-                        DrawTexture(diamodIcon, currentIconX + hexIcon.width/2 - 25, // İkon ortalama ayarı
-                                currentIconY + hexIcon.height/2 - 25, WHITE);
+                        DrawTexture(ast->diamondIcon, currentIconX + ast->hexaIcon.width/2 - 25, // İkon ortalama ayarı
+                                currentIconY + ast->hexaIcon.height/2 - 25, WHITE);
                     }
                     else if(ColorIsEqual(activeHexagons[i].color[s],YELLOW)){
-                        DrawTexture(fireIcon, currentIconX + hexIcon.width/2 - 25, // İkon ortalama ayarı
-                                currentIconY + hexIcon.height/2 - 25, WHITE);
+                        DrawTexture(ast->fireIcon, currentIconX + ast->hexaIcon.width/2 - 25, // İkon ortalama ayarı
+                                currentIconY + ast->hexaIcon.height/2 - 25, WHITE);
                     }
                     else if(ColorIsEqual(activeHexagons[i].color[s],MAGENTA)){
-                        DrawTexture(lightningIcon, currentIconX + hexIcon.width/2 - 25, // İkon ortalama ayarı
-                                currentIconY + hexIcon.height/2 - 25, WHITE);
+                        DrawTexture(ast->lightningIcon, currentIconX + ast->hexaIcon.width/2 - 25, // İkon ortalama ayarı
+                                currentIconY + ast->hexaIcon.height/2 - 25, WHITE);
                     }
                     else if(ColorIsEqual(activeHexagons[i].color[s],GREEN)){
-                        DrawTexture(swordIcon, currentIconX + hexIcon.width/2 - 25, // İkon ortalama ayarı
-                                currentIconY + hexIcon.height/2 - 25, WHITE);
+                        DrawTexture(ast->swordIcon, currentIconX + ast->hexaIcon.width/2 - 25, // İkon ortalama ayarı
+                                currentIconY + ast->hexaIcon.height/2 - 25, WHITE);
                     }
                 }
                 }
@@ -340,7 +490,7 @@ void DrawWaitArea(GridCell waitSlots[], HexStack activeHexagons[], Texture2D hex
         }
     }
 }
-void UpdateCellColors(GridCell platform[ROWS][COLS], int hoverX, int hoverY, Color defaultColor, bool isMorning) {
+void UpdateCellColors(GameAssets *ast,GridCell platform[ROWS][COLS], int hoverX, int hoverY) {
     for (int y = 0; y < ROWS; y++) {
         for (int x = 0; x < COLS; x++) {
             
@@ -354,10 +504,10 @@ void UpdateCellColors(GridCell platform[ROWS][COLS], int hoverX, int hoverY, Col
             // sadece 0. indeksi (zemin) güncellememiz yeterli.
             if (x == hoverX && y == hoverY) {
                 // Fare üzerindeyse
-                platform[y][x].color[0] = isMorning ? LIGHTGRAY : ColorBrightness(DARKBLUE, 0.35f);
+                platform[y][x].color[0] = ast->flags.isMorning ? LIGHTGRAY : ColorBrightness(DARKBLUE, 0.35f);
             } else {
                 // Fare üzerinde değilse varsayılan renk
-                platform[y][x].color[0] = defaultColor;
+                platform[y][x].color[0] = ast->_Colors.GridColor;
             }
         }
     }
@@ -413,14 +563,14 @@ void CheckGridClick(GridCell platform[ROWS][COLS], int outHoverX, int outHoverY,
         }
     }
 }
-void HandleHoverSound(GridCell platform[ROWS][COLS],int hoverX,int hoverY, int *lastX, int *lastY, Sound hoverSound)
+void HandleHoverSound(GameAssets* ast,GridCell platform[ROWS][COLS],int hoverX,int hoverY, int *lastX, int *lastY)
 {
     if (hoverX != -1 && hoverY != -1)
     {
         if ((hoverX != *lastX || hoverY != *lastY) &&
             platform[hoverY][hoverX].isActive != true)
         {
-            PlaySound(hoverSound);
+            PlaySound(ast->hoverSound);
 
             *lastX = hoverX;
             *lastY = hoverY;
@@ -432,41 +582,41 @@ void HandleHoverSound(GridCell platform[ROWS][COLS],int hoverX,int hoverY, int *
         *lastY = -1;
     }
 }
-void SetColorAccDayCycle(Color *playColor,Color *pauseColor,Color *ScoreColor,bool* isMusicPlay,Rectangle PlayIconBounds,Rectangle PauseIconBounds,bool isMorning,Color* GridColor){
+void SetColorAccDayCycle(GameAssets *ast,Rectangle PlayIconBounds,Rectangle PauseIconBounds){
     Color NightClicked = ColorBrightness(GOLD,0.25f);
     Color MorningClicked = ColorBrightness(DARKGREEN,0.2f);
     Color Unclicked = GRAY;
     if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){
         if(CheckCollisionPointRec(GetMousePosition(),PlayIconBounds)){
-            *isMusicPlay = true;
+            ast->flags.isMusicPlay = true;
         }
         else if(CheckCollisionPointRec(GetMousePosition(),PauseIconBounds)){
-            *isMusicPlay = false;
+            ast->flags.isMusicPlay = false;
         }
     }
-    if(isMorning&&*isMusicPlay){
-        *playColor = MorningClicked;
-        *pauseColor = Unclicked;
+    if(ast->flags.isMorning&&ast->flags.isMusicPlay){
+        ast->_Colors.playColor = MorningClicked;
+        ast->_Colors.pauseColor = Unclicked;
     }
-    else if(isMorning&&!*isMusicPlay){
-        *playColor = Unclicked;
-        *pauseColor = MorningClicked;
+    else if(ast->flags.isMorning&&!ast->flags.isMusicPlay){
+        ast->_Colors.playColor = Unclicked;
+        ast->_Colors.pauseColor = MorningClicked;
     }
-    else if(!isMorning&&*isMusicPlay){
-        *playColor = NightClicked;
-        *pauseColor = GRAY;
+    else if(!ast->flags.isMorning&&ast->flags.isMusicPlay){
+        ast->_Colors.playColor = NightClicked;
+        ast->_Colors.pauseColor = GRAY;
     }
-    else if(!isMorning&&!*isMusicPlay){
-        *playColor = GRAY;
-        *pauseColor = NightClicked;
+    else if(!ast->flags.isMorning&&!ast->flags.isMusicPlay){
+        ast->_Colors.playColor = GRAY;
+        ast->_Colors.pauseColor = NightClicked;
     }
-    if(!isMorning){
-        *ScoreColor = NightClicked;
-        *GridColor = (Color){140, 200, 255, 120};
+    if(!ast->flags.isMorning){
+        ast->_Colors.ScoreColor = NightClicked;
+        ast->_Colors.GridColor = (Color){140, 200, 255, 120};
     }
     else{
-        *ScoreColor = DARKBLUE;
-        *GridColor = (Color){235, 235, 235, 255};
+        ast->_Colors.ScoreColor = DARKBLUE;
+        ast->_Colors.GridColor = (Color){235, 235, 235, 255};
     }
 }
 Texture2D LoadIcon(const char* FileName, int width, int height){
@@ -530,7 +680,7 @@ void CheckSelectWaitSlots(GridCell waitSlots[], HexStack activeHexagons[], int* 
         }
     }
 }
-void HandleDragAndDrop(GridCell waitSlots[], HexStack activeHexagons[], GridCell platform[ROWS][COLS], int *selectedSlotIndex, float thickness, int hoverX, int hoverY, float *MessageTimer,Sound holdSound,Sound releaseSound,Sound errorSound,FlyingHex flyingHexes[],int* score) {
+void HandleDragAndDrop(GameAssets* ast,GridCell waitSlots[], HexStack activeHexagons[], GridCell platform[ROWS][COLS], int *selectedSlotIndex, float thickness, int hoverX, int hoverY, float *MessageTimer,FlyingHex flyingHexes[],int* score) {
     
     Vector2 mousePos = GetMousePosition();
 
@@ -545,7 +695,7 @@ void HandleDragAndDrop(GridCell waitSlots[], HexStack activeHexagons[], GridCell
                     if (CheckCollisionPointCircle(mousePos, hitboxCenter, waitSlots[i].radius * 1.5f)) {
                         *selectedSlotIndex = i; 
                         activeHexagons[i].isSelected = true;
-                        PlaySound(holdSound);
+                        PlaySound(ast->holdSound);
                         break; 
                     }
                 }
@@ -562,7 +712,7 @@ void HandleDragAndDrop(GridCell waitSlots[], HexStack activeHexagons[], GridCell
             if (hoverX != -1 && hoverY != -1 && !platform[hoverY][hoverX].isLocked) {
                 
                 if (!platform[hoverY][hoverX].isAvailable) {
-                    PlaySound(errorSound);
+                    PlaySound(ast->errorSound);
                     activeHexagons[idx].isSelected = false;
                     *selectedSlotIndex = -1;
                     return;
@@ -570,7 +720,7 @@ void HandleDragAndDrop(GridCell waitSlots[], HexStack activeHexagons[], GridCell
                 if (platform[hoverY][hoverX].isActive == true) {
                     
                     *MessageTimer = 0.0f; 
-                    PlaySound(errorSound);
+                    PlaySound(ast->errorSound);
                 } 
                 else {
                     
@@ -579,7 +729,7 @@ void HandleDragAndDrop(GridCell waitSlots[], HexStack activeHexagons[], GridCell
                         platform[hoverY][hoverX].color[s] = activeHexagons[idx].color[s];
                     }
                     platform[hoverY][hoverX].stackSize = activeHexagons[idx].stackSize;
-                    PlaySound(releaseSound);
+                    PlaySound(ast->releaseSound);
                     MergeBlocks(platform, hoverY, hoverX, flyingHexes, thickness);
                     
                     activeHexagons[idx].isActive = false; 
@@ -614,30 +764,30 @@ void DrawCircleToSelect(GridCell waitSlots[], HexStack activeHexagons[], float t
         }
     }
 }
-void CheckIconClickUI(Rectangle iconRec,bool *isMenuOpen,bool *isIconSelected){
-    if(*isMenuOpen==true && IsMouseButtonPressed(MOUSE_LEFT_BUTTON)!=0){
+void CheckIconClickUI(GameAssets *ast,Rectangle iconRec,bool* isIconSelected){
+    if(ast->flags.isMenuOpen && IsMouseButtonPressed(MOUSE_LEFT_BUTTON)){
         if(CheckCollisionPointRec(GetMousePosition(),iconRec)){
             *isIconSelected=!*isIconSelected;
         }
     }
 }
-bool CheckMenuStatus(Rectangle WholeMenuBounds,Rectangle settingsBtnBounds,bool *isMenuOpen,Sound settingsOpenSound,Sound settingsCloseSound,bool isGameOver){
+bool CheckMenuStatus(GameAssets* ast,Rectangle WholeMenuBounds,Rectangle settingsBtnBounds){
     if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
-        if (CheckCollisionPointRec(GetMousePosition(), settingsBtnBounds)&&*isMenuOpen==false&&!isGameOver) {
-            *isMenuOpen = true;
-            if(*isMenuOpen==true)PlaySound(settingsOpenSound);
-            if(*isMenuOpen==false)PlaySound(settingsCloseSound);
+        if (CheckCollisionPointRec(GetMousePosition(), settingsBtnBounds) && !ast->flags.isMenuOpen && !ast->flags.isGameOver) {
+            ast->flags.isMenuOpen = true;
+            if(ast->flags.isMenuOpen)PlaySound(ast->settingsOpenSound);
+            if(!ast->flags.isMenuOpen)PlaySound(ast->settingsCloseSound);
         }
-        else if(!CheckCollisionPointRec(GetMousePosition(), WholeMenuBounds)&&*isMenuOpen==true){
-            *isMenuOpen=false;
+        else if(!CheckCollisionPointRec(GetMousePosition(), WholeMenuBounds)&&ast->flags.isMenuOpen){
+            ast->flags.isMenuOpen=false;
         }
         
     }
-    return *isMenuOpen;
+    return ast->flags.isMenuOpen;
 }
-void refreshGame(GridCell platform[ROWS][COLS],HexStack activeHexagons[],bool* isREFIconSelected,Sound refreshGameSound,int* score){
-    if(*isREFIconSelected==true){
-        PlaySound(refreshGameSound);
+void refreshGame(GameAssets* ast,GridCell platform[ROWS][COLS],HexStack activeHexagons[],int* score){
+    if(ast->flags.isREFIconSelected==true){
+        PlaySound(ast->refreshGameSound);
         for(int y=0;y<ROWS;y++){
             for(int x=0;x<COLS;x++){
                 platform[y][x].stackSize=0;
@@ -651,91 +801,91 @@ void refreshGame(GridCell platform[ROWS][COLS],HexStack activeHexagons[],bool* i
             activeHexagons[i].stackSize=0;
         }
         *score=0;
-        *isREFIconSelected=false;
+        ast->flags.isREFIconSelected=false;
     }
 }
-bool DayCycle(bool* isMorning,Rectangle dayCylceBtnBounds,float* MessageTimerD){
+bool DayCycle(GameAssets *ast,Rectangle dayCylceBtnBounds,float* MessageTimerD){
     *MessageTimerD+=GetFrameTime();
     if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)&&CheckCollisionPointRec(GetMousePosition(),dayCylceBtnBounds)&&*MessageTimerD>=3.0f){  
-            *isMorning =!(*isMorning);// becomes night or morning
+            ast->flags.isMorning =! ast->flags.isMorning;// becomes night or morning
             
             *MessageTimerD = 0.0f;
             return true;
     }
     return false;
 }
-void DrawDayCycle(bool isMorning,Texture2D MoonIcon,Texture2D SunIcon,Rectangle dayCycleBtnBounds){
-    if(isMorning){
-        DrawTexture(SunIcon,dayCycleBtnBounds.x,dayCycleBtnBounds.y,WHITE);
+void DrawDayCycle(GameAssets* ast,Rectangle dayCycleBtnBounds){
+    if(ast->flags.isMorning){
+        DrawTexture(ast->SunIcon,dayCycleBtnBounds.x,dayCycleBtnBounds.y,WHITE);
     }
     else{
-        DrawTexture(MoonIcon,dayCycleBtnBounds.x,dayCycleBtnBounds.y,WHITE);
+        DrawTexture(ast->MoonIcon,dayCycleBtnBounds.x,dayCycleBtnBounds.y,WHITE);
     }
 }
-void PlayDayCycle(bool isMorning,bool prevState,Sound morningSound,Sound nightSound){
-        if (isMorning != prevState)
+void PlayDayCycle(GameAssets* ast){
+        if (ast->flags.isMorning != ast->flags.prevDayState)
         {
-            if (isMorning){
-                PlaySound(morningSound);
+            if (ast->flags.isMorning){
+                PlaySound(ast->morningSound);
             } 
             else{
-                PlaySound(nightSound);
+                PlaySound(ast->nightSound);
             } 
         }
 }
-void UpdateGameMusic(Music BackGroundMusic, bool MenuOpen, bool MusicPlay) {   
-    UpdateMusicStream(BackGroundMusic);
-    if(MenuOpen){
+void UpdateGameMusic(GameAssets* ast) {   
+    UpdateMusicStream(ast->BackGroundMusic);
+    if(ast->flags.isMenuOpen){
        
-        PauseMusicStream(BackGroundMusic);  
+        PauseMusicStream(ast->BackGroundMusic);  
     }
     else{
-        if(MusicPlay == true){
-            ResumeMusicStream(BackGroundMusic);
+        if(ast->flags.isMusicPlay == true){
+            ResumeMusicStream(ast->BackGroundMusic);
         }
         else{
-            PauseMusicStream(BackGroundMusic);
+            PauseMusicStream(ast->BackGroundMusic);
         }
     }   
 }
-void HandleMenuButtonClicks(bool *MenuOpen, Rectangle previousBtnBounds, bool *isPREIconSelected, Rectangle soundBtnBounds, bool *isSNDIconSelected, Rectangle refreshBtnBounds, bool *isREFIconSelected, Rectangle hexagonnumberBtnBounds, bool *isHGNIconSelected,Rectangle MusicOnOffbtnBounds,bool *isMusicPlay){
+void HandleMenuButtonClicks(GameAssets *ast, Rectangle previousBtnBounds, Rectangle soundBtnBounds, Rectangle refreshBtnBounds, Rectangle hexagonnumberBtnBounds, Rectangle MusicOnOffbtnBounds){
     // Menü altındaki tüm ikonların tıklama kontrolleri burada toplandı
-    CheckIconClickUI(previousBtnBounds, MenuOpen, isPREIconSelected);
-    CheckIconClickUI(soundBtnBounds, MenuOpen, isSNDIconSelected);
-    CheckIconClickUI(refreshBtnBounds, MenuOpen, isREFIconSelected);
-    CheckIconClickUI(hexagonnumberBtnBounds, MenuOpen, isHGNIconSelected);
-    CheckIconClickUI(MusicOnOffbtnBounds,MenuOpen,isMusicPlay);
+    CheckIconClickUI(ast,previousBtnBounds,&ast->flags.isPREIconSelected);
+    CheckIconClickUI(ast,soundBtnBounds,&ast->flags.isSNDIconSelected);
+    CheckIconClickUI(ast,refreshBtnBounds,&ast->flags.isREFIconSelected);
+    CheckIconClickUI(ast,hexagonnumberBtnBounds,&ast->flags.isHGNIconSelected);
+    CheckIconClickUI(ast,MusicOnOffbtnBounds,&ast->flags.isMusicPlay);
 }
-void DrawMenuUI(bool MenuOpen,bool isMusicPlay,Texture2D MusicOn,Texture2D MusicOff, Texture2D settingsIcon,Rectangle MusicOnOffBtnBounds, Rectangle settingsBtnBounds, Texture2D previousIcon, Rectangle previousBtnBounds, Texture2D refreshIcon, Rectangle refreshBtnBounds, Texture2D SoundIcon, Texture2D MuteIcon, Rectangle soundBtnBounds, bool isSNDIconSelected, Texture2D hexagonnumberIcon, Texture2D falsehexagonnumberIcon, Rectangle hexagonnumberBtnBounds, bool isHGNIconSelected){
+void DrawMenuUI(GameAssets* ast,Rectangle MusicOnOffBtnBounds, Rectangle settingsBtnBounds, Rectangle previousBtnBounds, Rectangle refreshBtnBounds, Rectangle soundBtnBounds, Rectangle hexagonnumberBtnBounds){
             
         // 1. Ayarlar ikonu her zaman çizilir
-    DrawTexture(settingsIcon, settingsBtnBounds.x, settingsBtnBounds.y, WHITE);
+    DrawTexture(ast->settingsIcon, settingsBtnBounds.x, settingsBtnBounds.y, WHITE);
 
     // 2. Eğer menü açıksa alt ikonları durumlarına göre çiz
-    if (MenuOpen) {
-        DrawTexture(previousIcon, previousBtnBounds.x, previousBtnBounds.y, WHITE);
-        DrawTexture(refreshIcon, refreshBtnBounds.x, refreshBtnBounds.y, WHITE);
+    if (ast->flags.isMenuOpen) {
+        DrawTexture(ast->previousIcon, previousBtnBounds.x, previousBtnBounds.y, WHITE);
+        DrawTexture(ast->refreshIcon, refreshBtnBounds.x, refreshBtnBounds.y, WHITE);
         
         // Ses açık/kapalı durumu
-        if (isSNDIconSelected == false) {
-            DrawTexture(SoundIcon, soundBtnBounds.x, soundBtnBounds.y, WHITE);
+        if (ast->flags.isSNDIconSelected == false) {
+            DrawTexture(ast->SoundIcon, soundBtnBounds.x, soundBtnBounds.y, WHITE);
         } else {
-            DrawTexture(MuteIcon, soundBtnBounds.x, soundBtnBounds.y, WHITE);
+            DrawTexture(ast->MuteIcon, soundBtnBounds.x, soundBtnBounds.y, WHITE);
         }
         
         // Altıgen numaraları açık/kapalı durumu
-        if (isHGNIconSelected == false) {
-            DrawTexture(hexagonnumberIcon, hexagonnumberBtnBounds.x, hexagonnumberBtnBounds.y, WHITE);
+        if (ast->flags.isHGNIconSelected == false) {
+            DrawTexture(ast->hexagonnumberIcon, hexagonnumberBtnBounds.x, hexagonnumberBtnBounds.y, WHITE);
         } else {
-            DrawTexture(falsehexagonnumberIcon, hexagonnumberBtnBounds.x, hexagonnumberBtnBounds.y, WHITE);
+            DrawTexture(ast->falsehexagonnumberIcon, hexagonnumberBtnBounds.x, hexagonnumberBtnBounds.y, WHITE);
         }
 
         //Muzikler acik kapali
-        if(isMusicPlay == false){
-            DrawTexture(MusicOff,MusicOnOffBtnBounds.x,MusicOnOffBtnBounds.y,WHITE);
+        if(ast->flags.isMusicPlay == false){
+            DrawTexture(ast->MusicOff,MusicOnOffBtnBounds.x,MusicOnOffBtnBounds.y,WHITE);
         }
         else{
-            DrawTexture(MusicOn,MusicOnOffBtnBounds.x,MusicOnOffBtnBounds.y,WHITE);
+            DrawTexture(ast->MusicOn,MusicOnOffBtnBounds.x,MusicOnOffBtnBounds.y,WHITE);
         }
     }
 }
@@ -883,7 +1033,7 @@ void TriggerMergeAnimation(GridCell platform[ROWS][COLS], int sourceY, int sourc
         MergeBlocks(platform, sourceY, sourceX, flyingHexes, thickness);
     }
 }
-void UpdateAndDrawFlyingHexes(FlyingHex flyingHexes[], GridCell platform[ROWS][COLS], Texture2D hexIcon, Sound mergeSound, float thickness, int* score) {
+void UpdateAndDrawFlyingHexes(GameAssets* ast,FlyingHex flyingHexes[], GridCell platform[ROWS][COLS], float thickness, int* score) {
     float dt = GetFrameTime();
     for (int i = 0; i < MAX_FLYING_HEX; i++) {
         if (flyingHexes[i].isActive) {
@@ -895,9 +1045,9 @@ void UpdateAndDrawFlyingHexes(FlyingHex flyingHexes[], GridCell platform[ROWS][C
                 // Bekleyenleri (kuyruktakileri) görünmez yapmak yerine,
                 // eski yerlerinde (kalkış noktasında) çizmeye devam et!
                 // Böylece aniden kaybolmazlar, sırası gelen en üstten kalkar.
-                int iconX = (int)(flyingHexes[i].startPos.x - (hexIcon.width / 2.0f));
-                int iconY = (int)(flyingHexes[i].startPos.y - (hexIcon.height / 2.0f));
-                DrawTexture(hexIcon, iconX, iconY, flyingHexes[i].color);
+                int iconX = (int)(flyingHexes[i].startPos.x - (ast->hexaIcon.width / 2.0f));
+                int iconY = (int)(flyingHexes[i].startPos.y - (ast->hexaIcon.height / 2.0f));
+                DrawTexture(ast->hexaIcon, iconX, iconY, flyingHexes[i].color);
                 
                 continue; // Çizdikten sonra devam et, henüz uçurma
             }
@@ -919,8 +1069,8 @@ void UpdateAndDrawFlyingHexes(FlyingHex flyingHexes[], GridCell platform[ROWS][C
                 }
                 
                 float pitch = 1.0f + (platform[ty][tx].stackSize * 0.05f);
-                SetSoundPitch(mergeSound, pitch);
-                PlaySound(mergeSound);
+                SetSoundPitch(ast->mergeSound, pitch);
+                PlaySound(ast->mergeSound);
 
                 // Havadaki Tüm Uçuşların Bitmesini Bekle!
                 bool stillIncoming = false;
@@ -997,69 +1147,71 @@ void UpdateAndDrawFlyingHexes(FlyingHex flyingHexes[], GridCell platform[ROWS][C
                 float arcY = sinf(p * PI) * 60.0f; 
                 flyingHexes[i].currentPos.y = linearY - arcY;
 
-                int iconX = (int)(flyingHexes[i].currentPos.x - (hexIcon.width / 2.0f));
-                int iconY = (int)(flyingHexes[i].currentPos.y - (hexIcon.height / 2.0f));
-                DrawTexture(hexIcon, iconX, iconY, flyingHexes[i].color);
+                int iconX = (int)(flyingHexes[i].currentPos.x - (ast->hexaIcon.width / 2.0f));
+                int iconY = (int)(flyingHexes[i].currentPos.y - (ast->hexaIcon.height / 2.0f));
+                DrawTexture(ast->hexaIcon, iconX, iconY, flyingHexes[i].color);
             }
         }
     }
 }
-void SetTheme(GridCell platform[ROWS][COLS],bool isMorning,Texture2D morningBG,Texture2D nightBG){
-    if(isMorning){  
-        DrawTexturePro(morningBG, 
-                       (Rectangle){ 0, 0, (float)morningBG.width, (float)morningBG.height }, 
+void SetTheme(GameAssets* ast,GridCell platform[ROWS][COLS]){
+    if(ast->flags.isMorning){  
+        DrawTexturePro(ast->morningBG, 
+                       (Rectangle){ 0, 0, (float)ast->morningBG.width, (float)ast->morningBG.height }, 
                        (Rectangle){ 0, 0, 1700, 950 }, 
                        (Vector2){ 0, 0 }, 0.0f, WHITE);   
     }
     else{
-        DrawTexturePro(nightBG, 
-                       (Rectangle){ 0, 0, (float)nightBG.width, (float)nightBG.height }, 
+        DrawTexturePro(ast->nightBG, 
+                       (Rectangle){ 0, 0, (float)ast->nightBG.width, (float)ast->nightBG.height }, 
                        (Rectangle){ 0, 0, 1700, 950 }, 
                        (Vector2){ 0, 0 }, 0.0f, WHITE);   
     }
     
 }
-void ReturnMenu(Rectangle previousIcon,GameState* currentState){
+void ReturnMenu(GameAssets* ast,Rectangle previousIcon,GameState* currentState){
     if(IsMouseButtonPressed(MOUSE_LEFT_BUTTON)){
         if(CheckCollisionPointRec(GetMousePosition(),previousIcon)){
             *currentState = STATE_LEVEL_SELECTION;
+            ast->flags.isMenuOpen = false;
+
         }
     }
 }
-void SetSoundsVolume(bool isSNDIconSelected,Sound RIPSound,Sound mergeSound,Sound hoverSound,Sound holdSound,Sound releaseSound,Sound settingsCloseSound,Sound settingsOpenSound,Sound refreshGameSound,Sound morningSound,Sound nightSound,Sound errorSound){
-    if(isSNDIconSelected){
-        SetSoundVolume(mergeSound,0);
-        SetSoundVolume(hoverSound,0);
-        SetSoundVolume(holdSound,0);
-        SetSoundVolume(releaseSound,0);
-        SetSoundVolume(settingsCloseSound,0);
-        SetSoundVolume(settingsOpenSound,0);
-        SetSoundVolume(errorSound,0);
-        SetSoundVolume(morningSound,0);
-        SetSoundVolume(nightSound,0);
-        SetSoundVolume(refreshGameSound,0);
-        SetSoundVolume(RIPSound,0);
+void SetSoundsVolume(GameAssets* ast){
+    if(ast->flags.isSNDIconSelected){
+        SetSoundVolume(ast->mergeSound,0);
+        SetSoundVolume(ast->hoverSound,0);
+        SetSoundVolume(ast->holdSound,0);
+        SetSoundVolume(ast->releaseSound,0);
+        SetSoundVolume(ast->settingsCloseSound,0);
+        SetSoundVolume(ast->settingsOpenSound,0);
+        SetSoundVolume(ast->errorSound,0);
+        SetSoundVolume(ast->morningSound,0);
+        SetSoundVolume(ast->nightSound,0);
+        SetSoundVolume(ast->refreshGameSound,0);
+        SetSoundVolume(ast->RIPSound,0);
     }
     else{
-        SetSoundVolume(morningSound,0.6f);
-        SetSoundVolume(nightSound,0.35f);
-        SetSoundVolume(settingsCloseSound,0.55f);
-        SetSoundVolume(settingsOpenSound,0.55f);
-        SetSoundVolume(releaseSound, 0.2f);
-        SetSoundVolume(holdSound, 0.2f);
-        SetSoundVolume(hoverSound, 0.1f);
-        SetSoundVolume(refreshGameSound, 0.6f);
-        SetSoundVolume(errorSound, 0.8f);
-        SetSoundVolume(mergeSound, 0.6f);
-        SetSoundVolume(RIPSound,0.8f);
+        SetSoundVolume(ast->morningSound,0.6f);
+        SetSoundVolume(ast->nightSound,0.35f);
+        SetSoundVolume(ast->settingsCloseSound,0.55f);
+        SetSoundVolume(ast->settingsOpenSound,0.55f);
+        SetSoundVolume(ast->releaseSound, 0.2f);
+        SetSoundVolume(ast->holdSound, 0.2f);
+        SetSoundVolume(ast->hoverSound, 0.1f);
+        SetSoundVolume(ast->refreshGameSound, 0.6f);
+        SetSoundVolume(ast->errorSound, 0.8f);
+        SetSoundVolume(ast->mergeSound, 0.6f);
+        SetSoundVolume(ast->RIPSound,0.8f);
     }
 }
-void SetMusicsVolume(bool isMusicPlay,Music BackGroundMusic){
-    if(isMusicPlay){
-        SetMusicVolume(BackGroundMusic,0.7f);
+void SetMusicsVolume(GameAssets* ast){
+    if(ast->flags.isMusicPlay){
+        SetMusicVolume(ast->BackGroundMusic,0.7f);
     }
     else{
-        SetMusicVolume(BackGroundMusic,0.0f);
+        SetMusicVolume(ast->BackGroundMusic,0.0f);
     }
 }
 bool isGridFull(GridCell platform[ROWS][COLS]){
@@ -1077,13 +1229,13 @@ bool isGridFull(GridCell platform[ROWS][COLS]){
     }
     return true;
 }
-void GameOverScreen(GameState *currentState, FlyingHex flyingHexes[], int score, bool* isGameOverRetry, bool* isMusicPlay, bool isGameOver, Shader blurShader, RenderTexture2D target, Texture2D gameOverIcon, Sound RIPSound, Texture2D homeIcon, Texture2D retryIcon) {
+void GameOverScreen(GameAssets* ast,GameState *currentState, FlyingHex flyingHexes[], int score) {
     static bool soundPlayed = false;
     static float startHeight = -300.0f; // Başlangıç değerini sabit tutalım
 
     // --- 1. SIFIRLAMA MANTIĞI ---
     // Oyun bitmemişse değerleri sürekli sıfırla ki bir sonraki Game Over için hazır beklesin
-    if (!isGameOver) {
+    if (!ast->flags.isGameOver) {
         soundPlayed = false;
         startHeight = -300.0f; 
         return;
@@ -1100,8 +1252,8 @@ void GameOverScreen(GameState *currentState, FlyingHex flyingHexes[], int score,
     }
     if (animationsOngoing) return; // Animasyonlar bitene kadar ekranı çizme
     // --- 3. ÇİZİM VE HAREKET ---
-    BeginShaderMode(blurShader);
-        DrawTextureRec(target.texture, (Rectangle){ 0, 0, (float)target.texture.width, (float)-target.texture.height }, (Vector2){ 0, 0 }, WHITE);
+    BeginShaderMode(ast->blurShader);
+        DrawTextureRec(ast->target.texture, (Rectangle){ 0, 0, (float)ast->target.texture.width, (float)-ast->target.texture.height }, (Vector2){ 0, 0 }, WHITE);
     EndShaderMode();
 
     DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), Fade(BLACK, 0.5f));
@@ -1114,20 +1266,20 @@ void GameOverScreen(GameState *currentState, FlyingHex flyingHexes[], int score,
         if (startHeight >= (float)finalHeight) {
             startHeight = (float)finalHeight;
             if (!soundPlayed) {
-                PlaySound(RIPSound);
+                PlaySound(ast->RIPSound);
                 soundPlayed = true;
             }
         }
     }
-    DrawTexture(gameOverIcon, GetScreenWidth()/2 - 125, (int)startHeight, WHITE);
+    DrawTexture(ast->gameOverIcon, GetScreenWidth()/2 - 125, (int)startHeight, WHITE);
     // --- 4. BUTONLAR VE SKOR ---
     if (startHeight >= (float)finalHeight) {
-        Rectangle homeBtn = { GetScreenWidth()/2 - 250, (float)finalHeight + 350, (float)homeIcon.width, (float)homeIcon.height };
-        Rectangle retryBtn = { GetScreenWidth()/2 + 100, (float)finalHeight + 350, (float)retryIcon.width, (float)retryIcon.height };
+        Rectangle homeBtn = { GetScreenWidth()/2 - 250, (float)finalHeight + 350, (float)ast->homeIcon.width, (float)ast->homeIcon.height };
+        Rectangle retryBtn = { GetScreenWidth()/2 + 100, (float)finalHeight + 350, (float)ast->retryIcon.width, (float)ast->retryIcon.height };
 
         DrawText(TextFormat("YOUR SCORE:%d", score), GetScreenWidth()/2 - 250, finalHeight - 75, 60, BLUE);
-        DrawTexture(homeIcon, homeBtn.x, homeBtn.y, WHITE);
-        DrawTexture(retryIcon, retryBtn.x, retryBtn.y, WHITE);
+        DrawTexture(ast->homeIcon, homeBtn.x, homeBtn.y, WHITE);
+        DrawTexture(ast->retryIcon, retryBtn.x, retryBtn.y, WHITE);
 
         if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
             if (CheckCollisionPointRec(GetMousePosition(), homeBtn)) {
@@ -1136,23 +1288,23 @@ void GameOverScreen(GameState *currentState, FlyingHex flyingHexes[], int score,
                 soundPlayed = false;
             }
             if (CheckCollisionPointRec(GetMousePosition(), retryBtn)) {
-                *isGameOverRetry = true;
+                ast->flags.isGameOverRetry = true;
                 startHeight = -300.0f;
                 soundPlayed = false;
             }
         }
     }
 }
-void StartGameAgainGO(GameState *currentState,GridCell platform[ROWS][COLS],HexStack activeHexagons[],bool* isGameOverRetry,bool* isGameOver,int* score,Music* BackGroundMusic,float *scoreBarValue, float *targetScoreValue){ // start game again after game over
-    if(*isGameOverRetry){
-        ResetGame(platform,activeHexagons,score,isGameOver,BackGroundMusic,scoreBarValue,targetScoreValue);
-        *isGameOverRetry = false;
+void StartGameAgainGO(GameAssets* ast,GameState *currentState,GridCell platform[ROWS][COLS],HexStack activeHexagons[],int* score,float *scoreBarValue, float *targetScoreValue){ // start game again after game over
+    if(ast->flags.isGameOverRetry){
+        ResetGame(ast,platform,activeHexagons,score,scoreBarValue,targetScoreValue);
+        ast->flags.isGameOverRetry = false;
         
         *currentState = STATE_GAME;
     }
     
 }
-void ResetGame(GridCell platform[ROWS][COLS], HexStack activeHexagons[], int *score, bool *isGameOver, Music* BackGroundMusic,float *scoreBarValue, float *targetScoreValue)
+void ResetGame(GameAssets* ast,GridCell platform[ROWS][COLS], HexStack activeHexagons[], int *score,float *scoreBarValue, float *targetScoreValue)
 {
     for(int y = 0; y < ROWS; y++){
         for(int x = 0; x < COLS; x++){
@@ -1180,59 +1332,59 @@ void ResetGame(GridCell platform[ROWS][COLS], HexStack activeHexagons[], int *sc
     *scoreBarValue = 0.0f;
     *targetScoreValue = 0.0f;
     *score = 0;
-    *isGameOver = false;
-    StopMusicStream(*BackGroundMusic);
-    PlayMusicStream(*BackGroundMusic);
+    ast->flags.isGameOver = false;
+    StopMusicStream(ast->BackGroundMusic);
+    PlayMusicStream(ast->BackGroundMusic);
 }
-void LevelSelection(GridCell platform[ROWS][COLS],bool* PageSwitch,Texture2D LevelSelectionPage,Texture2D previousIcon,GameState *currentState, int *selectedLevel, bool *levelJustSelected,Texture2D level1,Texture2D level2,Texture2D level3,Texture2D level4,Texture2D level5){
-    Rectangle previousIconLvlSectionBtnBounds = {10,10,previousIcon.width,previousIcon.height};
+void LevelSelection(GameAssets* ast,GridCell platform[ROWS][COLS],GameState *currentState, int *selectedLevel){
+    Rectangle previousIconLvlSectionBtnBounds = {10,10,ast->previousIcon.width,ast->previousIcon.height};
     Rectangle level1Bounds = {GetScreenWidth()/2-235,5*GetScreenHeight()/5-290,200,200};
     Rectangle level2Bounds = {GetScreenWidth()/2+70,3*GetScreenHeight()/5-90,200,200};
     Rectangle level3Bounds = {GetScreenWidth()/2-190,2*GetScreenHeight()/4-175,200,200};
     Rectangle level4Bounds = {GetScreenWidth()/2+105,1*GetScreenHeight()/4-45,200,200};
     Rectangle level5Bounds = {GetScreenWidth()/2-17,GetScreenHeight()/4-235,200,200};
-    DrawTexturePro(LevelSelectionPage, 
-                     (Rectangle){ 0, 0, (float)LevelSelectionPage.width, (float)LevelSelectionPage.height }, 
+    DrawTexturePro(ast->LevelSelectionPage, 
+                     (Rectangle){ 0, 0, (float)ast->LevelSelectionPage.width, (float)ast->LevelSelectionPage.height }, 
                      (Rectangle){ 0, 0, 1700, 950 }, 
                      (Vector2){ 0, 0 }, 0.0f, WHITE);
-    DrawTexture(previousIcon,previousIconLvlSectionBtnBounds.x,previousIconLvlSectionBtnBounds.y,WHITE);
-    if(IsMouseButtonPressed(MOUSE_LEFT_BUTTON)&&!*PageSwitch){
+    DrawTexture(ast->previousIcon,previousIconLvlSectionBtnBounds.x,previousIconLvlSectionBtnBounds.y,WHITE);
+    if(IsMouseButtonPressed(MOUSE_LEFT_BUTTON)&&!ast->flags.pageSwitch){
         if(CheckCollisionPointRec(GetMousePosition(),previousIconLvlSectionBtnBounds)){
             *currentState = STATE_MAIN_MENU;
         }
         else if (CheckCollisionPointRec(GetMousePosition(), level1Bounds)) {
             *selectedLevel = 1;
-            *levelJustSelected = true;
+            ast->flags.levelJustSelected = true;
             *currentState = STATE_GAME;      
         }
         else if (CheckCollisionPointRec(GetMousePosition(), level2Bounds)) {
             *selectedLevel = 2;
-            *levelJustSelected = true;            
+            ast->flags.levelJustSelected = true;            
             *currentState = STATE_GAME;  
         }
         else if (CheckCollisionPointRec(GetMousePosition(), level3Bounds)) {
             *selectedLevel = 3;
-            *levelJustSelected = true;           
+            ast->flags.levelJustSelected = true;           
             *currentState = STATE_GAME; 
         }
         else if (CheckCollisionPointRec(GetMousePosition(), level4Bounds)) {
             *selectedLevel = 4;
-            *levelJustSelected = true;           
+            ast->flags.levelJustSelected = true;           
             *currentState = STATE_GAME; 
         }
         else if (CheckCollisionPointRec(GetMousePosition(), level5Bounds)) {
             *selectedLevel = 5;
-            *levelJustSelected = true;           
+            ast->flags.levelJustSelected = true;           
             *currentState = STATE_GAME;
         }
         
     }
-    *PageSwitch=false;
-    DrawTexture(level1,GetScreenWidth()/2-235,5*GetScreenHeight()/5-290,WHITE);
-    DrawTexture(level2,GetScreenWidth()/2+70,3*GetScreenHeight()/5-90,WHITE);
-    DrawTexture(level3,GetScreenWidth()/2-190,2*GetScreenHeight()/4-175,WHITE);
-    DrawTexture(level4,GetScreenWidth()/2+105,1*GetScreenHeight()/4-45,WHITE);
-    DrawTexture(level5,GetScreenWidth()/2-17,GetScreenHeight()/4-235,WHITE);
+    ast->flags.pageSwitch=false;
+    DrawTexture(ast->level1,GetScreenWidth()/2-235,5*GetScreenHeight()/5-290,WHITE);
+    DrawTexture(ast->level2,GetScreenWidth()/2+70,3*GetScreenHeight()/5-90,WHITE);
+    DrawTexture(ast->level3,GetScreenWidth()/2-190,2*GetScreenHeight()/4-175,WHITE);
+    DrawTexture(ast->level4,GetScreenWidth()/2+105,1*GetScreenHeight()/4-45,WHITE);
+    DrawTexture(ast->level5,GetScreenWidth()/2-17,GetScreenHeight()/4-235,WHITE);
 
 }
 // 1. SKORLARI DOSYADAN OKUMA (Load)
@@ -1328,7 +1480,7 @@ void DrawNameInputScreen(GameState *currentState, char *playerName, int *letterC
     }
 }
 // 4. LİDERLİK TABLOSU (HIGH SCORE) EKRANI
-void DrawHighScoreScreen(GameState *currentState, PlayerScore highScores[], int maxScores,Texture2D previousIcon,Texture2D ScoreList_1_st,Texture2D ScoreList_2_nd,Texture2D ScoreList_3_rd) {
+void DrawHighScoreScreen(GameAssets* ast,GameState *currentState, PlayerScore highScores[], int maxScores) {
 
     static int currentPage = 0;
     
@@ -1340,7 +1492,7 @@ void DrawHighScoreScreen(GameState *currentState, PlayerScore highScores[], int 
     Vector2 Mouse = GetMousePosition();
 
     Rectangle previousIconBounds = {20, 20, 80, 40};
-    DrawTexture(previousIcon ,20,20, WHITE);
+    DrawTexture(ast->previousIcon ,20,20, WHITE);
 
     if(IsMouseButtonPressed(MOUSE_LEFT_BUTTON)){
         if(CheckCollisionPointRec(Mouse,previousIconBounds)){
@@ -1369,13 +1521,13 @@ for(int i = start; i < end; i++) {
         // X koordinatını isimlerden (-150) biraz daha sola (-200) kaydırdım.
         // Y koordinatını (yPos - 5) yaparak yazıyla aynı hizaya getirdim. (İkon boyutuna göre -5'i değiştirebilirsin)
         if (i == 0) {
-            DrawTexture(ScoreList_1_st, GetScreenWidth()/2 - 200, yPos - 5, WHITE);
+            DrawTexture(ast->ScoreList_1_st, GetScreenWidth()/2 - 200, yPos - 5, WHITE);
         } 
         else if (i == 1) {
-            DrawTexture(ScoreList_2_nd, GetScreenWidth()/2 - 200, yPos - 5, WHITE);
+            DrawTexture(ast->ScoreList_2_nd, GetScreenWidth()/2 - 200, yPos - 5, WHITE);
         } 
         else if (i == 2) {
-            DrawTexture(ScoreList_3_rd, GetScreenWidth()/2 - 200, yPos - 5, WHITE);
+            DrawTexture(ast->ScoreList_3_rd, GetScreenWidth()/2 - 200, yPos - 5, WHITE);
         }
 
     DrawText(TextFormat("%d. %s", i+1, highScores[i].name),
@@ -1467,26 +1619,26 @@ void LoadLevelFromFile(GridCell platform[ROWS][COLS], const char* filename) {
 
     fclose(file);
 }
-void DrawScoreBar(float value, float maxValue, int x, int y, int width, int height, Color color)
+void DrawScoreBar(GameAssets *ast,float value, float maxValue, int x, int y, int width, int height)
 {
     float ratio = value / maxValue;
     if (ratio > 1.0f) ratio = 1.0f;
 
     DrawRectangle(x, y, width, height, GRAY);
-    DrawRectangle(x, y, (int)(width * ratio), height, color);
+    DrawRectangle(x, y, (int)(width * ratio), height, WHITE);
     DrawRectangleLines(x, y, width, height, BLACK);
 }
-void IncreaseScoreBar(float* scoreBarValue,float maxScoreBar,float speed,Color* barColor,int score){
-    *barColor=RED;
+void IncreaseScoreBar(GameAssets *ast,float* scoreBarValue,float maxScoreBar,float speed,int score){
+    ast->_Colors.barColor=RED;
     
     *scoreBarValue += (score - *scoreBarValue) * speed * GetFrameTime(); //bar çubuğunu ilerlettiğimiz kısım burası
     if(score == 0) {
         *scoreBarValue=0.0f;
         score=0.0f;
     }
-    if(*scoreBarValue>maxScoreBar*0.6f) *barColor=ORANGE;
+    if(*scoreBarValue>maxScoreBar*0.6f) ast->_Colors.barColor=ORANGE;
     if(*scoreBarValue>=maxScoreBar*0.8f){
-        *barColor=GREEN;
+        ast->_Colors.barColor=GREEN;
     }
     if(*scoreBarValue > maxScoreBar)*scoreBarValue=maxScoreBar;
    
