@@ -14,7 +14,6 @@ int main(void)
     SetTargetFPS(60);
     SetExitKey(0);
     SetRandomSeed(time(NULL));
-
     Sound mergeSound = LoadSound("SoundEffects\\mergeSound.mp3");
     Sound hoverSound = LoadSound("SoundEffects\\HoverSound.mp3");
     Sound holdSound = LoadSound("SoundEffects\\hold.wav");
@@ -85,8 +84,8 @@ int main(void)
     float scoreBarValue = 0.0f;
     float targetScoreValue = 0.0f;
     float maxScoreBar = 200.0f;
-
     float speed = 5.0f;
+    float timeSinceLastMove;
 
     float usableWidth = screenWidth * (1.0f - padding);
     float usableHeight = gameAreaHeight * (1.0f - padding);
@@ -139,6 +138,7 @@ int main(void)
 
     int selectedSlotIndex = -1;
     float thickness = 5.0f;  
+
 
     Color playColor  = ColorAlpha(DARKBLUE,0.7f);
     Color pauseColor = GRAY;
@@ -271,7 +271,7 @@ int main(void)
             UpdateCellColors(platform, hoverX, hoverY, GridColor,isMorning);
             TimedMessage("The place already occupied!", RED, 35, screenWidth-500, screenHeight-50, 3.0f, &MessageTimer);
             DrawGameGrid(platform, hexaIcon, thickness, isMorning, &isHGNIconSelected,swordIcon,heartIcon,lightningIcon,fireIcon,diamondIcon,skullIcon,hexLock);
-            UpdateAndDrawFlyingHexes(flyingHexes, platform, hexaIcon, mergeSound, thickness,&score);
+            UpdateAndDrawFlyingHexes(flyingHexes, platform, hexaIcon, mergeSound, thickness,&score,timeSinceLastMove);
             DrawWaitArea(waitSlots, activeHexagons, hexaIcon, &selectedSlotIndex, thickness, &isHGNIconSelected,swordIcon,heartIcon,lightningIcon,fireIcon,diamondIcon,skullIcon);
             refreshGame(platform, activeHexagons, &isREFIconSelected, refreshGameSound,&score);
 
