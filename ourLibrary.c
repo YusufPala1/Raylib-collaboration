@@ -284,48 +284,67 @@ void InitWaitArea(GameAssets* ast,GridCell waitSlots[], HexStack activeHexagons[
 int GetBalancedStackSize() {
     int r = GetRandomValue(0, 99);
 
-    if (r < 40) return 3;      // %40
-    else if (r < 70) return 4; // %30
-    else if (r < 85) return 5; // %15
-    else if (r < 93) return 6; // %8
-    else if (r < 98) return 7; // %5
-    else return 8;             // %2
+    if (r < 50) return 3;      // %50
+    else if (r < 75) return 4; // %25
+    else if (r < 90) return 5; // %15
+    else if (r < 98) return 6; // %8
+    else return 7;             // %2
+
 }
 void RefillWaitSlots(GameAssets* ast,HexStack activeHexagons[]) {
+    Color usedTopColors[3];
+int usedCount = 0;
     int counter = 0;
     for (int k = 0; k < 3; k++) {
         if (!activeHexagons[k].isActive) counter++;
     }
 
     if (counter == 3) {
-        for (int i = 0; i < 3; i++){
+                for (int i = 0; i < 3; i++) {
+                
             activeHexagons[i].isActive = true;
             activeHexagons[i].offset = (Vector2){ 0, -ast->_floats.hexRadius * 0.2f };
             activeHexagons[i].stackSize = GetBalancedStackSize();
             activeHexagons[i].isSelected = false;
-
-            
-            if (activeHexagons[i].stackSize > 10) activeHexagons[i].stackSize = 10;
-
-            if (activeHexagons[i].stackSize >= 5) {
-                // Bölünme noktasını [1, stackSize-1] aralığında tut ki her iki renk de görünsün
-                int split = GetRandomValue(1, activeHexagons[i].stackSize - 1);
                 
-                Color c1 = GetRandomColor();
-                Color c2 = GetRandomColor();
-                while (ColorIsEqual(c1, c2)) c2 = GetRandomColor();
-
-                // DÖNGÜ DÜZELTMESİ: j < stackSize (<= değil!)
-                for (int j = 0; j < activeHexagons[i].stackSize; j++) {
-                    activeHexagons[i].color[j] = (j < split) ? c1 : c2;
+            if (activeHexagons[i].stackSize > 10) 
+                activeHexagons[i].stackSize = 10;
+                
+            Color topColor;
+                
+            do {
+                if (activeHexagons[i].stackSize >= 3) {
+                
+                    int split = GetRandomValue(1, activeHexagons[i].stackSize - 1);
+                
+                    Color c1 = GetRandomColor();
+                    Color c2 = GetRandomColor();
+                
+                    while (ColorIsEqual(c1, c2)) 
+                        c2 = GetRandomColor();
+                
+                    for (int j = 0; j < activeHexagons[i].stackSize; j++) {
+                        activeHexagons[i].color[j] = (j < split) ? c1 : c2;
+                    }
+                
+                } else {
+                    Color c = GetRandomColor();
+                
+                    for (int j = 0; j < activeHexagons[i].stackSize; j++) {
+                        activeHexagons[i].color[j] = c;
+                    }
                 }
-            } else {
-                // StackSize 5'ten küçükse tek renk ata
-                Color c = GetRandomColor();
-                for (int j = 0; j < activeHexagons[i].stackSize; j++) {
-                    activeHexagons[i].color[j] = c;
-                }
-            }
+            
+                // üst rengi al
+                topColor = activeHexagons[i].color[activeHexagons[i].stackSize - 1];
+            
+            } while (
+                (usedCount > 0 && ColorIsEqual(topColor, usedTopColors[0])) ||
+                (usedCount > 1 && ColorIsEqual(topColor, usedTopColors[1]))
+            );
+        
+            // bu rengi kaydet
+            usedTopColors[usedCount++] = topColor;
         }
     }
 }
@@ -1103,7 +1122,7 @@ void UpdateAndDrawFlyingHexes(GameAssets* ast,FlyingHex flyingHexes[], GridCell 
                                 platform[ty][tx].stackSize = 0;
                                 platform[ty][tx].isActive = false;
                             } else {
-                                MergeBlocks(platform, ast->_integers.hoverY, ast->_integers.hoverX, flyingHexes, ast->_floats.thickness);
+                               MergeBlocks(platform, ty, tx, flyingHexes, ast->_floats.thickness);
                             }
                         }
                     }
@@ -1280,6 +1299,7 @@ void ResetGame(GameAssets* ast,GridCell platform[ROWS][COLS], HexStack activeHex
             platform[y][x].stackSize = 0;
             platform[y][x].isActive = false;
             platform[y][x].isSelected = false;
+            
             
             // Sadece boş hücrelerin zemin rengini ayarla
             if(platform[y][x].isAvailable) {
@@ -1581,6 +1601,78 @@ void LoadLevelFromFile(GridCell platform[ROWS][COLS], const char* filename) {
                     platform[y][x].isLocked = true;
                     platform[y][x].isActive = true;
                     platform[y][x].color[0] = (Color){200, 200, 200, 255};
+                }
+                else if(value==3){
+                    platform[y][x].isAvailable = true;
+                    platform[y][x].lockCounter = 35;
+                    platform[y][x].isLocked = true;
+                    platform[y][x].isActive = true;
+                    platform[y][x].color[0] = (Color){200, 200, 200, 255};
+                }
+                else if(value==4){
+                    platform[y][x].isActive = true;
+                    platform[y][x].isAvailable = true;
+                    platform[y][x].stackSize = 5 ;
+                    for(int i=0;i<platform[y][x].stackSize;i++){
+                        if(i<(int)platform[y][x].stackSize/2){
+                            platform[y][x].color[i]=RED;
+                        }
+                        else{
+                            platform[y][x].color[i]=GREEN;
+                        }
+                    }
+
+                }
+                else if(value==5){
+                    platform[y][x].isActive = true;
+                    platform[y][x].isAvailable = true;
+                    platform[y][x].stackSize = 6 ;
+                    for(int i=0;i<platform[y][x].stackSize;i++){
+                        if(i<platform[y][x].stackSize/2){
+                            platform[y][x].color[i] = ColorBrightness(DARKGRAY,0.3f);
+                        }
+                        else{
+                            platform[y][x].color[i] = MAGENTA;
+                        }
+                    }
+                }
+                else if(value==6){
+                    platform[y][x].isActive = true;
+                    platform[y][x].isAvailable = true;
+                    platform[y][x].stackSize = 6 ;
+                    for(int i=0;i<platform[y][x].stackSize;i++){
+                        if(i<platform[y][x].stackSize/2){
+                            platform[y][x].color[i] = ColorBrightness(DARKGRAY,0.3f);
+                        }
+                        else{
+                            platform[y][x].color[i] = YELLOW;
+                        }
+                    }
+                }
+                else if(value==7){
+                    platform[y][x].isActive = true;
+                    platform[y][x].isAvailable = true;
+                    platform[y][x].stackSize = 12 ;
+                    for(int i=0;i<platform[y][x].stackSize;i++){
+                        if(i<platform[y][x].stackSize/6){
+                            platform[y][x].color[i] = ColorBrightness(DARKGRAY,0.3f);
+                        }
+                        else if(i<=2*platform[y][x].stackSize/6){
+                            platform[y][x].color[i] = MAGENTA;
+                        }
+                        else if(i<=3*platform[y][x].stackSize/6){
+                            platform[y][x].color[i] = GREEN;
+                        }
+                        else if(i<=4*platform[y][x].stackSize/6){
+                            platform[y][x].color[i] = YELLOW;
+                        }
+                        else if(i<=5*platform[y][x].stackSize/6){
+                            platform[y][x].color[i] = RED;
+                        }
+                        else if(i<=platform[y][x].stackSize){
+                            platform[y][x].color[i] = BLUE;
+                        }
+                    }
                 }
             }
         }
