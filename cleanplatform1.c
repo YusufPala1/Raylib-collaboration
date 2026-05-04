@@ -9,12 +9,10 @@ int main(void)
     SetConfigFlags(FLAG_MSAA_4X_HINT);
     InitWindow(1700, 950, "Hexa Sort - Platform");
     InitAudioDevice();   
-    SetTargetFPS(60);
+    SetTargetFPS(144);
     SetExitKey(0);
     
     LoadGameAssets(&ast);
-    
-    
 
     SetRandomSeed(time(NULL));
     
@@ -23,7 +21,7 @@ int main(void)
     Rectangle soundBtnBounds = { ast._integers.screenWidth - 75, 160, 50, 50 }; 
     Rectangle previousBtnBounds = { ast._integers.screenWidth - 75, 220, 50, 50 };  
     Rectangle refreshBtnBounds = { ast._integers.screenWidth - 75, 280, 50, 50 };
-    Rectangle hexagonnumberBtnBounds = { ast._integers.screenWidth - 75, 340, 50, 50 };
+    Rectangle hexagonnumberBtnBounds = { ast._integers.screenWidth - 75, 340, 50, 50 };     
     Rectangle WholeMenuBounds = {ast._integers.screenWidth-80, 100, 80, 300};
     Rectangle dayCylceBtnBounds = { ast._integers.screenWidth - 1670, 30, ast.MoonIcon.width,ast.MoonIcon.height };
     
