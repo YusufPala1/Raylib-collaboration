@@ -14,7 +14,10 @@ void LoadGameAssets(GameAssets *ast){
     ast->_integers.lastHoveredX = -1;
     ast->_integers.lastHoveredY = -1;
     ast->_integers.selectedSlotIndex = -1;
-   
+    ast->_integers.ScoreCoin = 0;
+    ast->_integers.TimeCoin = 0;
+    ast->_integers.TotalCoin = ast->_integers.TimeCoin+ast->_integers.ScoreCoin;
+    
     //-----------------------------FLOATS-----------------------------
     ast->_floats.MessageTimer = 10.0f;
     ast->_floats.MessageTimerD = 10.0f;
@@ -36,7 +39,11 @@ void LoadGameAssets(GameAssets *ast){
     ast->_floats.startX = (ast->_integers.screenWidth - ast->_floats.gridWidth) / 2.0f;
     ast->_floats.startY = (ast->_integers.screenHeight * 0.40f) - (ast->_floats.gridHeight / 2.0f);
     ast->_floats.thickness = 5.0f;
-    ast->_floats.timeSinceLastMove;
+    ast->_floats.timeSinceLastMove = 0.0f;
+    ast->_floats.TotalPlayTime = 0.0f;
+    ast->_floats.displayScoreCoin = 0.0f;
+    ast->_floats.displayTimeCoin = 0.0f;
+    ast->_floats.displayTotalCoin = 0.0f;
     //-----------------------------TEXTURE2D-----------------------------
     ast-> MusicOff = LoadIcon("icon\\MusicOff.png",50,50);
     ast-> MusicOn = LoadIcon("icon\\MusicOn.png",50,50);
@@ -60,8 +67,8 @@ void LoadGameAssets(GameAssets *ast){
     ast-> fireIcon = LoadIcon("icon\\fire.png",50,50);
     ast-> levelMapIcon = LoadIcon("icon\\old-map.png",130,130);
     ast-> gameOverIcon = LoadIcon("icon\\grave.png",250,250);
-    ast-> homeIcon = LoadIcon("icon\\home.png",125,125);
-    ast-> retryIcon = LoadIcon("icon\\retry.png",125,125);
+    ast-> homeIcon = LoadIcon("icon\\home.png",75,75);
+    ast-> retryIcon = LoadIcon("icon\\retry.png",75,75);
     ast-> LevelSelectionPage = LoadTexture("icon\\LevelSelectionPage2.png");
     ast-> level1 = LoadIcon("icon\\level1.png",130,130);
     ast-> level2 = LoadIcon("icon\\level2.png",130,130);
@@ -76,6 +83,8 @@ void LoadGameAssets(GameAssets *ast){
     ast-> hexaIcon  = LoadIcon("icon\\3dhexagon.png", (int)(ast->_floats.hexRadius * 2.0f), (int)(ast->_floats.hexRadius * 1.8f));
     ast-> PlayIcon  = LoadIcon("icon\\play.png",36,36);
     ast-> PauseIcon = LoadIcon("icon\\pause.png",36,36);
+    ast-> PanelPlayIcon = LoadIcon("icon\\PanelPlay.png",23,23);
+    ast-> CoinIcon = LoadIcon("icon\\Coin.png",30,30);
 
     //-----------------------------SOUNDS-----------------------------
     ast-> mergeSound = LoadSound("SoundEffects\\mergeSound.mp3");
@@ -89,7 +98,8 @@ void LoadGameAssets(GameAssets *ast){
     ast-> nightSound = LoadSound("SoundEffects\\NightSoundEffect.wav");
     ast-> errorSound = LoadSound("SoundEffects\\Error.mp3");
     ast-> RIPSound = LoadSound("SoundEffects\\RIPSound.mp3");
-    //
+    ast-> coinSound = LoadSound("SoundEffects\\CoinSound.wav");
+    //-----------------------------MUSICS-----------------------------
     ast-> BackGroundMusic = AddMusic("Music\\Snowman.mp3");
 
     //-----------------------------RenderTexture2D-----------------------------
@@ -111,14 +121,19 @@ void LoadGameAssets(GameAssets *ast){
     ast->flags.isREFIconSelected = false;
     ast->flags.isMorning         = true;
     ast->flags.prevDayState      = true;
+    ast->flags.firstEnter        = true;
     //-----------------------------COLORS-----------------------------
     ast->_Colors.GridColor  = (Color){235, 235, 235, 255}; // Varsayılan açık gri
     ast->_Colors.ScoreColor = DARKBLUE;
     ast->_Colors.barColor   = RED;
     ast->_Colors.playColor  = ColorAlpha(DARKBLUE, 0.7f);
     ast->_Colors.pauseColor = GRAY;
-    
-    
+    //-----------------------------FONTS-----------------------------
+    ast->_Fonts.Font1 = LoadFont("Fonts\\Arcade Quest.ttf");
+    ast->_Fonts.Font2 = LoadFont("Fonts\\Retroforge.ttf");
+    ast->_Fonts.Font3 = LoadFont("Fonts\\Retrochips.otf");
+    ast->_Fonts.Font4 = LoadFont("Fonts\\Russo_One.ttf");
+    ast->_Fonts.Font5 = LoadFont("Fonts\\Ethnocentric-Regular.otf");
 }
 void UnloadGameAssets(GameAssets *ast){
     //ICON
@@ -214,7 +229,6 @@ void TimedMessage(GameAssets *ast, int PosX, int PosY, int FontSize, float Time,
     }
 }
 void InitGameGrid(GameAssets* ast,GridCell platform[ROWS][COLS]){
-
 // GRID oluşturma
     for (int y = 0; y < ROWS; y++) {
         for (int x = 0; x < COLS; x++) {
@@ -786,23 +800,14 @@ bool CheckMenuStatus(GameAssets* ast,Rectangle WholeMenuBounds,Rectangle setting
     }
     return ast->flags.isMenuOpen;
 }
-void refreshGame(GameAssets* ast,GridCell platform[ROWS][COLS],HexStack activeHexagons[]){
-    if(ast->flags.isREFIconSelected==true){
+void refreshGame(GameAssets* ast, GridCell platform[ROWS][COLS], HexStack activeHexagons[]){
+    if(ast->flags.isREFIconSelected == true){
         PlaySound(ast->refreshGameSound);
-        for(int y=0;y<ROWS;y++){
-            for(int x=0;x<COLS;x++){
-                platform[y][x].stackSize=0;
-                platform[y][x].isActive=false;
-                platform[y][x].isSelected=false;
-            }
-        }
-        for(int i=0;i<3;i++){
-            activeHexagons[i].isActive=false;
-            activeHexagons[i].isSelected=false;
-            activeHexagons[i].stackSize=0;
-        }
-        ast->_integers.score=0;
-        ast->flags.isREFIconSelected=false;
+        //çöp verileri temizle
+        ResetGame(ast, activeHexagons); 
+        //haritayı en baştan diz
+        ReLoadGame(ast, platform);
+        ast->flags.isREFIconSelected = false;
     }
 }
 bool DayCycle(GameAssets *ast,Rectangle dayCylceBtnBounds){
@@ -1022,130 +1027,162 @@ void TriggerMergeAnimation(GridCell platform[ROWS][COLS], int sourceY, int sourc
         MergeBlocks(platform, sourceY, sourceX, flyingHexes, thickness);
     }
 }
-void UpdateAndDrawFlyingHexes(GameAssets* ast,FlyingHex flyingHexes[], GridCell platform[ROWS][COLS]) {
+void UpdateAndDrawFlyingHexes(GameAssets* ast, FlyingHex flyingHexes[], GridCell platform[ROWS][COLS]) {
     float dt = GetFrameTime();
+
     for (int i = 0; i < MAX_FLYING_HEX; i++) {
-        if (flyingHexes[i].isActive) {
-            
-            // --- DEĞİŞİKLİK BURADA BAŞLIYOR ---
-            if (flyingHexes[i].delay > 0.0f) {
-                flyingHexes[i].delay -= dt;
-                
-                // Bekleyenleri (kuyruktakileri) görünmez yapmak yerine,
-                // eski yerlerinde (kalkış noktasında) çizmeye devam et!
-                // Böylece aniden kaybolmazlar, sırası gelen en üstten kalkar.
-                int iconX = (int)(flyingHexes[i].startPos.x - (ast->hexaIcon.width / 2.0f));
-                int iconY = (int)(flyingHexes[i].startPos.y - (ast->hexaIcon.height / 2.0f));
-                DrawTexture(ast->hexaIcon, iconX, iconY, flyingHexes[i].color);
-                
-                continue; // Çizdikten sonra devam et, henüz uçurma
+        if (!flyingHexes[i].isActive) continue;
+
+        // --- DELAY (QUEUE EFFECT) ---
+        if (flyingHexes[i].delay > 0.0f) {
+            flyingHexes[i].delay -= dt;
+
+            int iconX = (int)(flyingHexes[i].startPos.x - (ast->hexaIcon.width / 2.0f));
+            int iconY = (int)(flyingHexes[i].startPos.y - (ast->hexaIcon.height / 2.0f));
+            DrawTexture(ast->hexaIcon, iconX, iconY, flyingHexes[i].color);
+
+            continue;
+        }
+
+        // --- MOVE ---
+        flyingHexes[i].progress += dt * 3.5f;
+
+        if (flyingHexes[i].progress >= 1.0f) {
+            flyingHexes[i].isActive = false;
+
+            int ty = flyingHexes[i].targetY;
+            int tx = flyingHexes[i].targetX;
+
+            if (!platform[ty][tx].isActive)
+                platform[ty][tx].isActive = true;
+
+            // --- ADD TO STACK ---
+            if (platform[ty][tx].stackSize < 50) {
+                platform[ty][tx].color[platform[ty][tx].stackSize] = flyingHexes[i].color;
+                platform[ty][tx].stackSize++;
             }
-            // --- DEĞİŞİKLİK BURADA BİTİYOR ---
 
-            flyingHexes[i].progress += dt * 3.5f; 
-            
-            if (flyingHexes[i].progress >= 1.0f) {
-                flyingHexes[i].isActive = false;
-                int ty = flyingHexes[i].targetY;
-                int tx = flyingHexes[i].targetX;
+            // --- SOUND ---
+            float pitch = 1.0f + (platform[ty][tx].stackSize * 0.05f);
+            SetSoundPitch(ast->mergeSound, pitch);
+            PlaySound(ast->mergeSound);
 
-                if (!platform[ty][tx].isActive) platform[ty][tx].isActive = true;
-
-                // Altıgeni hedefe ekle 
-                if (platform[ty][tx].stackSize < 50) {
-                    platform[ty][tx].color[platform[ty][tx].stackSize] = flyingHexes[i].color;
-                    platform[ty][tx].stackSize++;
+            // --- WAIT ALL INCOMING ---
+            bool stillIncoming = false;
+            for (int k = 0; k < MAX_FLYING_HEX; k++) {
+                if (flyingHexes[k].isActive &&
+                    flyingHexes[k].targetY == ty &&
+                    flyingHexes[k].targetX == tx) {
+                    stillIncoming = true;
+                    break;
                 }
-                
-                float pitch = 1.0f + (platform[ty][tx].stackSize * 0.05f);
-                SetSoundPitch(ast->mergeSound, pitch);
-                PlaySound(ast->mergeSound);
+            }
 
-                // Havadaki Tüm Uçuşların Bitmesini Bekle!
-                bool stillIncoming = false;
+            if (!stillIncoming) {
+
+                // --- MERGE ---
+                if (platform[ty][tx].stackSize > 0) {
+                    MergeBlocks(platform, ty, tx, flyingHexes, ast->_floats.thickness);
+                }
+
+                // --- CHECK AGAIN ---
+                bool newIncoming = false;
                 for (int k = 0; k < MAX_FLYING_HEX; k++) {
-                    if (flyingHexes[k].isActive && flyingHexes[k].targetY == ty && flyingHexes[k].targetX == tx) {
-                        stillIncoming = true;
+                    if (flyingHexes[k].isActive &&
+                        flyingHexes[k].targetY == ty &&
+                        flyingHexes[k].targetX == tx) {
+                        newIncoming = true;
                         break;
                     }
                 }
 
-                if (!stillIncoming) {
-                    
-                    // ... (Buradan sonrası senin o kusursuz patlama ve mıknatıs kodlarınla aynı kalıyor)
-                    if (platform[ty][tx].stackSize > 0)
-                    {
-                        MergeBlocks(platform,ty,tx,flyingHexes,ast->_floats.thickness);
+                if (!newIncoming) {
+
+                    int top = platform[ty][tx].stackSize - 1;
+                    if (top < 0) continue;
+
+                    Color topColor = platform[ty][tx].color[top];
+                    int count = 1;
+
+                    for (int k = top - 1; k >= 0; k--) {
+                        if (ColorIsEqual(platform[ty][tx].color[k], topColor)) count++;
+                        else break;
                     }
 
-                    bool newIncoming = false;
-                    for (int k = 0; k < MAX_FLYING_HEX; k++) {
-                        if (flyingHexes[k].isActive && flyingHexes[k].targetY == ty && flyingHexes[k].targetX == tx) {
-                            newIncoming = true;
-                            break;
-                        }
-                    }
+                    // --- EXPLOSION ---
+                    if (count >= 10) {
 
-                    if (!newIncoming) {
-                        int top = platform[ty][tx].stackSize - 1;
-                        Color topColor = platform[ty][tx].color[top];
-                        int count = 1;
+                        
+                    int neighbors[6][2];
+                    GetHexNeighbors(ty, tx, neighbors);
 
-                        for (int k = top - 1; k >= 0; k--) {
-                            if (ColorIsEqual(platform[ty][tx].color[k], topColor)) count++;
-                            else break;
-                        }
+                     int connectedCount = 0;
 
-                        if (count >= 10) {
-                            platform[ty][tx].stackSize -= count;
-                            ast->_integers.score += (count * 1);
 
-                            int neighbors[6][2];
-                            GetHexNeighbors(ty,tx,neighbors);
+                        for (int n = 0; n < 6; n++) {
+                            int ny = neighbors[n][0];
+                            int nx = neighbors[n][1];
+                            if(ny >= 0 && ny < ROWS && nx >= 0 && nx < COLS){
+                                if(platform[ny][nx].isLocked){
+                                    platform[ny][nx].lockCounter-=count;
+                                    if(platform[ny][nx].lockCounter<0)platform[ny][nx].lockCounter=0;
+                                    if(platform[ny][nx].lockCounter<=0){
+                                        platform[ny][nx].isLocked = false;
+                                        platform[ny][nx].isActive = false;
+                                    } 
+                                }
+                            }                            
 
-                            for(int n = 0; n < 6; n++){
-                                int ny= neighbors[n][0];
-                                int nx= neighbors[n][1];
-
-                                if(ny >= 0 && ny < ROWS && nx >= 0 && nx < COLS){
-                                    if(platform[ny][nx].isLocked){
-                                        platform[ny][nx].lockCounter-=count;
-                                        if(platform[ny][nx].lockCounter<0)platform[ny][nx].lockCounter=0;
-
-                                        if(platform[ny][nx].lockCounter<=0){
-                                            platform[ny][nx].isLocked = false;
-                                            platform[ny][nx].isActive = false;
-                                        } 
+                            if (ny >= 0 && ny < ROWS && nx >= 0 && nx < COLS) {
+                                if (platform[ny][nx].isActive && platform[ny][nx].stackSize > 0) {
+                                
+                                    int neighborTop = platform[ny][nx].stackSize - 1;
+                                
+                                    if (ColorIsEqual(platform[ny][nx].color[neighborTop],topColor)) {
+                                        connectedCount++;
                                     }
                                 }
-                                int baseScore = 10 + (count - 10) * 2;
-                                 ast->_integers.score +=baseScore;
-                                 int speedBonus=0;
-                                 if(ast->_floats.timeSinceLastMove< 0.1f) speedBonus = 2;
-                                 else if(ast->_floats.timeSinceLastMove < 0.3f) speedBonus = 1;
-                                 ast->_integers.score+=speedBonus;
                             }
-                            if (platform[ty][tx].stackSize <= 0) {
-                                platform[ty][tx].stackSize = 0;
-                                platform[ty][tx].isActive = false;
-                            } else {
-                               MergeBlocks(platform, ty, tx, flyingHexes, ast->_floats.thickness);
-                            }
+                        }
+                                       //  2. BASE SCORE
+                        int baseScore = 10 + (count - 10) * 2;
+                        //  4. TOPLAM
+                         ast->_integers.score +=baseScore;
+                         int speedBonus=0;
+                         if(ast->_floats.timeSinceLastMove< 1.0f) speedBonus = 2;
+                         else if(ast->_floats.timeSinceLastMove < 2.0f) speedBonus = 1;
+                         ast->_integers.score+=speedBonus;
+                        platform[ty][tx].stackSize -= count;
+                        // --- CLEAN STACK ---
+                        if (platform[ty][tx].stackSize <= 0) {
+                            platform[ty][tx].stackSize = 0;
+                            platform[ty][tx].isActive = false;
+                        } else {
+                            MergeBlocks(platform, ty, tx, flyingHexes, ast->_floats.thickness);
                         }
                     }
                 }
-            } else {
-                float p = flyingHexes[i].progress;
-
-                flyingHexes[i].currentPos.x = flyingHexes[i].startPos.x + (flyingHexes[i].targetPos.x - flyingHexes[i].startPos.x) * p;
-                float linearY = flyingHexes[i].startPos.y + (flyingHexes[i].targetPos.y - flyingHexes[i].startPos.y) * p;
-                float arcY = sinf(p * PI) * 60.0f; 
-                flyingHexes[i].currentPos.y = linearY - arcY;
-
-                int iconX = (int)(flyingHexes[i].currentPos.x - (ast->hexaIcon.width / 2.0f));
-                int iconY = (int)(flyingHexes[i].currentPos.y - (ast->hexaIcon.height / 2.0f));
-                DrawTexture(ast->hexaIcon, iconX, iconY, flyingHexes[i].color);
             }
+
+        } else {
+            // --- ARC MOVE ---
+            float p = flyingHexes[i].progress;
+
+            flyingHexes[i].currentPos.x =
+                flyingHexes[i].startPos.x +
+                (flyingHexes[i].targetPos.x - flyingHexes[i].startPos.x) * p;
+
+            float linearY =
+                flyingHexes[i].startPos.y +
+                (flyingHexes[i].targetPos.y - flyingHexes[i].startPos.y) * p;
+
+            float arcY = sinf(p * PI) * 60.0f;
+            flyingHexes[i].currentPos.y = linearY - arcY;
+
+            int iconX = (int)(flyingHexes[i].currentPos.x - (ast->hexaIcon.width / 2.0f));
+            int iconY = (int)(flyingHexes[i].currentPos.y - (ast->hexaIcon.height / 2.0f));
+
+            DrawTexture(ast->hexaIcon, iconX, iconY, flyingHexes[i].color);
         }
     }
 }
@@ -1226,18 +1263,18 @@ bool isGridFull(GridCell platform[ROWS][COLS]){
 }
 void GameOverScreen(GameAssets* ast,GameState *currentState, FlyingHex flyingHexes[]) {
     static bool soundPlayed = false;
-    static float startHeight = -300.0f; // Başlangıç değerini sabit tutalım
-
-    // --- 1. SIFIRLAMA MANTIĞI ---
-    // Oyun bitmemişse değerleri sürekli sıfırla ki bir sonraki Game Over için hazır beklesin
+    static float startHeight = -300.0f;
+    // --- RESET ---
     if (!ast->flags.isGameOver) {
         soundPlayed = false;
-        startHeight = -300.0f; 
+        startHeight = -300.0f;
+        ast->flags.firstEnter = true; // tekrar girince reset
         return;
     }
-    // --- 2. ANİMASYON BEKLEME ---
-    // Eğer hala uçan altıgenler varsa çizime geçme ama 'return' yerine 'geç' diyelim
-    // Bu sayede statik değişkenler üzerindeki baskı kalkar
+
+    // --- SADECE İLK GİRİŞTE SIFIRLA ---
+
+    // --- ANİMASYON BEKLE ---
     bool animationsOngoing = false;
     for (int i = 0; i < MAX_FLYING_HEX; i++) {
         if (flyingHexes[i].isActive) {
@@ -1245,17 +1282,19 @@ void GameOverScreen(GameAssets* ast,GameState *currentState, FlyingHex flyingHex
             break;
         }
     }
-    if (animationsOngoing) return; // Animasyonlar bitene kadar ekranı çizme
-    // --- 3. ÇİZİM VE HAREKET ---
+    if (animationsOngoing) return;
+
+    // --- DRAW ---
     BeginShaderMode(ast->blurShader);
-        DrawTextureRec(ast->target.texture, (Rectangle){ 0, 0, (float)ast->target.texture.width, (float)-ast->target.texture.height }, (Vector2){ 0, 0 }, WHITE);
+    DrawTextureRec(ast->target.texture,
+        (Rectangle){ 0, 0, (float)ast->target.texture.width, (float)-ast->target.texture.height },
+        (Vector2){ 0, 0 }, WHITE);
     EndShaderMode();
 
     DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), Fade(BLACK, 0.5f));
-    DrawText("GAME OVER !", GetScreenWidth()/2 - 400, 125, 120, RED);
 
-    int finalHeight = GetScreenHeight() / 2 - 150;
-    // Mezartaşı hareketi
+    int finalHeight = GetScreenHeight() / 2 - 300;
+
     if (startHeight < (float)finalHeight) {
         startHeight += 2500.0f * GetFrameTime();
         if (startHeight >= (float)finalHeight) {
@@ -1266,71 +1305,132 @@ void GameOverScreen(GameAssets* ast,GameState *currentState, FlyingHex flyingHex
             }
         }
     }
-    DrawTexture(ast->gameOverIcon, GetScreenWidth()/2 - 125, (int)startHeight, WHITE);
-    // --- 4. BUTONLAR VE SKOR ---
-    if (startHeight >= (float)finalHeight) {
-        Rectangle homeBtn = { GetScreenWidth()/2 - 250, (float)finalHeight + 350, (float)ast->homeIcon.width, (float)ast->homeIcon.height };
-        Rectangle retryBtn = { GetScreenWidth()/2 + 100, (float)finalHeight + 350, (float)ast->retryIcon.width, (float)ast->retryIcon.height };
 
-        DrawText(TextFormat("YOUR SCORE:%d", ast->_integers.score), GetScreenWidth()/2 - 250, finalHeight - 75, 60, BLUE);
+    DrawTexture(ast->gameOverIcon, GetScreenWidth()/2 - 125, (int)startHeight, WHITE);
+
+    if (startHeight >= (float)finalHeight) {
+        Rectangle homeBtn = { GetScreenWidth()/2 - 125, GetScreenHeight()-80, (float)ast->homeIcon.width, (float)ast->homeIcon.height };
+        Rectangle retryBtn = { GetScreenWidth()/2 + 105, GetScreenHeight()-78, (float)ast->retryIcon.width, (float)ast->retryIcon.height };
+
+        DrawTextEx(ast->_Fonts.Font4,
+            TextFormat("YOUR SCORE:%d", ast->_integers.score),
+            (Vector2){GetScreenWidth()/2 - 200, 50}, 60,1.0f, BLUE);
+
         DrawTexture(ast->homeIcon, homeBtn.x, homeBtn.y, WHITE);
         DrawTexture(ast->retryIcon, retryBtn.x, retryBtn.y, WHITE);
 
         if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
             if (CheckCollisionPointRec(GetMousePosition(), homeBtn)) {
+                ast->_floats.displayScoreCoin = 0.0f;
+                ast->_floats.displayTimeCoin = 0.0f;
+                ast->_floats.displayTotalCoin = 0.0f;
                 *currentState = STATE_MAIN_MENU;
-                startHeight = -300.0f;
-                soundPlayed = false;
             }
             if (CheckCollisionPointRec(GetMousePosition(), retryBtn)) {
+                ast->_floats.displayScoreCoin = 0;
+                ast->_floats.displayTimeCoin = 0;
+                ast->_floats.displayTotalCoin = 0.0f;
                 ast->flags.isGameOverRetry = true;
-                startHeight = -300.0f;
-                soundPlayed = false;
             }
         }
     }
+
+    // --- COIN HESAPLAMA ---
+    
+    ast->_integers.ScoreCoin = ast->_integers.score * 5.0f;
+    ast->_integers.TimeCoin = ast->_floats.TotalPlayTime;
+    ast->_integers.TotalCoin = ast->_integers.ScoreCoin+ast->_integers.TimeCoin;
+    if (ast->_floats.displayScoreCoin < ast->_integers.ScoreCoin) {
+        if(!IsSoundPlaying(ast->coinSound))PlaySound(ast->coinSound);
+        if(ast->_integers.ScoreCoin>=0){
+            ast->_floats.displayScoreCoin += GetFrameTime() * 110;
+        }
+        else if(ast->_integers.ScoreCoin>=500){
+            ast->_floats.displayScoreCoin += GetFrameTime() * 175;
+        }
+        else if(ast->_integers.ScoreCoin>=1000){
+            ast->_floats.displayScoreCoin += GetFrameTime() * 250;
+        }
+        if (ast->_floats.displayScoreCoin > ast->_integers.ScoreCoin)
+            ast->_floats.displayScoreCoin = ast->_integers.ScoreCoin;
+    }
+    if (ast->_floats.displayTimeCoin < ast->_integers.TimeCoin&&ast->_floats.displayScoreCoin==ast->_integers.ScoreCoin) {
+        if(!IsSoundPlaying(ast->coinSound))PlaySound(ast->coinSound);
+        ast->_floats.displayTimeCoin += GetFrameTime() * 85;
+        if (ast->_floats.displayTimeCoin > ast->_integers.TimeCoin)
+            ast->_floats.displayTimeCoin = ast->_integers.TimeCoin;
+    }
+    if (ast->_floats.displayTotalCoin < ast->_integers.TotalCoin&&ast->_floats.displayTimeCoin==ast->_integers.TimeCoin) {
+        ast->_floats.displayTotalCoin += GetFrameTime() * 300;
+        if (ast->_floats.displayTotalCoin > ast->_integers.TotalCoin)
+            ast->_floats.displayTotalCoin = ast->_integers.TotalCoin;
+    }
+    Rectangle Panel = {GetScreenWidth()/2-300,GetScreenHeight()/2-75,600,350};
+    DrawRectangle(Panel.x,Panel.y,Panel.width,Panel.height,ColorAlpha(BLACK,0.15f));
+    DrawTexture(ast->PanelPlayIcon,Panel.x+275.0f,Panel.y+35.0f,WHITE);
+    DrawTexture(ast->PanelPlayIcon,Panel.x+250.0f,Panel.y+95.0f,WHITE);
+    DrawTexture(ast->CoinIcon,Panel.x+375,Panel.y+32,WHITE);
+    DrawTexture(ast->CoinIcon,Panel.x+340,Panel.y+92,WHITE);
+    DrawTextureEx(ast->CoinIcon,(Vector2){Panel.x+250,Panel.y+210},0,1.05f,WHITE);
+    
+
+    DrawTextEx(ast->_Fonts.Font4,TextFormat("TOTAL SCORE : %d ",ast->_integers.score),(Vector2){Panel.x+10.0f,Panel.y+35},28,1.0f,YELLOW);
+    
+    DrawTextEx(ast->_Fonts.Font4,TextFormat("TOTAL TIME : %d ",(int)ast->_floats.TotalPlayTime),(Vector2){Panel.x+10.0f,Panel.y+95},28,1.0f,YELLOW);
+
+    DrawTextEx(ast->_Fonts.Font4,TextFormat("   %d",(int)ast->_floats.displayScoreCoin),(Vector2){Panel.x+290.0f,Panel.y+35},28,1.0f,YELLOW);
+
+    DrawTextEx(ast->_Fonts.Font4,TextFormat("   %d",(int)ast->_floats.displayTimeCoin),(Vector2){Panel.x+265.0f,Panel.y+95},28,1.0f,YELLOW);
+
+    DrawTextEx(ast->_Fonts.Font4,TextFormat("%d",(int)ast->_floats.displayTotalCoin),(Vector2){Panel.x+299.0f,Panel.y+200},52,1.0f,YELLOW);
+
 }
 void StartGameAgainGO(GameAssets* ast,GameState *currentState,GridCell platform[ROWS][COLS],HexStack activeHexagons[]){ // start game again after game over
     if(ast->flags.isGameOverRetry){
-        ResetGame(ast,platform,activeHexagons);
+        ResetGame(ast,activeHexagons);
+        ReLoadGame(ast,platform);
         ast->flags.isGameOverRetry = false;
         
         *currentState = STATE_GAME;
     }
     
 }
-void ResetGame(GameAssets* ast,GridCell platform[ROWS][COLS], HexStack activeHexagons[])
+void ResetGame(GameAssets* ast, HexStack activeHexagons[])
 {
-    for(int y = 0; y < ROWS; y++){
-        for(int x = 0; x < COLS; x++){
-            platform[y][x].stackSize = 0;
-            platform[y][x].isActive = false;
-            platform[y][x].isSelected = false;
-            
-            
-            // Sadece boş hücrelerin zemin rengini ayarla
-            if(platform[y][x].isAvailable) {
-                platform[y][x].color[0] = (Color){235, 235, 235, 255};
-            }
-            
-            // Üst katmanları temizle (0 hariç)
-            for(int s = 1; s < 10; s++){
-                platform[y][x].color[s] = (Color){0,0,0,0};
-            }
-        }
-    }
-
+    // 1. Sadece bekleme alanını (aşağıdaki 3'lü yuva) sıfırla
     for(int i = 0; i < 3; i++){
         activeHexagons[i].isActive = false;
         activeHexagons[i].isSelected = false;
         activeHexagons[i].stackSize = 0;
     }
+    // 2. Skorları, barı ve oyun bitiş durumunu sıfırla
     ast->_floats.scoreBarValue = 0.0f;
     ast->_floats.targetScoreValue = 0.0f;
     ast->_integers.score = 0;
     ast->flags.isGameOver = false;
+    ast->flags.isGameOverRetry = false; // Garanti olması için bunu da ekledik
+    ast->_floats.TotalPlayTime= 0.0f;
+    // 3. Müziği baştan başlat
     StopMusicStream(ast->BackGroundMusic);
     PlayMusicStream(ast->BackGroundMusic);
+}
+void ReLoadGame(GameAssets* ast,GridCell platform[ROWS][COLS]){
+    if(ast->_integers.selectedLevel==1){
+            LoadLevelFromFile(platform,"levels\\level1.txt");
+        }
+        else if(ast->_integers.selectedLevel==2){
+            LoadLevelFromFile(platform,"levels\\level2.txt");
+        }
+        else if(ast->_integers.selectedLevel==3){
+            LoadLevelFromFile(platform,"levels\\level3.txt");
+        }
+        else if(ast->_integers.selectedLevel==4){
+            LoadLevelFromFile(platform,"levels\\level4.txt");
+        }
+        else if(ast->_integers.selectedLevel==5){
+            LoadLevelFromFile(platform,"levels\\level5.txt");
+        }
+        
 }
 void LevelSelection(GameAssets* ast,GridCell platform[ROWS][COLS],GameState *currentState){
     Rectangle previousIconLvlSectionBtnBounds = {10,10,ast->previousIcon.width,ast->previousIcon.height};
@@ -1401,21 +1501,38 @@ void LoadHighScores(PlayerScore highScores[],int maxScores) {
     }
 }
 // 2. SKORU DOSYAYA KAYDETME (Save & Sort)
-void SaveScore(GameAssets* ast,const char* name) {
+void SaveScore(GameAssets* ast, const char* name) {
     if (ast->_integers.score <= 0) return; // 0 veya daha düşük puanı kaydetmeye gerek yok
     if (strlen(name) == 0) return;
 
-    int totalElements = MAX_TOTAL_SCORES + 1; // 100 eski skor + 1 yeni skor = 101
+    int totalElements = MAX_TOTAL_SCORES + 1;
     PlayerScore scores[totalElements]; 
     
-    // Eski skorları yükle
-    LoadHighScores(scores,MAX_TOTAL_SCORES);
+    // Eski skorları dosyadan yükle
+    LoadHighScores(scores, MAX_TOTAL_SCORES);
 
-    // Yeni skoru dizinin en sonuna ekle
-    strcpy(scores[MAX_TOTAL_SCORES].name, name);
-    scores[MAX_TOTAL_SCORES].score = ast->_integers.score;
+    int foundIndex = -1;
 
-    // Bubble Sort
+    // Bu kullanıcı adı daha önce var mı diye tüm listeyi tara
+    for (int i = 0; i < MAX_TOTAL_SCORES; i++) {
+        // Eğer dosyadan okunan isim, oyuncunun girdiği isimle tamamen eşleşiyorsa:
+        if (strcmp(scores[i].name, name) == 0) {
+            foundIndex = i; // Kullanıcı bulundu Sırasını aklında tut.
+            break;
+        }
+    }
+
+    // --- Varsa üzerine ekle, yoksa yeni kayıt oluştur ---
+    if (foundIndex != -1) {
+        // KULLANICI ZATEN VAR: Eski skorunun üzerine yeni skoru ekle (Yarı-Hesap Sistemi)
+        scores[foundIndex].score += ast->_integers.score;
+    } else {
+        // YENİ KULLANICI: Dizinin en sonuna yepyeni bir hesap/kayıt olarak ekle
+        strcpy(scores[MAX_TOTAL_SCORES].name, name);
+        scores[MAX_TOTAL_SCORES].score = ast->_integers.score;
+    }
+
+    // --- Puanlara göre BÜYÜKTEN KÜÇÜĞE SIRALA (Bubble Sort) ---
     for (int i = 0; i < totalElements - 1; i++) {
         for (int j = 0; j < totalElements - i - 1; j++) {
             if (scores[j].score < scores[j + 1].score) {
@@ -1426,11 +1543,12 @@ void SaveScore(GameAssets* ast,const char* name) {
         }
     }
 
-    // Sıralanmış listenin sadece ilk 100'ünü (MAX_TOTAL_SCORES) dosyaya yazdır
+    // --- Sıralanmış listenin ilk 100'ünü dosyaya yazdır ---
     FILE *file = fopen("highscores.txt", "w");
     if (file != NULL) {
         for (int i = 0; i < MAX_TOTAL_SCORES; i++) {
-            if (scores[i].score > 0) {
+            // Boş olmayan ("---") ve 0'dan büyük skorları txt dosyasına işle
+            if (scores[i].score > 0 && strcmp(scores[i].name, "---") != 0) {
                 fprintf(file, "%s %d\n", scores[i].name, scores[i].score);
             }
         }
@@ -1438,7 +1556,7 @@ void SaveScore(GameAssets* ast,const char* name) {
     }
 }
 // 3. KULLANICI ADI GİRİŞ EKRANI
-void DrawNameInputScreen(GameState *currentState, char *playerName,int* letterCount) {
+void DrawNameInputScreen(GameState* currentState, char *playerName,int* letterCount) {
     BeginDrawing();
     ClearBackground(RAYWHITE);
 
@@ -1454,8 +1572,8 @@ void DrawNameInputScreen(GameState *currentState, char *playerName,int* letterCo
     // Klavyeden harf alma 
     int key = GetCharPressed();
     while (key > 0) {
-        // Sadece harf, rakam vb. (ASCII 32-125) ve maksimum 15 karakter
-        if ((key >= 33) && (key <= 125) && (*letterCount < 15)) {
+        // Sadece harf ve rakam, boşluk (ASCII 32) engellendi!
+    if ((key >= 48 && key <= 57) || (key >= 65 && key <= 90) || (key >= 97 && key <= 122)) {
             playerName[*letterCount] = (char)key;
             playerName[*letterCount + 1] = '\0';
             (*letterCount)++;
@@ -1590,7 +1708,9 @@ void LoadLevelFromFile(GridCell platform[ROWS][COLS], const char* filename) {
             platform[y][x].isLocked = false; // Kilidi kaldır
             platform[y][x].lockCounter = 0;
             platform[y][x].stackSize = 0;
-            platform[y][x].color[0] = (Color){0,0,0,0};
+            for(int s = 0; s < 50; s++) {
+                platform[y][x].color[s] = (Color){0,0,0,0};
+            }
         }
     }
 
@@ -1664,7 +1784,7 @@ void LoadLevelFromFile(GridCell platform[ROWS][COLS], const char* filename) {
                         if(i<platform[y][x].stackSize/6){
                             platform[y][x].color[i] = ColorBrightness(DARKGRAY,0.3f);
                         }
-                        else if(i<=2*platform[y][x].stackSize/6){
+                        else if(i<2*platform[y][x].stackSize/6){
                             platform[y][x].color[i] = MAGENTA;
                         }
                         else if(i<=3*platform[y][x].stackSize/6){
