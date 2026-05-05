@@ -36,6 +36,7 @@ void LoadGameAssets(GameAssets *ast){
     ast->_floats.startX = (ast->_integers.screenWidth - ast->_floats.gridWidth) / 2.0f;
     ast->_floats.startY = (ast->_integers.screenHeight * 0.40f) - (ast->_floats.gridHeight / 2.0f);
     ast->_floats.thickness = 5.0f;
+    ast->_floats.timeSinceLastMove;
     //-----------------------------TEXTURE2D-----------------------------
     ast-> MusicOff = LoadIcon("icon\\MusicOff.png",50,50);
     ast-> MusicOn = LoadIcon("icon\\MusicOn.png",50,50);
@@ -1117,6 +1118,12 @@ void UpdateAndDrawFlyingHexes(GameAssets* ast,FlyingHex flyingHexes[], GridCell 
                                         } 
                                     }
                                 }
+                                int baseScore = 10 + (count - 10) * 2;
+                                 ast->_integers.score +=baseScore;
+                                 int speedBonus=0;
+                                 if(ast->_floats.timeSinceLastMove< 0.1f) speedBonus = 2;
+                                 else if(ast->_floats.timeSinceLastMove < 0.3f) speedBonus = 1;
+                                 ast->_integers.score+=speedBonus;
                             }
                             if (platform[ty][tx].stackSize <= 0) {
                                 platform[ty][tx].stackSize = 0;
