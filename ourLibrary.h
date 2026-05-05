@@ -22,13 +22,14 @@ typedef enum {
     STATE_LEVEL_SELECTION,
     STATE_GAME_OVER  
 } GameState;
+
 typedef struct 
 {
     float MessageTimer,MessageTimerD,gameAreaHeight,padding,scoreBarValue,targetScoreValue,maxScoreBar,speed,usableWidth,usableHeight,hexRadiusX,hexRadiusY,hexRadius,hexSpacingX,hexSpacingY,gridWidth,gridHeight,startX,startY,thickness,timeSinceLastMove,TotalPlayTime,displayScoreCoin,displayTotalCoin,displayTimeCoin;
 }GameFloats;
 typedef struct 
 {
-    int screenWidth,screenHeight,selectedLevel,score,hoverX,hoverY,lastHoveredX,lastHoveredY,selectedSlotIndex,ScoreCoin,TimeCoin,TotalCoin,displayScoreCoin;
+    int screenWidth,screenHeight,selectedLevel,score,hoverX,hoverY,lastHoveredX,lastHoveredY,selectedSlotIndex,ScoreCoin,TimeCoin,TotalCoin,displayScoreCoin,letterCount;
 }GameIntegers;
 
 typedef struct {
@@ -42,33 +43,9 @@ typedef struct
 {
     Font Font1,Font2,Font3,Font4,Font5;
 }GameFonts;
-
 typedef struct{
-    Texture2D CoinIcon,PanelPlayIcon,refreshIcon,nightBG,morningBG,settingsIcon,SoundIcon,previousIcon,hexagonnumberIcon,falsehexagonnumberIcon,MuteIcon,SunIcon,MoonIcon,diamondIcon,swordIcon,heartIcon,lightningIcon,skullIcon,fireIcon,levelMapIcon,gameOverIcon,homeIcon,retryIcon, LevelSelectionPage,level1,level2,level3,level4,level5,hexLock,ScoreListIcon,ScoreList_1_st,ScoreList_2_nd,ScoreList_3_rd,MusicOff,MusicOn,MenuExitIcon,hexaIcon,PlayIcon,PauseIcon;
-    Sound coinSound,mergeSound,hoverSound,holdSound,releaseSound,settingsOpenSound, settingsCloseSound,refreshGameSound,morningSound,nightSound,errorSound,RIPSound;
-    Music BackGroundMusic;
-    Shader blurShader;
-    RenderTexture2D target;
-    GameFlags flags;
-    GameColors _Colors;
-    GameFloats _floats;
-    GameIntegers _integers;
-    GameFonts _Fonts;
-}GameAssets;
-
-// --- YENİ: İSİM VE SKOR YAPISI ---
-typedef struct {
-    char name[16]; // 15 Karakter + 1 bitiş (\0) karakteri için!
-    int score;
-} PlayerScore;
-
-typedef struct {
-    Vector2 position;
-    int value;
-    float lifetime;
-    float maxLifetime;
-    bool isActive;
-} FloatingText;
+Rectangle settingsBtnBounds,MusicOnOffBtnBounds,soundBtnBounds,previousBtnBounds,refreshBtnBounds,hexagonnumberBtnBounds,WholeMenuBounds,dayCylceBtnBounds,PlayIconBounds,PauseIconBounds;
+}GameRectangles;
 
 typedef struct {
     Vector2 startPos;
@@ -102,37 +79,77 @@ typedef struct {
     bool isSelected;
     int stackSize;
 } HexStack;
+
+typedef struct {
+    char name[16]; // 15 Karakter + 1 bitiş (\0) karakteri için!
+    int score;
+} PlayerScore;
+
+typedef struct {
+    GridCell platform[ROWS][COLS];
+    GridCell waitSlots[3];
+    HexStack activeHexagons[3];
+    FlyingHex flyingHexes[MAX_FLYING_HEX];
+    char playerName[17];
+    PlayerScore highScores[MAX_TOTAL_SCORES];
+    GameState currentState;
+} GameWorld;
+
+typedef struct{
+    Texture2D CoinIcon,PanelPlayIcon,refreshIcon,nightBG,morningBG,settingsIcon,SoundIcon,previousIcon,hexagonnumberIcon,falsehexagonnumberIcon,MuteIcon,SunIcon,MoonIcon,diamondIcon,swordIcon,heartIcon,lightningIcon,skullIcon,fireIcon,levelMapIcon,gameOverIcon,homeIcon,retryIcon, LevelSelectionPage,level1,level2,level3,level4,level5,hexLock,ScoreListIcon,ScoreList_1_st,ScoreList_2_nd,ScoreList_3_rd,MusicOff,MusicOn,MenuExitIcon,hexaIcon,PlayIcon,PauseIcon;
+    Sound coinSound,mergeSound,hoverSound,holdSound,releaseSound,settingsOpenSound, settingsCloseSound,refreshGameSound,morningSound,nightSound,errorSound,RIPSound;
+    Music BackGroundMusic;
+    Shader blurShader;
+    RenderTexture2D target;
+    GameFlags flags;
+    GameColors _Colors;
+    GameFloats _floats;
+    GameIntegers _integers;
+    GameFonts _Fonts;
+    GameRectangles _rectangles;
+    GameWorld world;
+}GameAssets;
+
+typedef struct {
+    Vector2 position;
+    int value;
+    float lifetime;
+    float maxLifetime;
+    bool isActive;
+} FloatingText;
+
+
 // Fonksiyon Prototipleri (Sadece isimleri ve parametreleri, süslü parantez yok!)
 void LoadGameAssets(GameAssets *ast);
 void UnloadGameAssets(GameAssets *ast);
-void DrawMainMenu(GameAssets *ast,GameState *currentState,GridCell platform[ROWS][COLS],HexStack activeHexagons[]);
-void InitGameGrid(GameAssets* ast,GridCell platform[ROWS][COLS]);
-void InitWaitArea(GameAssets* ast,GridCell waitSlots[], HexStack activeHexagons[]);
-void RefillWaitSlots(GameAssets* ast,HexStack activeHexagons[]);
-void DrawGameGrid(GameAssets *ast,GridCell platform[ROWS][COLS]);
-void DrawWaitArea(GameAssets* ast,GridCell waitSlots[], HexStack activeHexagons[]);
-void UpdateHoveredCell(GameAssets* ast,GridCell platform[ROWS][COLS]);
-void UpdateCellColors(GameAssets* ast,GridCell platform[ROWS][COLS]);
-void HandleHoverSound(GameAssets* ast,GridCell platform[ROWS][COLS]);
-void SetColorAccDayCycle(GameAssets* ast,Rectangle PlayIconBounds,Rectangle PauseIconBounds);
+void DrawMainMenu(GameAssets *ast,GameState *currentState);
+void InitGameGrid(GameAssets* ast);
+void InitWaitArea(GameAssets* ast);
+void RefillWaitSlots(GameAssets* ast);
+void DrawGameGrid(GameAssets *ast);
+void DrawWaitArea(GameAssets* ast);
+void UpdateHoveredCell(GameAssets* ast);
+void UpdateCellColors(GameAssets* ast);
+void HandleHoverSound(GameAssets* ast);
+void SetColorAccDayCycle(GameAssets* ast);
 void TimedMessage(GameAssets *ast, int PosX, int PosY, int FontSize, float Time, const char *Message);
 void CheckGridClick(GameAssets* ast,GridCell platform[ROWS][COLS], HexStack activeHexagons[]);
 void CheckSelectWaitSlots(GameAssets* ast, GridCell waitSlots[],HexStack activeHexagons[]); // ast eklendi
-void DrawCircleToSelect(GameAssets* ast,GridCell waitSlots[], HexStack activeHexagons[]);
-void HandleDragAndDrop(GameAssets* ast,GridCell waitSlots[], HexStack activeHexagons[], GridCell platform[ROWS][COLS],FlyingHex flyingHexes[]);
+void DrawCircleToSelect(GameAssets* ast);
+void HandleDragAndDrop(GameAssets* ast);
 void CheckIconClickUI(GameAssets* ast,Rectangle iconRec,bool* isIconSelected);
-void refreshGame(GameAssets* ast,GridCell platform[ROWS][COLS],HexStack activeHexagons[]);
-void SetTheme(GameAssets* ast,GridCell platform[ROWS][COLS]);
-void DrawDayCycle(GameAssets* ast,Rectangle dayCycleBtnBounds);
+void refreshGame(GameAssets* ast);
+void SetTheme(GameAssets* ast);
+void DrawDayCycle(GameAssets* ast);
 void PlayDayCycle(GameAssets* ast);
-bool DayCycle(GameAssets *ast,Rectangle moonBtnBounds);
-bool CheckMenuStatus(GameAssets* ast,Rectangle WholeMenuBounds,Rectangle settingsBtnBounds);
-bool isGridFull(GridCell platform[ROWS][COLS]);
+bool DayCycle(GameAssets *ast);
+bool CheckMenuStatus(GameAssets* ast);
+bool isGridFull(GameAssets* ast);
 int GetBalancedStackSize();
 void UpdateGameMusic(GameAssets* ast);
-void HandleMenuButtonClicks(GameAssets *ast,Rectangle previousBtnBounds, Rectangle soundBtnBounds, Rectangle refreshBtnBounds, Rectangle hexagonnumberBtnBounds,Rectangle MusicOnOffbtnBounds);
-void DrawMenuUI(GameAssets* ast,Rectangle MusicOnOffBtnBounds, Rectangle settingsBtnBounds, Rectangle previousBtnBounds, Rectangle refreshBtnBounds, Rectangle soundBtnBounds, Rectangle hexagonnumberBtnBounds);
-void UpdateWaitSlotsCell(GridCell waitSlots[]);
+void HandleMenuButtonClicks(GameAssets *ast);
+void DrawMenuUI(GameAssets* ast);
+void UpdateWaitSlotsCell(GameAssets* ast);
 Texture2D LoadIcon(const char* FileName,int Width,int Height);
 Music AddMusic(const char* FileName);
 Color GetRandomColor();
@@ -141,20 +158,20 @@ Color GetRandomColor();
 void GetHexNeighbors(int y, int x, int neighbors[6][2]); 
 void MergeBlocks(GridCell platform[ROWS][COLS], int y, int x, FlyingHex flyingHexes[], float thickness);
 void TriggerMergeAnimation(GridCell platform[ROWS][COLS], int sourceY, int sourceX, int targetY, int targetX, FlyingHex flyingHexes[], float thickness);
-void UpdateAndDrawFlyingHexes(GameAssets* ast,FlyingHex flyingHexes[], GridCell platform[ROWS][COLS]);
+void UpdateAndDrawFlyingHexes(GameAssets* ast);
 
-void ReturnMenu(GameAssets* ast,Rectangle previousIcon,GameState* currentState);
+void ReturnMenu(GameAssets* ast,GameState* currentState);
 void SetSoundsVolume(GameAssets* ast);
 void SetMusicsVolume(GameAssets* ast);
-void GameOverScreen(GameAssets* ast,GameState *currentState, FlyingHex flyingHexes[]);
-void StartGameAgainGO(GameAssets* ast,GameState *currentState,GridCell platform[ROWS][COLS],HexStack activeHexagons[]);
-void ResetGame(GameAssets* ast, HexStack activeHexagons[]);
-void ReLoadGame(GameAssets* ast,GridCell platform[ROWS][COLS]);
-void LevelSelection(GameAssets* ast,GridCell platform[ROWS][COLS],GameState *currentState);
-void SaveScore(GameAssets* ast,const char* name);
+void GameOverScreen(GameAssets* ast,GameState* currentState);
+void StartGameAgainGO(GameAssets* ast,GameState *currentState);
+void ResetGame(GameAssets* ast);
+void ReLoadGame(GameAssets* ast);
+void LevelSelection(GameAssets* ast,GameState *currentState);
+void SaveScore(GameAssets* ast);
 void LoadHighScores(PlayerScore highScores[],int maxScores); // Parametreler düzeltildi
-void DrawNameInputScreen(GameState *currentState, char *playerName,int* letterCount);
-void DrawHighScoreScreen(GameAssets* ast,GameState *currentState, PlayerScore highScores[],int maxScores);
+void DrawNameInputScreen(GameAssets* ast,GameState *currentState);
+void DrawHighScoreScreen(GameAssets* ast,GameState *currentState,int maxScores);
 void LoadLevelFromFile(GridCell platform[ROWS][COLS], const char* filename);
 
 // Bar parametreleri geri getirildi
