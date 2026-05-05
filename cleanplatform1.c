@@ -75,19 +75,14 @@ int main(void)
                 break;
         
             case STATE_GAME:
-                if(ast.flags.levelJustSelected){
-        
-                    ResetGame(&ast,platform, activeHexagons);
-
-                    switch(ast._integers.selectedLevel){
-                        case 1: LoadLevelFromFile(platform,"levels\\level1.txt"); break;
-                        case 2: LoadLevelFromFile(platform,"levels\\level2.txt"); break;
-                        case 3: LoadLevelFromFile(platform,"levels\\level3.txt"); break;
-                        case 4: LoadLevelFromFile(platform,"levels\\level4.txt"); break;
-                        case 5: LoadLevelFromFile(platform,"levels\\level5.txt"); break;
-                    }
                 
-                        ast.flags.levelJustSelected = false;
+                if(!ast.flags.isMenuOpen&&!ast.flags.isGameOver){
+                    ast._floats.TotalPlayTime+=GetFrameTime();
+                }
+                if(ast.flags.levelJustSelected){
+                    ResetGame(&ast, activeHexagons); // 1. Skorları ve eldeki taşları sıfırla
+                    ReLoadGame(&ast, platform);      // 2. Haritayı (Grid'i) baştan diz
+                    ast.flags.levelJustSelected = false;
                 }
                 if (!ast.flags.isGameOver&&!ast.flags.isMenuOpen) {
                 UpdateHoveredCell(&ast,platform);
