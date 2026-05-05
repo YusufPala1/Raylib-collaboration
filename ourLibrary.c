@@ -1584,17 +1584,24 @@ void DrawNameInputScreen(GameAssets* ast,GameState *currentState) {
     DrawRectangle(GetScreenWidth()/2 - 200, GetScreenHeight()/2 - 20, 400, 60, LIGHTGRAY);
     DrawText(ast->world.playerName, GetScreenWidth()/2 - 180, GetScreenHeight()/2, 40, MAROON);
 
+    // --- Karakter Sınırı Arayüzü (Örn: 5/15) ---
+    DrawText(TextFormat("%d/15", ast->_integers.letterCount), GetScreenWidth()/2 + 130, GetScreenHeight()/2 + 15, 20, GRAY);
+
     DrawText("Press ENTER to begin...", GetScreenWidth()/2 - 120, GetScreenHeight()/2 + 80, 20, DARKGRAY);
     EndDrawing();
 
-    // Klavyeden harf alma 
+    // Klavyeden harf alma 555
     int key = GetCharPressed();
     while (key > 0) {
         // Sadece harf ve rakam, boşluk (ASCII 32) engellendi!
-    if ((key >= 48 && key <= 57) || (key >= 65 && key <= 90) || (key >= 97 && key <= 122)) {
-            ast->world.playerName[ast->_integers.letterCount] = (char)key;
-            ast->world.playerName[ast->_integers.letterCount + 1] = '\0';
-            (ast->_integers.letterCount)++;
+        if ((key >= 48 && key <= 57) || (key >= 65 && key <= 90) || (key >= 97 && key <= 122)) {
+            
+            // --- Eğer harf sayısı 15'ten küçükse eklemeye izin ver! ---
+            if (ast->_integers.letterCount < 15) {
+                ast->world.playerName[ast->_integers.letterCount] = (char)key;
+                ast->world.playerName[ast->_integers.letterCount + 1] = '\0';
+                (ast->_integers.letterCount)++;
+            }
         }
         key = GetCharPressed(); // Sonraki tuşu kontrol et
     }
@@ -1611,6 +1618,7 @@ void DrawNameInputScreen(GameAssets* ast,GameState *currentState) {
         *currentState = STATE_MAIN_MENU; 
     }
 }
+
 // 4. LİDERLİK TABLOSU (HIGH SCORE) EKRANI
 void DrawHighScoreScreen(GameAssets* ast,GameState *currentState,int maxScores) {
 
