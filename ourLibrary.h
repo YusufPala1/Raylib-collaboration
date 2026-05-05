@@ -24,24 +24,28 @@ typedef enum {
 } GameState;
 typedef struct 
 {
-    float MessageTimer,MessageTimerD,gameAreaHeight,padding,scoreBarValue,targetScoreValue,maxScoreBar,speed,usableWidth,usableHeight,hexRadiusX,hexRadiusY,hexRadius,hexSpacingX,hexSpacingY,gridWidth,gridHeight,startX,startY,thickness,timeSinceLastMove;
+    float MessageTimer,MessageTimerD,gameAreaHeight,padding,scoreBarValue,targetScoreValue,maxScoreBar,speed,usableWidth,usableHeight,hexRadiusX,hexRadiusY,hexRadius,hexSpacingX,hexSpacingY,gridWidth,gridHeight,startX,startY,thickness,timeSinceLastMove,TotalPlayTime,displayScoreCoin,displayTotalCoin,displayTimeCoin;
 }GameFloats;
 typedef struct 
 {
-    int screenWidth,screenHeight,selectedLevel,score,hoverX,hoverY,lastHoveredX,lastHoveredY,selectedSlotIndex;
+    int screenWidth,screenHeight,selectedLevel,score,hoverX,hoverY,lastHoveredX,lastHoveredY,selectedSlotIndex,ScoreCoin,TimeCoin,TotalCoin,displayScoreCoin;
 }GameIntegers;
 
 typedef struct {
-    bool levelJustSelected,isGameOver,isGameOverRetry,isMusicPlay,isHGNIconSelected,isPREIconSelected,isSNDIconSelected,isREFIconSelected,isMorning,PrevDayState,pageSwitch,isMenuOpen,prevDayState; 
+    bool levelJustSelected,isGameOver,isGameOverRetry,isMusicPlay,isHGNIconSelected,isPREIconSelected,isSNDIconSelected,isREFIconSelected,isMorning,PrevDayState,pageSwitch,isMenuOpen,prevDayState,firstEnter; 
 }GameFlags;
 typedef struct
 {
     Color GridColor,ScoreColor,barColor,playColor,pauseColor;
 }GameColors;
+typedef struct
+{
+    Font Font1,Font2,Font3,Font4,Font5;
+}GameFonts;
 
 typedef struct{
-    Texture2D refreshIcon,nightBG,morningBG,settingsIcon,SoundIcon,previousIcon,hexagonnumberIcon,falsehexagonnumberIcon,MuteIcon,SunIcon,MoonIcon,diamondIcon,swordIcon,heartIcon,lightningIcon,skullIcon,fireIcon,levelMapIcon,gameOverIcon,homeIcon,retryIcon, LevelSelectionPage,level1,level2,level3,level4,level5,hexLock,ScoreListIcon,ScoreList_1_st,ScoreList_2_nd,ScoreList_3_rd,MusicOff,MusicOn,MenuExitIcon,hexaIcon,PlayIcon,PauseIcon;
-    Sound mergeSound,hoverSound,holdSound,releaseSound,settingsOpenSound, settingsCloseSound,refreshGameSound,morningSound,nightSound,errorSound,RIPSound;
+    Texture2D CoinIcon,PanelPlayIcon,refreshIcon,nightBG,morningBG,settingsIcon,SoundIcon,previousIcon,hexagonnumberIcon,falsehexagonnumberIcon,MuteIcon,SunIcon,MoonIcon,diamondIcon,swordIcon,heartIcon,lightningIcon,skullIcon,fireIcon,levelMapIcon,gameOverIcon,homeIcon,retryIcon, LevelSelectionPage,level1,level2,level3,level4,level5,hexLock,ScoreListIcon,ScoreList_1_st,ScoreList_2_nd,ScoreList_3_rd,MusicOff,MusicOn,MenuExitIcon,hexaIcon,PlayIcon,PauseIcon;
+    Sound coinSound,mergeSound,hoverSound,holdSound,releaseSound,settingsOpenSound, settingsCloseSound,refreshGameSound,morningSound,nightSound,errorSound,RIPSound;
     Music BackGroundMusic;
     Shader blurShader;
     RenderTexture2D target;
@@ -49,7 +53,7 @@ typedef struct{
     GameColors _Colors;
     GameFloats _floats;
     GameIntegers _integers;
-    
+    GameFonts _Fonts;
 }GameAssets;
 
 // --- YENİ: İSİM VE SKOR YAPISI ---
@@ -144,7 +148,8 @@ void SetSoundsVolume(GameAssets* ast);
 void SetMusicsVolume(GameAssets* ast);
 void GameOverScreen(GameAssets* ast,GameState *currentState, FlyingHex flyingHexes[]);
 void StartGameAgainGO(GameAssets* ast,GameState *currentState,GridCell platform[ROWS][COLS],HexStack activeHexagons[]);
-void ResetGame(GameAssets* ast,GridCell platform[ROWS][COLS], HexStack activeHexagons[]);
+void ResetGame(GameAssets* ast, HexStack activeHexagons[]);
+void ReLoadGame(GameAssets* ast,GridCell platform[ROWS][COLS]);
 void LevelSelection(GameAssets* ast,GridCell platform[ROWS][COLS],GameState *currentState);
 void SaveScore(GameAssets* ast,const char* name);
 void LoadHighScores(PlayerScore highScores[],int maxScores); // Parametreler düzeltildi
