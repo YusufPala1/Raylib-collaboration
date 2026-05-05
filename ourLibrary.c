@@ -207,7 +207,7 @@ void UnloadGameAssets(GameAssets *ast){
     UnloadSound(ast->errorSound);
     UnloadSound(ast->mergeSound);
     UnloadSound(ast->RIPSound);
-    UnloadTexture(ast->coinSound);
+    UnloadSound(ast->coinSound);
     //MUSIC
     UnloadMusicStream(ast->BackGroundMusic);
     //BLUR
