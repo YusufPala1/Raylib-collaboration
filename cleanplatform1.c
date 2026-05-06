@@ -5,7 +5,7 @@
 
 int main(void)
 {
-    // ---  SİSTEM BAŞLATMA ---
+    // ---  SİSTEM BAŞLATMA --
     GameAssets ast = {0};
     SetConfigFlags(FLAG_MSAA_4X_HINT);
     InitWindow(1700, 950, "Hexa Sort - Platform");
