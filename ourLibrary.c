@@ -133,6 +133,8 @@ void LoadGameAssets(GameAssets *ast){
     ast->_Colors.barColor   = RED;
     ast->_Colors.playColor  = ColorAlpha(DARKBLUE, 0.7f);
     ast->_Colors.pauseColor = GRAY;
+    ast->_Colors.retryBtnColor = WHITE;
+    ast->_Colors.homeBtnColor = WHITE;
     //-----------------------------FONTS-----------------------------
     ast->_Fonts.Font1 = LoadFont("Fonts\\Arcade Quest.ttf");
     ast->_Fonts.Font2 = LoadFont("Fonts\\Retroforge.ttf");
