@@ -11,7 +11,7 @@
 #define MAX_FLOATING_TEXT 50
 
 #define SCORES_PER_PAGE 10
-#define MAX_TOTAL_SCORES 100
+#define MAX_TOTAL_SCORES 50
 
 // Struct Tanımlamalarımız
 typedef enum {
@@ -167,9 +167,9 @@ void ResetGame(GameAssets* ast);
 void ReLoadGame(GameAssets* ast);
 void LevelSelection(GameAssets* ast);
 void SaveScore(GameAssets* ast);
-void LoadHighScores(PlayerScore highScores[],int maxScores); // Parametreler düzeltildi
+void LoadHighScores(PlayerScore highScores[] ); // Parametreler düzeltildi
 void DrawNameInputScreen(GameAssets* ast);
-void DrawHighScoreScreen(GameAssets* ast,int maxScores);
+void DrawHighScoreScreen(GameAssets* ast);
 void LoadLevelFromFile(GridCell platform[ROWS][COLS], const char* filename);
 
 // ourLibrary.h içine bunu yapıştır:
