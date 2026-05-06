@@ -179,4 +179,9 @@ void LoadLevelFromFile(GridCell platform[ROWS][COLS], const char* filename);
 void DrawScoreBar(GameAssets *ast, float value, float maxValue, int x, int y, int width, int height);
 void IncreaseScoreBar(GameAssets *ast);
 void CoinPanel(GameAssets* ast,int PanelPosX,int PanelPosY);
+
+
+void UpdateGameState(GameAssets* ast);
+void DrawGameState(GameAssets* ast);
+
 #endif
