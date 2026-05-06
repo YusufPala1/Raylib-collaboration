@@ -233,8 +233,11 @@ void DrawMainMenu(GameAssets *ast,GameState *currentState){
         ClearBackground(RAYWHITE);
         DrawText(title,MenuScreenWidth-1225,MenuScreenHeight-750,titleFont,titleColor);
         DrawTexture(ast->MenuExitIcon,MenuExitIconBounds.x,MenuExitIconBounds.y,WHITE);
+        DrawTextEx(ast->_Fonts.Font4,"Exit",(Vector2){MenuExitIconBounds.x+MenuExitIconBounds.width-100,MenuExitIconBounds.y+MenuExitIconBounds.height+15},30,1.0f,BLACK);
         DrawTexture(ast->levelMapIcon,MenuLevelIconBounds.x,MenuLevelIconBounds.y,WHITE);
+        DrawTextEx(ast->_Fonts.Font4,"Level Map",(Vector2){MenuExitIconBounds.x+MenuExitIconBounds.width-545,MenuExitIconBounds.y+MenuExitIconBounds.height+15},30,1.0f,BLACK);
         DrawTexture(ast->ScoreListIcon,ScoreListBounds.x,ScoreListBounds.y,WHITE);
+        DrawTextEx(ast->_Fonts.Font4,"Score List",(Vector2){MenuExitIconBounds.x+MenuExitIconBounds.width-330,MenuExitIconBounds.y+MenuExitIconBounds.height+15},30,1.0f,BLACK);
     EndDrawing();
     if(IsMouseButtonPressed(MOUSE_LEFT_BUTTON)){
         if(CheckCollisionPointRec(Mouse,MenuExitIconBounds)){
@@ -248,6 +251,7 @@ void DrawMainMenu(GameAssets *ast,GameState *currentState){
             *currentState = STATE_HIGHSCORE;
         }
     }
+}
 }
 void TimedMessage(GameAssets *ast, int PosX, int PosY, int FontSize, float Time, const char *Message) {  
     if (ast->_floats.MessageTimer < Time) {
