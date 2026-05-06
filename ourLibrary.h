@@ -37,7 +37,7 @@ typedef struct {
 }GameFlags;
 typedef struct
 {
-    Color GridColor,ScoreColor,barColor,playColor,pauseColor;
+    Color GridColor,ScoreColor,barColor,playColor,pauseColor,homeBtnColor,retryBtnColor;
 }GameColors;
 typedef struct
 {
