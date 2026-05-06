@@ -37,14 +37,14 @@ typedef struct {
 }GameFlags;
 typedef struct
 {
-    Color GridColor,ScoreColor,barColor,playColor,pauseColor,homeBtnColor,retryBtnColor;
+    Color GridColor,ScoreColor,barColor,playColor,pauseColor;
 }GameColors;
 typedef struct
 {
     Font Font1,Font2,Font3,Font4,Font5;
 }GameFonts;
 typedef struct{
-Rectangle settingsBtnBounds,MusicOnOffBtnBounds,soundBtnBounds,previousBtnBounds,refreshBtnBounds,hexagonnumberBtnBounds,WholeMenuBounds,dayCylceBtnBounds,PlayIconBounds,PauseIconBounds,Panel,homeBtn,retryBtn;
+Rectangle settingsBtnBounds,MusicOnOffBtnBounds,soundBtnBounds,previousBtnBounds,refreshBtnBounds,hexagonnumberBtnBounds,WholeMenuBounds,dayCylceBtnBounds,PlayIconBounds,PauseIconBounds,Panel,homeBtn,retryBtn,MenuExitIconBounds,ScoreListBounds,MenuLevelIconBounds;
 }GameRectangles;
 
 typedef struct {
@@ -122,7 +122,7 @@ typedef struct {
 // Fonksiyon Prototipleri (Sadece isimleri ve parametreleri, süslü parantez yok!)
 void LoadGameAssets(GameAssets *ast);
 void UnloadGameAssets(GameAssets *ast);
-void DrawMainMenu(GameAssets *ast,GameState *currentState);
+void DrawMainMenu(GameAssets *ast);
 void InitGameGrid(GameAssets* ast);
 void InitWaitArea(GameAssets* ast);
 void RefillWaitSlots(GameAssets* ast);
@@ -133,8 +133,6 @@ void UpdateCellColors(GameAssets* ast);
 void HandleHoverSound(GameAssets* ast);
 void SetColorAccDayCycle(GameAssets* ast);
 void TimedMessage(GameAssets *ast, int PosX, int PosY, int FontSize, float Time, const char *Message);
-void CheckGridClick(GameAssets* ast,GridCell platform[ROWS][COLS], HexStack activeHexagons[]);
-void CheckSelectWaitSlots(GameAssets* ast, GridCell waitSlots[],HexStack activeHexagons[]); // ast eklendi
 void DrawCircleToSelect(GameAssets* ast);
 void HandleDragAndDrop(GameAssets* ast);
 void CheckIconClickUI(GameAssets* ast,Rectangle iconRec,bool* isIconSelected);
@@ -154,27 +152,26 @@ Texture2D LoadIcon(const char* FileName,int Width,int Height);
 Music AddMusic(const char* FileName);
 Color GetRandomColor();
 
-// KRİTİK DÜZELTMELER: Patlama ve Komşu bulma işlemleri X ve Y bilmek ZORUNDA
+//Patlama ve Komşu bulma işlemleri X ve Y bilmek ZORUNDA
 void GetHexNeighbors(int y, int x, int neighbors[6][2]); 
-void MergeBlocks(GridCell platform[ROWS][COLS], int y, int x, FlyingHex flyingHexes[], float thickness);
-void TriggerMergeAnimation(GridCell platform[ROWS][COLS], int sourceY, int sourceX, int targetY, int targetX, FlyingHex flyingHexes[], float thickness);
+void MergeBlocks(GameAssets* ast, int y, int x);
+void TriggerMergeAnimation(GameAssets* ast, int sourceY, int sourceX, int targetY, int targetX);
 void UpdateAndDrawFlyingHexes(GameAssets* ast);
 
-void ReturnMenu(GameAssets* ast,GameState* currentState);
+void ReturnMenu(GameAssets* ast);
 void SetSoundsVolume(GameAssets* ast);
 void SetMusicsVolume(GameAssets* ast);
-void GameOverScreen(GameAssets* ast,GameState* currentState);
-void StartGameAgainGO(GameAssets* ast,GameState *currentState);
+void GameOverScreen(GameAssets* ast);
+void StartGameAgainGO(GameAssets* ast);
 void ResetGame(GameAssets* ast);
 void ReLoadGame(GameAssets* ast);
-void LevelSelection(GameAssets* ast,GameState *currentState);
+void LevelSelection(GameAssets* ast);
 void SaveScore(GameAssets* ast);
 void LoadHighScores(PlayerScore highScores[],int maxScores); // Parametreler düzeltildi
-void DrawNameInputScreen(GameAssets* ast,GameState *currentState);
-void DrawHighScoreScreen(GameAssets* ast,GameState *currentState,int maxScores);
+void DrawNameInputScreen(GameAssets* ast);
+void DrawHighScoreScreen(GameAssets* ast,int maxScores);
 void LoadLevelFromFile(GridCell platform[ROWS][COLS], const char* filename);
 
-// Bar parametreleri geri getirildi
 // ourLibrary.h içine bunu yapıştır:
 void DrawScoreBar(GameAssets *ast, float value, float maxValue, int x, int y, int width, int height);
 void IncreaseScoreBar(GameAssets *ast);
