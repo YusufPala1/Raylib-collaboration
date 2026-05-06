@@ -13,36 +13,35 @@ int main(void)
     SetTargetFPS(144);
     SetExitKey(0);
     SetRandomSeed(time(NULL));
-
+    
     // ---  OYUN DÜNYASINI YÜKLEME ---
     LoadGameAssets(&ast);
     InitGameGrid(&ast);
     InitWaitArea(&ast);
-    ast.world.currentState = STATE_NAME_INPUT; 
-
+     
     // ---  ANA OYUN DÖNGÜSÜ ---
     while (!WindowShouldClose())
     {
         switch (ast.world.currentState)
         {
             case STATE_NAME_INPUT:
-                DrawNameInputScreen(&ast, &ast.world.currentState);
+                DrawNameInputScreen(&ast);
                 break;
 
             case STATE_MAIN_MENU:
-                DrawMainMenu(&ast, &ast.world.currentState);
+                DrawMainMenu(&ast);
                 break;
 
             case STATE_LEVEL_SELECTION:
                 BeginDrawing();
                 ClearBackground(RAYWHITE);
-                LevelSelection(&ast, &ast.world.currentState);
+                LevelSelection(&ast);
                 EndDrawing();
                 break;
 
             case STATE_HIGHSCORE:
                 LoadHighScores(ast.world.highScores, MAX_TOTAL_SCORES);
-                DrawHighScoreScreen(&ast, &ast.world.currentState, MAX_TOTAL_SCORES);
+                DrawHighScoreScreen(&ast,MAX_TOTAL_SCORES);
                 break;
         
             case STATE_GAME:
@@ -53,11 +52,11 @@ int main(void)
 
             case STATE_GAME_OVER:
                 BeginDrawing();
-                GameOverScreen(&ast, &ast.world.currentState);
+                GameOverScreen(&ast);
                 EndDrawing();
                 
                 if (ast.flags.isGameOverRetry) {
-                    StartGameAgainGO(&ast, &ast.world.currentState); 
+                    StartGameAgainGO(&ast); 
                 }
                 break;
         }
@@ -66,6 +65,5 @@ int main(void)
     CloseAudioDevice();
     UnloadGameAssets(&ast);
     CloseWindow();
-    
     return 0;
 }
