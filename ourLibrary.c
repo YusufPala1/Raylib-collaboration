@@ -129,6 +129,7 @@ void LoadGameAssets(GameAssets *ast){
     ast->flags.isMorning         = true;
     ast->flags.prevDayState      = true;
     ast->flags.firstEnter        = true;
+    ast->flags.panelReady        = false;
     //-----------------------------COLORS-----------------------------
     ast->_Colors.GridColor  = (Color){235, 235, 235, 255}; // Varsayılan açık gri
     ast->_Colors.ScoreColor = DARKBLUE;
@@ -1091,7 +1092,7 @@ void UpdateAndDrawFlyingHexes(GameAssets* ast) {
 
                 // --- MERGE ---
                 if (ast->world.platform[ty][tx].stackSize > 0) {
-                   MergeBlocks(ast,ast->_integers.hoverY, ast->_integers.hoverX);
+                   MergeBlocks(ast, ty, tx);
                 }
 
                 // --- CHECK AGAIN ---
@@ -1167,7 +1168,7 @@ void UpdateAndDrawFlyingHexes(GameAssets* ast) {
                             ast->world.platform[ty][tx].stackSize = 0;
                             ast->world.platform[ty][tx].isActive = false;
                         } else {
-                            MergeBlocks(ast,ast->_integers.hoverY, ast->_integers.hoverX);
+                            MergeBlocks(ast,ty,tx);
                         }
                     }
                 }
@@ -1317,77 +1318,108 @@ bool isGridFull(GameAssets* ast){
 }
 void GameOverScreen(GameAssets* ast) {
     static bool soundPlayed = false;
+    static float iconScale = 1.0f; 
+    static Vector2 iconPos;
     static float startHeight = -300.0f;
-    // --- RESET ---
-    if (!ast->flags.isGameOver) {
+    static int baseHomeX;
+    static int baseHomeY;
+    static int baseRetryX;
+    static int baseRetryY;
+if (!ast->flags.isGameOver) {
         soundPlayed = false;
         startHeight = -300.0f;
-        ast->flags.firstEnter = true; // tekrar girince reset
+        ast->flags.panelReady = false;
+        iconScale = 1.0f;
+        ast->flags.firstEnter = true;
         return;
     }
 
-    // --- ANİMASYON BEKLE ---
+    // Animasyon bekleme (Aynı kalıyor)
     bool animationsOngoing = false;
     for (int i = 0; i < MAX_FLYING_HEX; i++) {
-        if (ast->world.flyingHexes[i].isActive) {
-            animationsOngoing = true;
-            break;
-        }
+        if (ast->world.flyingHexes[i].isActive) { animationsOngoing = true; break; }
     }
     if (animationsOngoing) return;
 
-    // --- DRAW ---
-    BeginShaderMode(ast->blurShader);
-    DrawTextureRec(ast->target.texture,
-        (Rectangle){ 0, 0, (float)ast->target.texture.width, (float)-ast->target.texture.height },
-        (Vector2){ 0, 0 }, WHITE);
-    EndShaderMode();
+    if (ast->flags.firstEnter) {
+        baseHomeX = ast->_rectangles.homeBtn.x; baseHomeY = ast->_rectangles.homeBtn.y;
+        baseRetryX = ast->_rectangles.retryBtn.x; baseRetryY = ast->_rectangles.retryBtn.y;
+        iconPos = (Vector2){ (float)GetScreenWidth() / 2 - 125, startHeight };
+        ast->flags.firstEnter = false;
+    }
 
+    // Çizim Başlangıcı (Blur ve Arka Plan)
+    BeginShaderMode(ast->blurShader);
+    DrawTextureRec(ast->target.texture, (Rectangle){ 0, 0, (float)ast->target.texture.width, (float)-ast->target.texture.height }, (Vector2){ 0, 0 }, WHITE);
+    EndShaderMode();
     DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), Fade(BLACK, 0.5f));
 
     int finalHeight = GetScreenHeight() / 2 - 300;
 
-    if (startHeight < (float)finalHeight) {
-        startHeight += 2500.0f * GetFrameTime();
-        if (startHeight >= (float)finalHeight) {
-            startHeight = (float)finalHeight;
-            if (!soundPlayed) {
-                PlaySound(ast->RIPSound);
-                soundPlayed = true;
+    // --- AŞAMA 1: DÜŞÜŞ ---
+    if (!ast->flags.panelReady) {
+        if (startHeight < (float)finalHeight) {
+            startHeight += 2500.0f * GetFrameTime();
+            iconPos.y = startHeight;
+            if (startHeight >= (float)finalHeight) {
+                startHeight = (float)finalHeight;
+                if (!soundPlayed) { PlaySound(ast->RIPSound); soundPlayed = true; }
             }
+        } else {
+            ast->flags.panelReady = true; 
         }
     }
 
-    DrawTexture(ast->gameOverIcon, GetScreenWidth()/2 - 125, (int)startHeight, WHITE);
+    // --- AŞAMA 2: PANEL VE SÜZÜLME ---
+    if (ast->flags.panelReady) {
+        // Hedefler
+        Vector2 targetPos = { (float)GetScreenWidth() / 2 +150, (float)GetScreenHeight() / 2 +140 };
+        float targetScale = 0.31f;
+        float speed = 5.0f; // Süzülme hızı
 
-    if (startHeight >= (float)finalHeight) {
-        
-        DrawTextEx(ast->_Fonts.Font4,
-            TextFormat("YOUR SCORE:%d", ast->_integers.score),
-            (Vector2){GetScreenWidth()/2 - 200, 50}, 60,1.0f, BLUE);
+        // Manuel Lerp (Hata vermez)
+        iconPos.x += (targetPos.x - iconPos.x) * speed * GetFrameTime();
+        iconPos.y += (targetPos.y - iconPos.y) * speed * GetFrameTime();
+        iconScale += (targetScale - iconScale) * speed * GetFrameTime();
 
-        DrawTexture(ast->homeIcon, ast->_rectangles.homeBtn.x,ast->_rectangles.homeBtn.y, WHITE);
-        DrawTexture(ast->retryIcon, ast->_rectangles.retryBtn.x, ast->_rectangles.retryBtn.y, WHITE);
+        // Paneli Çiz
+        CoinPanel(ast, GetScreenWidth() / 2 - 300, GetScreenHeight() / 2 - 45);
 
-        if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
-            if (CheckCollisionPointRec(GetMousePosition(), ast->_rectangles.homeBtn)) {
+        // Skoru Yazdır
+        DrawTextEx(ast->_Fonts.Font4, TextFormat("YOUR SCORE:%d", ast->_integers.score), (Vector2){ GetScreenWidth() / 2 - 200, 50 }, 60, 1.0f, BLUE);
+
+        // Buton Konumlarını Sıfırla ve Hover Kontrolü Yap
+        ast->_rectangles.homeBtn.x = baseHomeX; ast->_rectangles.homeBtn.y = baseHomeY;
+        ast->_rectangles.retryBtn.x = baseRetryX; ast->_rectangles.retryBtn.y = baseRetryY;
+
+        if(CheckCollisionPointRec(GetMousePosition(), ast->_rectangles.homeBtn)){
+            ast->_rectangles.homeBtn.x += 6; ast->_rectangles.homeBtn.y -= 12;
+            if(IsMouseButtonPressed(MOUSE_LEFT_BUTTON)){
                 ast->_floats.displayScoreCoin = 0.0f;
                 ast->_floats.displayTimeCoin = 0.0f;
                 ast->_floats.displayTotalCoin = 0.0f;
                 ast->world.currentState = STATE_MAIN_MENU;
             }
-            if (CheckCollisionPointRec(GetMousePosition(), ast->_rectangles.retryBtn)) {
+        }
+        if(CheckCollisionPointRec(GetMousePosition(), ast->_rectangles.retryBtn)){
+            ast->_rectangles.retryBtn.x += 6; ast->_rectangles.retryBtn.y -= 12;
+            if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
                 ast->_floats.displayScoreCoin = 0;
                 ast->_floats.displayTimeCoin = 0;
                 ast->_floats.displayTotalCoin = 0.0f;
                 ast->flags.isGameOverRetry = true;
             }
         }
+
+        // Butonları Çiz
+        DrawTexture(ast->homeIcon, ast->_rectangles.homeBtn.x, ast->_rectangles.homeBtn.y, WHITE);
+        DrawTexture(ast->retryIcon, ast->_rectangles.retryBtn.x, ast->_rectangles.retryBtn.y, WHITE);
+        
+        // Tıklama Kontrolleri buraya gelecek...
     }
 
-    // --- COIN HESAPLAMA ---
-   CoinPanel(ast,GetScreenWidth()/2-300,GetScreenHeight()/2-45);
-
+    // Mezar Taşını En Üste Çiz
+    DrawTextureEx(ast->gameOverIcon, iconPos, 0.0f, iconScale, WHITE);
 }
 void StartGameAgainGO(GameAssets* ast){ // start game again after game over
     if(ast->flags.isGameOverRetry){
