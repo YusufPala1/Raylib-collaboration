@@ -1330,6 +1330,10 @@ bool isGridFull(GameAssets* ast){
 void GameOverScreen(GameAssets* ast,GameState* currentState) {
     static bool soundPlayed = false;
     static float startHeight = -300.0f;
+    static int baseHomeX;
+    static int baseHomeY;
+    static int baseRetryX;
+    static int baseRetryY;
     // --- RESET ---
     if (!ast->flags.isGameOver) {
         soundPlayed = false;
@@ -1347,7 +1351,15 @@ void GameOverScreen(GameAssets* ast,GameState* currentState) {
         }
     }
     if (animationsOngoing) return;
+    if (ast->flags.firstEnter) {
+        baseHomeX = ast->_rectangles.homeBtn.x;
+        baseHomeY = ast->_rectangles.homeBtn.y;
 
+        baseRetryX = ast->_rectangles.retryBtn.x;
+        baseRetryY = ast->_rectangles.retryBtn.y;
+
+        ast->flags.firstEnter = false;
+    }
     // --- DRAW ---
     BeginShaderMode(ast->blurShader);
     DrawTextureRec(ast->target.texture,
@@ -1378,9 +1390,22 @@ void GameOverScreen(GameAssets* ast,GameState* currentState) {
             TextFormat("YOUR SCORE:%d", ast->_integers.score),
             (Vector2){GetScreenWidth()/2 - 200, 50}, 60,1.0f, BLUE);
 
-        DrawTexture(ast->homeIcon, ast->_rectangles.homeBtn.x,ast->_rectangles.homeBtn.y, WHITE);
-        DrawTexture(ast->retryIcon, ast->_rectangles.retryBtn.x, ast->_rectangles.retryBtn.y, WHITE);
-
+        DrawTexture(ast->homeIcon, ast->_rectangles.homeBtn.x,ast->_rectangles.homeBtn.y, ast->_Colors.homeBtnColor);
+        DrawTexture(ast->retryIcon, ast->_rectangles.retryBtn.x, ast->_rectangles.retryBtn.y, ast->_Colors.retryBtnColor);
+        if(CheckCollisionPointRec(GetMousePosition(), ast->_rectangles.homeBtn)){
+            ast->_rectangles.homeBtn.x = baseHomeX + 6;
+            ast->_rectangles.homeBtn.y = baseHomeY - 12;
+        } else {
+            ast->_rectangles.homeBtn.x = baseHomeX;
+            ast->_rectangles.homeBtn.y = baseHomeY;
+        }
+        if(CheckCollisionPointRec(GetMousePosition(), ast->_rectangles.retryBtn)){
+            ast->_rectangles.retryBtn.x = baseRetryX + 6;
+            ast->_rectangles.retryBtn.y = baseRetryY - 12;
+        } else {
+            ast->_rectangles.retryBtn.x = baseRetryX;
+            ast->_rectangles.retryBtn.y = baseRetryY;
+        }
         if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
             if (CheckCollisionPointRec(GetMousePosition(), ast->_rectangles.homeBtn)) {
                 ast->_floats.displayScoreCoin = 0.0f;
