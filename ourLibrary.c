@@ -5,8 +5,10 @@
 
 void LoadGameAssets(GameAssets *ast){
     //-----------------------------WORLD-----------------------------
-    ast->world.currentState=STATE_MAIN_MENU;
+    ast->world.currentState=STATE_NAME_INPUT;
+
     ast->world.playerName[0] = '\0'; // Kullanıcının ismini tutacak dizi
+
     //-----------------------------INTEGERS-----------------------------
     ast->_integers.screenWidth = 1700;
     ast->_integers.screenHeight = 950;
@@ -133,8 +135,6 @@ void LoadGameAssets(GameAssets *ast){
     ast->_Colors.barColor   = RED;
     ast->_Colors.playColor  = ColorAlpha(DARKBLUE, 0.7f);
     ast->_Colors.pauseColor = GRAY;
-    ast->_Colors.retryBtnColor = WHITE;
-    ast->_Colors.homeBtnColor = WHITE;
     //-----------------------------FONTS-----------------------------
     ast->_Fonts.Font1 = LoadFont("Fonts\\Arcade Quest.ttf");
     ast->_Fonts.Font2 = LoadFont("Fonts\\Retroforge.ttf");
@@ -158,11 +158,15 @@ void LoadGameAssets(GameAssets *ast){
     ast->_rectangles.Panel = (Rectangle){GetScreenWidth()/2-300,GetScreenHeight()/2-75,600,350};
     ast->_rectangles.homeBtn = (Rectangle){ GetScreenWidth()/2 - 125, GetScreenHeight()-80, (float)ast->homeIcon.width, (float)ast->homeIcon.height };
     ast->_rectangles.retryBtn = (Rectangle){ GetScreenWidth()/2 + 105, GetScreenHeight()-78, (float)ast->retryIcon.width, (float)ast->retryIcon.height };
+
+    ast->_rectangles.MenuExitIconBounds = (Rectangle){ast->_integers.screenWidth-700,ast->_integers.screenHeight-575,130,130};
+    ast->_rectangles.ScoreListBounds =(Rectangle) {ast->_integers.screenWidth-900,ast->_integers.screenHeight-575,130,130};
+    ast->_rectangles.MenuLevelIconBounds = (Rectangle){ast->_integers.screenWidth-1100,ast->_integers.screenHeight-575,130,130};
 }
 void UnloadGameAssets(GameAssets *ast){
     //ICON
     UnloadTexture(ast->PlayIcon);
-    UnloadTexture(ast->PauseIcon);
+    UnloadTexture(ast->PauseIcon);  
     UnloadTexture(ast->settingsIcon);
     UnloadTexture(ast->previousIcon);
     UnloadTexture(ast->SoundIcon);
@@ -219,39 +223,51 @@ void UnloadGameAssets(GameAssets *ast){
     UnloadShader(ast->blurShader);
     UnloadRenderTexture(ast->target);
 }
-void DrawMainMenu(GameAssets *ast,GameState *currentState){
-    int MenuScreenWidth=GetScreenWidth();
-    int MenuScreenHeight=GetScreenHeight();
+void DrawMainMenu(GameAssets *ast) {
     Vector2 Mouse = GetMousePosition();
     const char* title = "HEXA SORT";
     int titleFont = 135;
     Color titleColor = RED;
-    Rectangle MenuExitIconBounds = {MenuScreenWidth-700,MenuScreenHeight-575,130,130};
-    Rectangle ScoreListBounds = {MenuScreenWidth-900,MenuScreenHeight-575,130,130};
-    Rectangle MenuLevelIconBounds = {MenuScreenWidth-1100,MenuScreenHeight-575,130,130};
+
     BeginDrawing();
         ClearBackground(RAYWHITE);
-        DrawText(title,MenuScreenWidth-1225,MenuScreenHeight-750,titleFont,titleColor);
-        DrawTexture(ast->MenuExitIcon,MenuExitIconBounds.x,MenuExitIconBounds.y,WHITE);
-        DrawTextEx(ast->_Fonts.Font4,"Exit",(Vector2){MenuExitIconBounds.x+MenuExitIconBounds.width-100,MenuExitIconBounds.y+MenuExitIconBounds.height+15},30,1.0f,BLACK);
-        DrawTexture(ast->levelMapIcon,MenuLevelIconBounds.x,MenuLevelIconBounds.y,WHITE);
-        DrawTextEx(ast->_Fonts.Font4,"Level Map",(Vector2){MenuExitIconBounds.x+MenuExitIconBounds.width-545,MenuExitIconBounds.y+MenuExitIconBounds.height+15},30,1.0f,BLACK);
-        DrawTexture(ast->ScoreListIcon,ScoreListBounds.x,ScoreListBounds.y,WHITE);
-        DrawTextEx(ast->_Fonts.Font4,"Score List",(Vector2){MenuExitIconBounds.x+MenuExitIconBounds.width-330,MenuExitIconBounds.y+MenuExitIconBounds.height+15},30,1.0f,BLACK);
+        
+        // BAŞLIK
+        DrawText(title, ast->_integers.screenWidth - 1225, ast->_integers.screenHeight - 750, titleFont, titleColor);
+        
+        // EXIT BUTONU VE YAZISI (Kendi X ve Y'sine göre)
+        DrawTexture(ast->MenuExitIcon, ast->_rectangles.MenuExitIconBounds.x, ast->_rectangles.MenuExitIconBounds.y, WHITE);
+        DrawTextEx(ast->_Fonts.Font4, "Exit", 
+            (Vector2){ ast->_rectangles.MenuExitIconBounds.x + 35, ast->_rectangles.MenuExitIconBounds.y + 145 }, 
+            30, 1.0f, BLACK);
+        
+        // LEVEL MAP BUTONU VE YAZISI (Kendi X ve Y'sine göre)
+        DrawTexture(ast->levelMapIcon, ast->_rectangles.MenuLevelIconBounds.x, ast->_rectangles.MenuLevelIconBounds.y, WHITE);
+        DrawTextEx(ast->_Fonts.Font4, "Level Map", 
+            (Vector2){ ast->_rectangles.MenuLevelIconBounds.x - 15, ast->_rectangles.MenuLevelIconBounds.y + 145 }, 
+            30, 1.0f, BLACK);
+        
+        // SCORE LIST BUTONU VE YAZISI (Kendi X ve Y'sine göre)
+        DrawTexture(ast->ScoreListIcon, ast->_rectangles.ScoreListBounds.x, ast->_rectangles.ScoreListBounds.y, WHITE);
+        DrawTextEx(ast->_Fonts.Font4, "Score List", 
+            (Vector2){ ast->_rectangles.ScoreListBounds.x - 15, ast->_rectangles.ScoreListBounds.y + 145 }, 
+            30, 1.0f, BLACK);
+            
     EndDrawing();
-    if(IsMouseButtonPressed(MOUSE_LEFT_BUTTON)){
-        if(CheckCollisionPointRec(Mouse,MenuExitIconBounds)){
+
+    // TIKLAMA KONTROLLERİ
+    if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
+        if (CheckCollisionPointRec(Mouse, ast->_rectangles.MenuExitIconBounds)) {
             CloseWindow();
         }
-        else if(CheckCollisionPointRec(Mouse,MenuLevelIconBounds)){
-            *currentState = STATE_LEVEL_SELECTION;
+        else if (CheckCollisionPointRec(Mouse, ast->_rectangles.MenuLevelIconBounds)) {
+            ast->world.currentState = STATE_LEVEL_SELECTION;
             ast->flags.pageSwitch = true;
         }
-        else if(CheckCollisionPointRec(Mouse, ScoreListBounds)){
-            *currentState = STATE_HIGHSCORE;
+        else if (CheckCollisionPointRec(Mouse, ast->_rectangles.ScoreListBounds)) {
+            ast->world.currentState = STATE_HIGHSCORE;
         }
     }
-}
 }
 void TimedMessage(GameAssets *ast, int PosX, int PosY, int FontSize, float Time, const char *Message) {  
     if (ast->_floats.MessageTimer < Time) {
@@ -611,40 +627,6 @@ void UpdateHoveredCell(GameAssets* ast) {
         }
     }
 }
-void CheckGridClick(GameAssets* ast,GridCell platform[ROWS][COLS], HexStack activeHexagons[]) {
-    if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
-        if (ast->_integers.hoverX != -1 && ast->_integers.hoverY != -1) {
-            if (!platform[ast->_integers.hoverX][ast->_integers.hoverY].isAvailable) {
-                return;
-            }
-            // DURUM 1: Tıklanan grid peteği zaten dolu mu?
-            if (platform[ast->_integers.hoverY][ast->_integers.hoverX].isActive == true) {
-                // Zaten dolu, uyarı mesajını tetikle
-                ast->_floats.MessageTimer = 0.0f; 
-            }
-            
-            // DURUM 2: Petek boş. Peki bekleme alanından bir yığın seçilmiş mi?
-            else if (ast->_integers.selectedSlotIndex != -1) { 
-                int idx = ast->_integers.selectedSlotIndex;
-
-                // 1. Bekleme alanındaki veriyi Grid'e kopyala
-                platform[ast->_integers.hoverY][ast->_integers.hoverX].isActive = true;
-                for (int s = 0; s < activeHexagons[idx].stackSize; s++){
-                    platform[ast->_integers.hoverY][ast->_integers.hoverX].color[s] = activeHexagons[idx].color[s];
-                }
-                // Eğer bekleme alanında stackSize ataması yaptıysan onu al, yoksa varsayılan katman sayısını (örn: 5) ver
-                platform[ast->_integers.hoverY][ast->_integers.hoverX].stackSize = activeHexagons[idx].stackSize;
-
-                // 2. Bekleme alanındaki o yığını (stack) tamamen boşalt
-                activeHexagons[idx].isActive = false; 
-                activeHexagons[idx].isSelected = false;
-                
-                // 3. Seçim değişkenini sıfırla (Artık elimizde altıgen yok)
-                ast->_integers.selectedSlotIndex = -1;
-            }
-        }
-    }
-}
 void HandleHoverSound(GameAssets* ast)
 {
     if (ast->_integers.hoverX != -1 && ast->_integers.hoverY != -1)
@@ -772,7 +754,7 @@ void HandleDragAndDrop(GameAssets* ast) {
                     }
                     ast->world.platform[ast->_integers.hoverY][ast->_integers.hoverX].stackSize = ast->world.activeHexagons[idx].stackSize;
                     PlaySound(ast->releaseSound);
-                    MergeBlocks(ast->world.platform, ast->_integers.hoverY, ast->_integers.hoverX, ast->world.flyingHexes, ast->_floats.thickness);
+                    MergeBlocks(ast,ast->_integers.hoverY, ast->_integers.hoverX);
                     
                     ast->world.activeHexagons[idx].isActive = false; 
                 }
@@ -959,11 +941,11 @@ void GetHexNeighbors(int y,int x,int neighbors[6][2]) {
         neighbors[5][0] = y + 1; neighbors[5][1] = x + 1; // Sağ Alt
     }
 }
-void MergeBlocks(GridCell platform[ROWS][COLS], int y, int x, FlyingHex flyingHexes[], float thickness) {
-    if (!platform[y][x].isActive || platform[y][x].stackSize <= 0) return;
+void MergeBlocks(GameAssets* ast, int y, int x) {
+    if (!ast->world.platform[y][x].isActive || ast->world.platform[y][x].stackSize <= 0) return;
 
-    int topIdx = platform[y][x].stackSize - 1;
-    Color topColor = platform[y][x].color[topIdx];
+    int topIdx = ast->world.platform[y][x].stackSize - 1;
+    Color topColor = ast->world.platform[y][x].color[topIdx];
 
     int neighbors[6][2];
     GetHexNeighbors(y, x, neighbors);
@@ -974,45 +956,45 @@ void MergeBlocks(GridCell platform[ROWS][COLS], int y, int x, FlyingHex flyingHe
         int nx = neighbors[i][1];
 
         if (ny >= 0 && ny < ROWS && nx >= 0 && nx < COLS) {
-            if (platform[ny][nx].isActive && platform[ny][nx].stackSize > 0 && platform[ny][nx].isAvailable) {
+            if (ast->world.platform[ny][nx].isActive && ast->world.platform[ny][nx].stackSize > 0 && ast->world.platform[ny][nx].isAvailable) {
                 
-                int neighborTopIdx = platform[ny][nx].stackSize - 1;
-                Color neighborTopColor = platform[ny][nx].color[neighborTopIdx];
+                int neighborTopIdx = ast->world.platform[ny][nx].stackSize - 1;
+                Color neighborTopColor = ast->world.platform[ny][nx].color[neighborTopIdx];
 
                 if (ColorIsEqual(neighborTopColor, topColor)) {     
-                    TriggerMergeAnimation(platform, ny, nx, y, x, flyingHexes, thickness);
+                    TriggerMergeAnimation(ast, ny, nx, y, x);
                 }
             }
         }
     }
 }
-void TriggerMergeAnimation(GridCell platform[ROWS][COLS], int sourceY, int sourceX, int targetY, int targetX, FlyingHex flyingHexes[], float thickness) {
-    if (!platform[sourceY][sourceX].isActive || platform[sourceY][sourceX].stackSize <= 0) return;
+void TriggerMergeAnimation(GameAssets* ast, int sourceY, int sourceX, int targetY, int targetX){
+    if (!ast->world.platform[sourceY][sourceX].isActive || ast->world.platform[sourceY][sourceX].stackSize <= 0) return;
 
 
     // --- YENİ BUG ÇÖZÜMÜ: KARGO KİLİDİ (DELIVERY LOCK) ---
     // Eğer bu peteğe (source) doğru havada uçan BAŞKA altıgenler varsa,
     // teslimat bitene kadar bu peteğin yerinden kalkmasına (bölünmesine) izin verme!
     for (int k = 0; k < MAX_FLYING_HEX; k++) {
-        if (flyingHexes[k].isActive && flyingHexes[k].targetY == sourceY && flyingHexes[k].targetX == sourceX) {
+        if (ast->world.flyingHexes[k].isActive && ast->world.flyingHexes[k].targetY == sourceY && ast->world.flyingHexes[k].targetX == sourceX) {
             return; // Kargo bekliyor, kilitli kal ve uçma!
         }
     }
 
-    int topIdx = platform[sourceY][sourceX].stackSize - 1;
-    Color topColor = platform[sourceY][sourceX].color[topIdx];
+    int topIdx = ast->world.platform[sourceY][sourceX].stackSize - 1;
+    Color topColor = ast->world.platform[sourceY][sourceX].color[topIdx];
     int moveCount = 1;
 
     // Sadece üstteki aynı renkleri say
     for(int i = topIdx - 1; i >= 0; i--) {
-        if(ColorIsEqual(platform[sourceY][sourceX].color[i], topColor)) moveCount++;
+        if(ColorIsEqual(ast->world.platform[sourceY][sourceX].color[i], topColor)) moveCount++;
         else break;
     }
 
     // --- Havadaki Kuyruk (Queue) Sistemi ---
     int incoming = 0;
     for (int k = 0; k < MAX_FLYING_HEX; k++) {
-        if (flyingHexes[k].isActive && flyingHexes[k].targetY == targetY && flyingHexes[k].targetX == targetX) {
+        if (ast->world.flyingHexes[k].isActive && ast->world.flyingHexes[k].targetY == targetY && ast->world.flyingHexes[k].targetX == targetX) {
             incoming++;
         }
     }
@@ -1020,38 +1002,38 @@ void TriggerMergeAnimation(GridCell platform[ROWS][COLS], int sourceY, int sourc
     // Füzeleri havaya kaldır (Tek Tek!)
     for (int s = 0; s < moveCount; s++) {
         for (int i = 0; i < MAX_FLYING_HEX; i++) {
-            if (!flyingHexes[i].isActive) {
-                flyingHexes[i].isActive = true;
-                flyingHexes[i].color = topColor;
+            if (!ast->world.flyingHexes[i].isActive) {
+                ast->world.flyingHexes[i].isActive = true;
+                ast->world.flyingHexes[i].color = topColor;
 
                 int sourceStackIndex = topIdx - s;
-                flyingHexes[i].startPos = (Vector2){ platform[sourceY][sourceX].position.x, platform[sourceY][sourceX].position.y - (sourceStackIndex * thickness) };
+                ast->world.flyingHexes[i].startPos = (Vector2){ ast->world.platform[sourceY][sourceX].position.x, ast->world.platform[sourceY][sourceX].position.y - (sourceStackIndex * ast->_floats.thickness) };
 
                 // Hedefte üst üste binsinler diye yüksekliği ayarla
-                int targetStackIndex = platform[targetY][targetX].stackSize + incoming + s;
-                flyingHexes[i].targetPos = (Vector2){ platform[targetY][targetX].position.x, platform[targetY][targetX].position.y - (targetStackIndex * thickness) };
+                int targetStackIndex = ast->world.platform[targetY][targetX].stackSize + incoming + s;
+                ast->world.flyingHexes[i].targetPos = (Vector2){ast->world.platform[targetY][targetX].position.x, ast->world.platform[targetY][targetX].position.y - (targetStackIndex * ast->_floats.thickness) };
 
-                flyingHexes[i].progress = 0.0f;
+                ast->world.flyingHexes[i].progress = 0.0f;
                 
                 // BUG ÇÖZÜMÜ: Uçuşlar aynı anda değil, 'incoming' sayısına göre sırayla tek tek olacak!
-                flyingHexes[i].delay = (incoming + s) * 0.12f; 
+                ast->world.flyingHexes[i].delay = (incoming + s) * 0.12f; 
                 
-                flyingHexes[i].targetY = targetY;
-                flyingHexes[i].targetX = targetX;
+                ast->world.flyingHexes[i].targetY = targetY;
+                ast->world.flyingHexes[i].targetX = targetX;
                 break;
             }
         }
     }
 
     // Kaynaktan eksilt
-    platform[sourceY][sourceX].stackSize -= moveCount;
+    ast->world.platform[sourceY][sourceX].stackSize -= moveCount;
 
-    if (platform[sourceY][sourceX].stackSize <= 0) {
-        platform[sourceY][sourceX].stackSize = 0;
-        platform[sourceY][sourceX].isActive = false;
+    if (ast->world.platform[sourceY][sourceX].stackSize <= 0) {
+        ast->world.platform[sourceY][sourceX].stackSize = 0;
+        ast->world.platform[sourceY][sourceX].isActive = false;
     } else {
         // Kaynakta yeni renk açığa çıktıysa komboları başlat!
-        MergeBlocks(platform, sourceY, sourceX, flyingHexes, thickness);
+        MergeBlocks(ast, sourceY, sourceX);
     }
 }
 void UpdateAndDrawFlyingHexes(GameAssets* ast) {
@@ -1109,7 +1091,7 @@ void UpdateAndDrawFlyingHexes(GameAssets* ast) {
 
                 // --- MERGE ---
                 if (ast->world.platform[ty][tx].stackSize > 0) {
-                    MergeBlocks(ast->world.platform, ty, tx, ast->world.flyingHexes, ast->_floats.thickness);
+                   MergeBlocks(ast,ast->_integers.hoverY, ast->_integers.hoverX);
                 }
 
                 // --- CHECK AGAIN ---
@@ -1185,7 +1167,7 @@ void UpdateAndDrawFlyingHexes(GameAssets* ast) {
                             ast->world.platform[ty][tx].stackSize = 0;
                             ast->world.platform[ty][tx].isActive = false;
                         } else {
-                            MergeBlocks(ast->world.platform, ty, tx, ast->world.flyingHexes, ast->_floats.thickness);
+                            MergeBlocks(ast,ast->_integers.hoverY, ast->_integers.hoverX);
                         }
                     }
                 }
@@ -1228,10 +1210,10 @@ void SetTheme(GameAssets* ast){
     }
     
 }
-void ReturnMenu(GameAssets* ast,GameState* currentState){
+void ReturnMenu(GameAssets* ast){
     if(IsMouseButtonPressed(MOUSE_LEFT_BUTTON)){
         if(CheckCollisionPointRec(GetMousePosition(),ast->_rectangles.previousBtnBounds)){
-            *currentState = STATE_LEVEL_SELECTION;
+            ast->world.currentState = STATE_LEVEL_SELECTION;
             ast->flags.isMenuOpen = false;
 
         }
@@ -1333,13 +1315,9 @@ bool isGridFull(GameAssets* ast){
     
     return true; // Boş yer yok, uçan altıgen yok ve patlayacak aynı renkli 10'lu kalmadı: GAME OVER!
 }
-void GameOverScreen(GameAssets* ast,GameState* currentState) {
+void GameOverScreen(GameAssets* ast) {
     static bool soundPlayed = false;
     static float startHeight = -300.0f;
-    static int baseHomeX;
-    static int baseHomeY;
-    static int baseRetryX;
-    static int baseRetryY;
     // --- RESET ---
     if (!ast->flags.isGameOver) {
         soundPlayed = false;
@@ -1357,15 +1335,7 @@ void GameOverScreen(GameAssets* ast,GameState* currentState) {
         }
     }
     if (animationsOngoing) return;
-    if (ast->flags.firstEnter) {
-        baseHomeX = ast->_rectangles.homeBtn.x;
-        baseHomeY = ast->_rectangles.homeBtn.y;
 
-        baseRetryX = ast->_rectangles.retryBtn.x;
-        baseRetryY = ast->_rectangles.retryBtn.y;
-
-        ast->flags.firstEnter = false;
-    }
     // --- DRAW ---
     BeginShaderMode(ast->blurShader);
     DrawTextureRec(ast->target.texture,
@@ -1396,28 +1366,15 @@ void GameOverScreen(GameAssets* ast,GameState* currentState) {
             TextFormat("YOUR SCORE:%d", ast->_integers.score),
             (Vector2){GetScreenWidth()/2 - 200, 50}, 60,1.0f, BLUE);
 
-        DrawTexture(ast->homeIcon, ast->_rectangles.homeBtn.x,ast->_rectangles.homeBtn.y, ast->_Colors.homeBtnColor);
-        DrawTexture(ast->retryIcon, ast->_rectangles.retryBtn.x, ast->_rectangles.retryBtn.y, ast->_Colors.retryBtnColor);
-        if(CheckCollisionPointRec(GetMousePosition(), ast->_rectangles.homeBtn)){
-            ast->_rectangles.homeBtn.x = baseHomeX + 6;
-            ast->_rectangles.homeBtn.y = baseHomeY - 12;
-        } else {
-            ast->_rectangles.homeBtn.x = baseHomeX;
-            ast->_rectangles.homeBtn.y = baseHomeY;
-        }
-        if(CheckCollisionPointRec(GetMousePosition(), ast->_rectangles.retryBtn)){
-            ast->_rectangles.retryBtn.x = baseRetryX + 6;
-            ast->_rectangles.retryBtn.y = baseRetryY - 12;
-        } else {
-            ast->_rectangles.retryBtn.x = baseRetryX;
-            ast->_rectangles.retryBtn.y = baseRetryY;
-        }
+        DrawTexture(ast->homeIcon, ast->_rectangles.homeBtn.x,ast->_rectangles.homeBtn.y, WHITE);
+        DrawTexture(ast->retryIcon, ast->_rectangles.retryBtn.x, ast->_rectangles.retryBtn.y, WHITE);
+
         if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
             if (CheckCollisionPointRec(GetMousePosition(), ast->_rectangles.homeBtn)) {
                 ast->_floats.displayScoreCoin = 0.0f;
                 ast->_floats.displayTimeCoin = 0.0f;
                 ast->_floats.displayTotalCoin = 0.0f;
-                *currentState = STATE_MAIN_MENU;
+                ast->world.currentState = STATE_MAIN_MENU;
             }
             if (CheckCollisionPointRec(GetMousePosition(), ast->_rectangles.retryBtn)) {
                 ast->_floats.displayScoreCoin = 0;
@@ -1432,13 +1389,13 @@ void GameOverScreen(GameAssets* ast,GameState* currentState) {
    CoinPanel(ast,GetScreenWidth()/2-300,GetScreenHeight()/2-45);
 
 }
-void StartGameAgainGO(GameAssets* ast,GameState *currentState){ // start game again after game over
+void StartGameAgainGO(GameAssets* ast){ // start game again after game over
     if(ast->flags.isGameOverRetry){
         ResetGame(ast);
         ReLoadGame(ast);
         ast->flags.isGameOverRetry = false;
         
-        *currentState = STATE_GAME;
+        ast->world.currentState = STATE_GAME;
     }
     
 }
@@ -1479,7 +1436,7 @@ void ReLoadGame(GameAssets* ast){
         }
         
 }
-void LevelSelection(GameAssets* ast,GameState *currentState){
+void LevelSelection(GameAssets* ast){
     Rectangle previousIconLvlSectionBtnBounds = {10,10,ast->previousIcon.width,ast->previousIcon.height};
     Rectangle level1Bounds = {GetScreenWidth()/2-235,5*GetScreenHeight()/5-290,200,200};
     Rectangle level2Bounds = {GetScreenWidth()/2+70,3*GetScreenHeight()/5-90,200,200};
@@ -1493,32 +1450,32 @@ void LevelSelection(GameAssets* ast,GameState *currentState){
     DrawTexture(ast->previousIcon,previousIconLvlSectionBtnBounds.x,previousIconLvlSectionBtnBounds.y,WHITE);
     if(IsMouseButtonPressed(MOUSE_LEFT_BUTTON)&&!ast->flags.pageSwitch){
         if(CheckCollisionPointRec(GetMousePosition(),previousIconLvlSectionBtnBounds)){
-            *currentState = STATE_MAIN_MENU;
+           ast->world.currentState = STATE_MAIN_MENU;
         }
         else if (CheckCollisionPointRec(GetMousePosition(), level1Bounds)) {
             ast->_integers.selectedLevel = 1;
             ast->flags.levelJustSelected = true;
-            *currentState = STATE_GAME;      
+            ast->world.currentState = STATE_GAME;      
         }
         else if (CheckCollisionPointRec(GetMousePosition(), level2Bounds)) {
             ast->_integers.selectedLevel = 2;
             ast->flags.levelJustSelected = true;            
-            *currentState = STATE_GAME;  
+            ast->world.currentState = STATE_GAME;  
         }
         else if (CheckCollisionPointRec(GetMousePosition(), level3Bounds)) {
             ast->_integers.selectedLevel = 3;
             ast->flags.levelJustSelected = true;           
-            *currentState = STATE_GAME; 
+           ast->world.currentState = STATE_GAME; 
         }
         else if (CheckCollisionPointRec(GetMousePosition(), level4Bounds)) {
             ast->_integers.selectedLevel = 4;
             ast->flags.levelJustSelected = true;           
-            *currentState = STATE_GAME; 
+            ast->world.currentState = STATE_GAME; 
         }
         else if (CheckCollisionPointRec(GetMousePosition(), level5Bounds)) {
             ast->_integers.selectedLevel = 5;
             ast->flags.levelJustSelected = true;           
-            *currentState = STATE_GAME;
+           ast->world.currentState = STATE_GAME;
         }
         
     }
@@ -1530,6 +1487,7 @@ void LevelSelection(GameAssets* ast,GameState *currentState){
     DrawTexture(ast->level5,GetScreenWidth()/2-17,GetScreenHeight()/4-235,WHITE);
 
 }
+
 // 1. SKORLARI DOSYADAN OKUMA (Load)
 void LoadHighScores(PlayerScore highScores[],int maxScores) {
     // Başlangıçta hepsini temizle (Eğer dosya boşsa listede çöp değer görünmesin)
@@ -1603,7 +1561,7 @@ void SaveScore(GameAssets* ast) {
     }
 }
 // 3. KULLANICI ADI GİRİŞ EKRANI
-void DrawNameInputScreen(GameAssets* ast,GameState *currentState) {
+void DrawNameInputScreen(GameAssets* ast) {
     BeginDrawing();
     ClearBackground(RAYWHITE);
 
@@ -1644,12 +1602,12 @@ void DrawNameInputScreen(GameAssets* ast,GameState *currentState) {
 
     // İsim yazıldıysa ENTER ile ana menüye geç
     if (IsKeyPressed(KEY_ENTER) && ast->_integers.letterCount > 0) {
-        *currentState = STATE_MAIN_MENU; 
+        ast->world.currentState = STATE_MAIN_MENU; 
     }
 }
 
 // 4. LİDERLİK TABLOSU (HIGH SCORE) EKRANI
-void DrawHighScoreScreen(GameAssets* ast,GameState *currentState,int maxScores) {
+void DrawHighScoreScreen(GameAssets* ast,int maxScores) {
 
     static int currentPage = 0;
     
@@ -1665,7 +1623,7 @@ void DrawHighScoreScreen(GameAssets* ast,GameState *currentState,int maxScores) 
 
     if(IsMouseButtonPressed(MOUSE_LEFT_BUTTON)){
         if(CheckCollisionPointRec(Mouse,previousIconBounds)){
-            *currentState = STATE_MAIN_MENU;
+           ast->world.currentState = STATE_MAIN_MENU;
         }
     }
 
@@ -1980,7 +1938,7 @@ void UpdateGameState(GameAssets* ast) {
     UpdateGameMusic(ast);
     CheckMenuStatus(ast);
     HandleMenuButtonClicks(ast);
-    ReturnMenu(ast, &ast->world.currentState);
+    ReturnMenu(ast);
     SetSoundsVolume(ast);
     SetMusicsVolume(ast);
 }
