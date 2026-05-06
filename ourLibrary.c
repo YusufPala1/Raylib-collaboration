@@ -1915,3 +1915,86 @@ void CoinPanel(GameAssets* ast,int PanelPosX,int PanelPosY){
 
     DrawTextEx(ast->_Fonts.Font4,TextFormat("%d",(int)ast->_floats.displayTotalCoin),(Vector2){ast->_rectangles.Panel.x+299.0f,ast->_rectangles.Panel.y+200},52,1.0f,YELLOW);
 }
+
+
+// --- 1. OYUN MANTIĞI (Fizik, Tıklamalar, Süreler, Müzik) ---
+void UpdateGameState(GameAssets* ast) {
+    if(!ast->flags.isMenuOpen && !ast->flags.isGameOver){
+        ast->_floats.TotalPlayTime += GetFrameTime();
+    }
+    
+    if(ast->flags.levelJustSelected){
+        ResetGame(ast);      // 1. Skorları ve eldeki taşları sıfırla
+        ReLoadGame(ast);     // 2. Haritayı (Grid'i) baştan diz
+        ast->flags.levelJustSelected = false;
+    }
+    
+    if (!ast->flags.isGameOver && !ast->flags.isMenuOpen) {
+        UpdateHoveredCell(ast);
+        HandleDragAndDrop(ast);
+        HandleHoverSound(ast);
+        UpdateWaitSlotsCell(ast);
+        SetColorAccDayCycle(ast);
+        DayCycle(ast);
+
+        // ---Game Over ve Skor Kaydı ---
+        if(!ast->flags.isGameOver && isGridFull(ast)){
+            SaveScore(ast);
+            ast->flags.isGameOver = true;
+            ast->world.currentState = STATE_GAME_OVER;
+        }
+    }
+    
+    // --- Menü ve Müzik Güncellemeleri ---
+    UpdateGameMusic(ast);
+    CheckMenuStatus(ast);
+    HandleMenuButtonClicks(ast);
+    ReturnMenu(ast, &ast->world.currentState);
+    SetSoundsVolume(ast);
+    SetMusicsVolume(ast);
+}
+
+// --- 2. OYUN ÇİZİMİ (Ekrana Basılan Her Şey) ---
+void DrawGameState(GameAssets* ast) {
+    BeginDrawing();
+    IncreaseScoreBar(ast);
+    
+    // --- Sanal Tuvale Çizim (Blur için) ---
+    BeginTextureMode(ast->target);
+    SetTheme(ast);
+    DrawScoreBar(ast, ast->_floats.scoreBarValue, ast->_floats.maxScoreBar, 30, 200, 400, 30);
+    DrawText(TextFormat("%d/%d", (int)ast->_floats.scoreBarValue, (int)ast->_floats.maxScoreBar), 200, 205, 30, BLACK);
+    
+    DrawTexture(ast->PlayIcon, ast->_rectangles.PlayIconBounds.x, ast->_rectangles.PlayIconBounds.y, ast->_Colors.playColor);
+    DrawTexture(ast->PauseIcon, ast->_rectangles.PauseIconBounds.x, ast->_rectangles.PauseIconBounds.y, ast->_Colors.pauseColor);
+    
+    UpdateCellColors(ast);
+    TimedMessage(ast, ast->_integers.screenWidth - 500, ast->_integers.screenHeight - 50, 35, 3.0f, "The place already occupied!");
+    DrawGameGrid(ast);
+    UpdateAndDrawFlyingHexes(ast);
+    DrawWaitArea(ast);
+    refreshGame(ast);
+
+    DrawDayCycle(ast);
+    PlayDayCycle(ast);
+    ast->flags.prevDayState = ast->flags.isMorning;
+
+    if (ast->flags.isMenuOpen) DrawCircleToSelect(ast);
+    RefillWaitSlots(ast);
+    EndTextureMode();
+
+    // --- Gerçek Ekrana Basım ve Blur ---
+    if (ast->flags.isMenuOpen) {
+        BeginShaderMode(ast->blurShader);
+        DrawTextureRec(ast->target.texture, (Rectangle){ 0, 0, (float)ast->target.texture.width, (float)-ast->target.texture.height }, (Vector2){ 0, 0 }, WHITE);
+        EndShaderMode();
+        
+        DrawRectangle(0, 0, 1700, 950, Fade(RAYWHITE, 0.3f));
+    } else {
+        DrawTextureRec(ast->target.texture, (Rectangle){ 0, 0, (float)ast->target.texture.width, (float)-ast->target.texture.height }, (Vector2){ 0, 0 }, WHITE);
+    }
+    
+    // Arayüz en son çizilir
+    DrawMenuUI(ast);
+    EndDrawing();
+}
