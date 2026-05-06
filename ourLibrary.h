@@ -44,7 +44,7 @@ typedef struct
     Font Font1,Font2,Font3,Font4,Font5;
 }GameFonts;
 typedef struct{
-Rectangle settingsBtnBounds,MusicOnOffBtnBounds,soundBtnBounds,previousBtnBounds,refreshBtnBounds,hexagonnumberBtnBounds,WholeMenuBounds,dayCylceBtnBounds,PlayIconBounds,PauseIconBounds;
+Rectangle settingsBtnBounds,MusicOnOffBtnBounds,soundBtnBounds,previousBtnBounds,refreshBtnBounds,hexagonnumberBtnBounds,WholeMenuBounds,dayCylceBtnBounds,PlayIconBounds,PauseIconBounds,Panel,homeBtn,retryBtn;
 }GameRectangles;
 
 typedef struct {
@@ -178,4 +178,5 @@ void LoadLevelFromFile(GridCell platform[ROWS][COLS], const char* filename);
 // ourLibrary.h içine bunu yapıştır:
 void DrawScoreBar(GameAssets *ast, float value, float maxValue, int x, int y, int width, int height);
 void IncreaseScoreBar(GameAssets *ast);
+void CoinPanel(GameAssets* ast,int PanelPosX,int PanelPosY);
 #endif
