@@ -40,12 +40,11 @@ int main(void)
                 break;
 
             case STATE_HIGHSCORE:
-                LoadHighScores(ast.world.highScores, MAX_TOTAL_SCORES);
-                DrawHighScoreScreen(&ast,MAX_TOTAL_SCORES);
+                LoadHighScores(ast.world.highScores);
+                DrawHighScoreScreen(&ast);
                 break;
         
             case STATE_GAME:
-                //Dev kod yığını iki tertemiz satıra dönüştü!
                 UpdateGameState(&ast);
                 DrawGameState(&ast);
                 break;
