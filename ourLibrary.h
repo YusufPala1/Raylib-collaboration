@@ -11,11 +11,12 @@
 #define MAX_FLOATING_TEXT 50
 
 #define SCORES_PER_PAGE 10
-#define MAX_TOTAL_SCORES 50
+#define MAX_TOTAL_SCORES 100
 
 // Struct Tanımlamalarımız
 typedef enum {
-    STATE_NAME_INPUT, // Oyun artık isim girme ekranıyla başlayacak
+    STATE_START_SCREEN, //oyun artık bir isim girme ekranıyla başlamayacak
+    STATE_NAME_INPUT,  // Oyun artık isim girme ekranıyla başlayacak
     STATE_MAIN_MENU,
     STATE_GAME,
     STATE_HIGHSCORE, // Yüksek Skor ekranı
@@ -33,7 +34,7 @@ typedef struct
 }GameIntegers;
 
 typedef struct {
-    bool panelReady,levelJustSelected,isGameOver,isGameOverRetry,isMusicPlay,isHGNIconSelected,isPREIconSelected,isSNDIconSelected,isREFIconSelected,isMorning,PrevDayState,pageSwitch,isMenuOpen,prevDayState,firstEnter; 
+    bool levelJustSelected,isGameOver,isGameOverRetry,isMusicPlay,isHGNIconSelected,isPREIconSelected,isSNDIconSelected,isREFIconSelected,isMorning,PrevDayState,pageSwitch,isMenuOpen,prevDayState,firstEnter; 
 }GameFlags;
 typedef struct
 {
@@ -41,7 +42,7 @@ typedef struct
 }GameColors;
 typedef struct
 {
-    Font Font1,Font2,Font3,Font4,Font5;
+    Font Font4;
 }GameFonts;
 typedef struct{
 Rectangle settingsBtnBounds,MusicOnOffBtnBounds,soundBtnBounds,previousBtnBounds,refreshBtnBounds,hexagonnumberBtnBounds,WholeMenuBounds,dayCylceBtnBounds,PlayIconBounds,PauseIconBounds,Panel,homeBtn,retryBtn,MenuExitIconBounds,ScoreListBounds,MenuLevelIconBounds;
@@ -96,7 +97,7 @@ typedef struct {
 } GameWorld;
 
 typedef struct{
-    Texture2D CoinIcon,PanelPlayIcon,refreshIcon,nightBG,morningBG,settingsIcon,SoundIcon,previousIcon,hexagonnumberIcon,falsehexagonnumberIcon,MuteIcon,SunIcon,MoonIcon,diamondIcon,swordIcon,heartIcon,lightningIcon,skullIcon,fireIcon,levelMapIcon,gameOverIcon,homeIcon,retryIcon, LevelSelectionPage,level1,level2,level3,level4,level5,hexLock,ScoreListIcon,ScoreList_1_st,ScoreList_2_nd,ScoreList_3_rd,MusicOff,MusicOn,MenuExitIcon,hexaIcon,PlayIcon,PauseIcon;
+    Texture2D CoinIcon,PanelPlayIcon,refreshIcon,nightBG,morningBG,settingsIcon,SoundIcon,previousIcon,hexagonnumberIcon,falsehexagonnumberIcon,MuteIcon,SunIcon,MoonIcon,diamondIcon,swordIcon,heartIcon,lightningIcon,skullIcon,fireIcon,levelMapIcon,gameOverIcon,homeIcon,retryIcon, LevelSelectionPage,level1,level2,level3,level4,level5,hexLock,ScoreListIcon,ScoreList_1_st,ScoreList_2_nd,ScoreList_3_rd,MusicOff,MusicOn,MenuExitIcon,hexaIcon,PlayIcon,PauseIcon,bee;
     Sound coinSound,mergeSound,hoverSound,holdSound,releaseSound,settingsOpenSound, settingsCloseSound,refreshGameSound,morningSound,nightSound,errorSound,RIPSound;
     Music BackGroundMusic;
     Shader blurShader;
@@ -167,9 +168,10 @@ void ResetGame(GameAssets* ast);
 void ReLoadGame(GameAssets* ast);
 void LevelSelection(GameAssets* ast);
 void SaveScore(GameAssets* ast);
-void LoadHighScores(PlayerScore highScores[] ); // Parametreler düzeltildi
+void LoadHighScores(PlayerScore highScores[],int maxScores); // Parametreler düzeltildi
 void DrawNameInputScreen(GameAssets* ast);
-void DrawHighScoreScreen(GameAssets* ast);
+void DrawStartScreen(GameAssets *ast);
+void DrawHighScoreScreen(GameAssets* ast,int maxScores);
 void LoadLevelFromFile(GridCell platform[ROWS][COLS], const char* filename);
 
 // ourLibrary.h içine bunu yapıştır:
