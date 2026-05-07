@@ -11,41 +11,42 @@
 #define MAX_FLOATING_TEXT 50
 
 #define SCORES_PER_PAGE 10
-#define MAX_TOTAL_SCORES 100
+#define MAX_TOTAL_SCORES 50
 
 // Struct Tanımlamalarımız
 typedef enum {
-    STATE_START_SCREEN, //oyun artık bir isim girme ekranıyla başlamayacak
-    STATE_NAME_INPUT,  // Oyun artık isim girme ekranıyla başlayacak
+    STATE_START_SCREEN,
+    STATE_NAME_INPUT, // Oyun artık isim girme ekranıyla başlayacak
     STATE_MAIN_MENU,
     STATE_GAME,
     STATE_HIGHSCORE, // Yüksek Skor ekranı
     STATE_LEVEL_SELECTION,
-    STATE_GAME_OVER  
+    STATE_GAME_OVER,
+    STATE_GAME_WIN
 } GameState;
 
 typedef struct 
 {
-    float MessageTimer,MessageTimerD,gameAreaHeight,padding,scoreBarValue,targetScoreValue,maxScoreBar,speed,usableWidth,usableHeight,hexRadiusX,hexRadiusY,hexRadius,hexSpacingX,hexSpacingY,gridWidth,gridHeight,startX,startY,thickness,timeSinceLastMove,TotalPlayTime,displayScoreCoin,displayTotalCoin,displayTimeCoin;
+    float circleColorRadius,MessageTimer,MessageTimerD,gameAreaHeight,padding,scoreBarValue,targetScoreValue,maxScoreBar,speed,usableWidth,usableHeight,hexRadiusX,hexRadiusY,hexRadius,hexSpacingX,hexSpacingY,gridWidth,gridHeight,startX,startY,thickness,timeSinceLastMove,TotalPlayTime,displayScoreCoin,displayTotalCoin,displayTimeCoin;
 }GameFloats;
 typedef struct 
 {
-    int screenWidth,screenHeight,selectedLevel,score,hoverX,hoverY,lastHoveredX,lastHoveredY,selectedSlotIndex,ScoreCoin,TimeCoin,TotalCoin,displayScoreCoin,letterCount;
+    int CCJPrice,MJPrice,DJPrice,totalStack,savedCoins,targetHexCount,targetLockCount,brokenHexCount,brokenLockCount,moveSourceY,moveSourceX,CoinWidth,CoinHeight,screenWidth,screenHeight,selectedLevel,score,hoverX,hoverY,lastHoveredX,lastHoveredY,selectedSlotIndex,ScoreCoin,TimeCoin,TotalCoin,displayScoreCoin,letterCount;
 }GameIntegers;
 
 typedef struct {
-    bool levelJustSelected,isGameOver,isGameOverRetry,isMusicPlay,isHGNIconSelected,isPREIconSelected,isSNDIconSelected,isREFIconSelected,isMorning,PrevDayState,pageSwitch,isMenuOpen,prevDayState,firstEnter; 
+    bool isMoveSourceSelected,isCCJSelected,isMJSelected,isDJSelected,panelReady,levelJustSelected,isGameOver,isGameOverRetry,isMusicPlay,isHGNIconSelected,isPREIconSelected,isSNDIconSelected,isREFIconSelected,isMorning,PrevDayState,pageSwitch,isMenuOpen,prevDayState,firstEnter; 
 }GameFlags;
 typedef struct
 {
-    Color GridColor,ScoreColor,barColor,playColor,pauseColor;
+    Color CCJCoinTextColor,MJCoinTextColor,DJCoinTextColor,JokerSelection,GridColor,ScoreColor,barColor,playColor,pauseColor;
 }GameColors;
 typedef struct
 {
     Font Font4;
 }GameFonts;
 typedef struct{
-Rectangle settingsBtnBounds,MusicOnOffBtnBounds,soundBtnBounds,previousBtnBounds,refreshBtnBounds,hexagonnumberBtnBounds,WholeMenuBounds,dayCylceBtnBounds,PlayIconBounds,PauseIconBounds,Panel,homeBtn,retryBtn,MenuExitIconBounds,ScoreListBounds,MenuLevelIconBounds;
+Rectangle WholeScreenBounds,MoveJokerBounds,ChangeColorJokerBounds,DestroyJokerBounds,settingsBtnBounds,MusicOnOffBtnBounds,soundBtnBounds,previousBtnBounds,refreshBtnBounds,hexagonnumberBtnBounds,WholeMenuBounds,dayCylceBtnBounds,PlayIconBounds,PauseIconBounds,Panel,homeBtn,retryBtn,MenuExitIconBounds,ScoreListBounds,MenuLevelIconBounds;
 }GameRectangles;
 
 typedef struct {
@@ -84,6 +85,7 @@ typedef struct {
 typedef struct {
     char name[16]; // 15 Karakter + 1 bitiş (\0) karakteri için!
     int score;
+    int coins;
 } PlayerScore;
 
 typedef struct {
@@ -96,9 +98,9 @@ typedef struct {
     GameState currentState;
 } GameWorld;
 
-typedef struct{
-    Texture2D CoinIcon,PanelPlayIcon,refreshIcon,nightBG,morningBG,settingsIcon,SoundIcon,previousIcon,hexagonnumberIcon,falsehexagonnumberIcon,MuteIcon,SunIcon,MoonIcon,diamondIcon,swordIcon,heartIcon,lightningIcon,skullIcon,fireIcon,levelMapIcon,gameOverIcon,homeIcon,retryIcon, LevelSelectionPage,level1,level2,level3,level4,level5,hexLock,ScoreListIcon,ScoreList_1_st,ScoreList_2_nd,ScoreList_3_rd,MusicOff,MusicOn,MenuExitIcon,hexaIcon,PlayIcon,PauseIcon,bee;
-    Sound coinSound,mergeSound,hoverSound,holdSound,releaseSound,settingsOpenSound, settingsCloseSound,refreshGameSound,morningSound,nightSound,errorSound,RIPSound;
+typedef struct{ 
+    Texture2D bee,WinIcon,hexLockUI,brush,blankBrush,yellowBrush,grayBrush,redBrush,magentaBrush,blueBrush,greenBrush,DestroyJoker,ChangeColorJoker,MoveJoker,CoinIcon,PanelPlayIcon,refreshIcon,nightBG,morningBG,settingsIcon,SoundIcon,previousIcon,hexagonnumberIcon,falsehexagonnumberIcon,MuteIcon,SunIcon,MoonIcon,diamondIcon,swordIcon,heartIcon,lightningIcon,skullIcon,fireIcon,levelMapIcon,gameOverIcon,homeIcon,retryIcon, LevelSelectionPage,level1,level2,level3,level4,level5,hexLock,ScoreListIcon,ScoreList_1_st,ScoreList_2_nd,ScoreList_3_rd,MusicOff,MusicOn,MenuExitIcon,hexaIcon,PlayIcon,PauseIcon;
+    Sound colorExists,coinSound,mergeSound,hoverSound,holdSound,releaseSound,settingsOpenSound, settingsCloseSound,refreshGameSound,morningSound,nightSound,errorSound,RIPSound;
     Music BackGroundMusic;
     Shader blurShader;
     RenderTexture2D target;
@@ -168,19 +170,26 @@ void ResetGame(GameAssets* ast);
 void ReLoadGame(GameAssets* ast);
 void LevelSelection(GameAssets* ast);
 void SaveScore(GameAssets* ast);
-void LoadHighScores(PlayerScore highScores[],int maxScores); // Parametreler düzeltildi
+void LoadHighScores(PlayerScore highScores[] ); // Parametreler düzeltildi
 void DrawNameInputScreen(GameAssets* ast);
 void DrawStartScreen(GameAssets *ast);
-void DrawHighScoreScreen(GameAssets* ast,int maxScores);
+void DrawHighScoreScreen(GameAssets* ast);
 void LoadLevelFromFile(GridCell platform[ROWS][COLS], const char* filename);
 
 // ourLibrary.h içine bunu yapıştır:
 void DrawScoreBar(GameAssets *ast, float value, float maxValue, int x, int y, int width, int height);
 void IncreaseScoreBar(GameAssets *ast);
 void CoinPanel(GameAssets* ast,int PanelPosX,int PanelPosY);
-
-
+void DrawJoker(GameAssets* ast);
+void DestroyJokerUse(GameAssets* ast);
+void UpdateMoveJokerLogic(GameAssets* ast);
+void DrawMoveJokerGhost(GameAssets* ast);
+void ColorPaletteUse(GameAssets* ast);
+void DrawColorPalette(GameAssets* ast);
 void UpdateGameState(GameAssets* ast);
+void DrawCoinHUD(GameAssets* ast);
+void GameWinScreen(GameAssets* ast);
 void DrawGameState(GameAssets* ast);
+void DrawCoinHUD(GameAssets* ast);
 
 #endif
