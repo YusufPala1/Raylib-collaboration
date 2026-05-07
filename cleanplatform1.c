@@ -5,7 +5,7 @@
 
 int main(void)
 {
-    // ---  SİSTEM BAŞLATMA --
+    // ---  SİSTEM BAŞLATMA ---
     GameAssets ast = {0};
     SetConfigFlags(FLAG_MSAA_4X_HINT);
     InitWindow(1700, 950, "Hexa Sort - Platform");
@@ -24,6 +24,10 @@ int main(void)
     {
         switch (ast.world.currentState)
         {
+            case STATE_START_SCREEN:
+            DrawStartScreen(&ast);
+            break;
+            
             case STATE_NAME_INPUT:
                 DrawNameInputScreen(&ast);
                 break;
@@ -40,11 +44,12 @@ int main(void)
                 break;
 
             case STATE_HIGHSCORE:
-                LoadHighScores(ast.world.highScores);
-                DrawHighScoreScreen(&ast);
+                LoadHighScores(ast.world.highScores, MAX_TOTAL_SCORES);
+                DrawHighScoreScreen(&ast,MAX_TOTAL_SCORES);
                 break;
         
             case STATE_GAME:
+                //Dev kod yığını iki tertemiz satıra dönüştü!
                 UpdateGameState(&ast);
                 DrawGameState(&ast);
                 break;
