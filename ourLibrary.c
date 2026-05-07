@@ -23,8 +23,14 @@ void LoadGameAssets(GameAssets *ast){
     ast->_integers.TimeCoin = 0;
     ast->_integers.TotalCoin = ast->_integers.TimeCoin+ast->_integers.ScoreCoin;
     ast->_integers.letterCount = 0;
-
-
+    ast->_integers.CoinWidth = 30;
+    ast->_integers.CoinHeight =30;
+    ast->_integers.moveSourceX = 0.0f;
+    ast->_integers.moveSourceY = 0.0f;
+    ast->_integers.totalStack = 0;
+    ast->_integers.CCJPrice =50;
+    ast->_integers.MJPrice =90;
+    ast->_integers.DJPrice =150;
     //-----------------------------FLOATS-----------------------------
     ast->_floats.MessageTimer = 10.0f;
     ast->_floats.MessageTimerD = 10.0f;
@@ -51,6 +57,8 @@ void LoadGameAssets(GameAssets *ast){
     ast->_floats.displayScoreCoin = 0.0f;
     ast->_floats.displayTimeCoin = 0.0f;
     ast->_floats.displayTotalCoin = 0.0f;
+    ast->_floats.circleColorRadius = 13.0f;
+    
     //-----------------------------TEXTURE2D-----------------------------
     ast-> MusicOff = LoadIcon("icon\\MusicOff.png",50,50);
     ast-> MusicOn = LoadIcon("icon\\MusicOn.png",50,50);
@@ -91,8 +99,22 @@ void LoadGameAssets(GameAssets *ast){
     ast-> PlayIcon  = LoadIcon("icon\\play.png",36,36);
     ast-> PauseIcon = LoadIcon("icon\\pause.png",36,36);
     ast-> PanelPlayIcon = LoadIcon("icon\\PanelPlay.png",23,23);
-    ast-> CoinIcon = LoadIcon("icon\\Coin.png",30,30);
-    ast->bee = LoadIcon("icon\\bee.png",200,200);
+    ast-> CoinIcon = LoadIcon("icon\\Coin.png",ast->_integers.CoinWidth,ast->_integers.CoinHeight);
+    ast-> DestroyJoker = LoadIcon("icon\\DestroyJoker.png",70,70);
+    ast-> ChangeColorJoker = LoadIcon("icon\\ChangeColorJoker.png",70,70);
+    ast-> MoveJoker = LoadIcon("icon\\MoveJoker.png",119,70);
+    ast-> greenBrush = LoadIcon("icon\\greenBrush.png",50,50);
+    ast-> blueBrush = LoadIcon("icon\\blueBrush.png",50,50);
+    ast-> magentaBrush = LoadIcon("icon\\magentaBrush.png",50,50);
+    ast-> yellowBrush = LoadIcon("icon\\yellowBrush.png",50,50);
+    ast-> redBrush = LoadIcon("icon\\redBrush.png",50,50);
+    ast-> grayBrush = LoadIcon("icon\\grayBrush.png",50,50);
+    ast-> blankBrush = LoadIcon("icon\\blankBrush.png",50,50);
+    ast-> hexLockUI = LoadIcon("icon\\hexlock.png",60,60);
+    ast-> WinIcon = LoadIcon("icon\\WinIcon.png",250,250);
+    ast-> bee = LoadIcon("icon\\bee.png",200,200);
+    ast-> brush = ast->blankBrush;
+
     //-----------------------------SOUNDS-----------------------------
     ast-> mergeSound = LoadSound("SoundEffects\\mergeSound.mp3");
     ast-> hoverSound = LoadSound("SoundEffects\\HoverSound.mp3");
@@ -106,6 +128,7 @@ void LoadGameAssets(GameAssets *ast){
     ast-> errorSound = LoadSound("SoundEffects\\Error.mp3");
     ast-> RIPSound = LoadSound("SoundEffects\\RIPSound.mp3");
     ast-> coinSound = LoadSound("SoundEffects\\CoinSound.wav");
+    ast-> colorExists = LoadSound("SoundEffects\\ColorExists.mp3");
     //-----------------------------MUSICS-----------------------------
     ast-> BackGroundMusic = AddMusic("Music\\Snowman.mp3");
 
@@ -129,18 +152,24 @@ void LoadGameAssets(GameAssets *ast){
     ast->flags.isMorning         = true;
     ast->flags.prevDayState      = true;
     ast->flags.firstEnter        = true;
+    ast->flags.panelReady        = false;
+    ast->flags.isDJSelected      = false;
+    ast->flags.isMJSelected      = false;
+    ast->flags.isCCJSelected     = false;
+    ast->flags.isMoveSourceSelected = false;
     //-----------------------------COLORS-----------------------------
     ast->_Colors.GridColor  = (Color){235, 235, 235, 255}; // Varsayılan açık gri
     ast->_Colors.ScoreColor = DARKBLUE;
     ast->_Colors.barColor   = RED;
     ast->_Colors.playColor  = ColorAlpha(DARKBLUE, 0.7f);
     ast->_Colors.pauseColor = GRAY;
+    ast->_Colors.JokerSelection = BLANK;
     //-----------------------------FONTS-----------------------------
     ast->_Fonts.Font4 = LoadFont("Fonts\\Russo_One.ttf");
-
     //-----------------------------RECTANGLES-----------------------------
     Vector2 PlayIconPos = {5,905};
     Vector2 PauseIconPos= {45,905};
+    ast->_rectangles.WholeScreenBounds = (Rectangle){0,0,GetScreenWidth(),GetScreenHeight()};
     ast->_rectangles.settingsBtnBounds = (Rectangle){ ast->_integers.screenWidth - 80, 30, 60, 60 };
     ast->_rectangles.MusicOnOffBtnBounds = (Rectangle){ast->_integers.screenWidth - 75, 100, 50, 50};
     ast->_rectangles.soundBtnBounds = (Rectangle){ ast->_integers.screenWidth - 75, 160, 50, 50 }; 
@@ -154,6 +183,11 @@ void LoadGameAssets(GameAssets *ast){
     ast->_rectangles.Panel = (Rectangle){GetScreenWidth()/2-300,GetScreenHeight()/2-75,600,350};
     ast->_rectangles.homeBtn = (Rectangle){ GetScreenWidth()/2 - 125, GetScreenHeight()-80, (float)ast->homeIcon.width, (float)ast->homeIcon.height };
     ast->_rectangles.retryBtn = (Rectangle){ GetScreenWidth()/2 + 105, GetScreenHeight()-78, (float)ast->retryIcon.width, (float)ast->retryIcon.height };
+
+    
+    ast->_rectangles.MoveJokerBounds = (Rectangle){ast->_integers.screenWidth-250,ast->_integers.screenHeight-200,80,105};
+    ast->_rectangles.ChangeColorJokerBounds = (Rectangle){ast->_rectangles.MoveJokerBounds.x+88,ast->_integers.screenHeight-200,80,105};
+    ast->_rectangles.DestroyJokerBounds = (Rectangle){ast->_rectangles.MoveJokerBounds.x-88,ast->_integers.screenHeight-200,80,105};
 
     ast->_rectangles.MenuExitIconBounds = (Rectangle){ast->_integers.screenWidth-700,ast->_integers.screenHeight-575,130,130};
     ast->_rectangles.ScoreListBounds =(Rectangle) {ast->_integers.screenWidth-900,ast->_integers.screenHeight-575,130,130};
@@ -200,6 +234,18 @@ void UnloadGameAssets(GameAssets *ast){
     UnloadTexture(ast->hexLock);
     UnloadTexture(ast->CoinIcon);
     UnloadTexture(ast->PanelPlayIcon);
+    UnloadTexture(ast->DestroyJoker);
+    UnloadTexture(ast->ChangeColorJoker);
+    UnloadTexture(ast->MoveJoker);
+    UnloadTexture(ast->greenBrush);
+    UnloadTexture(ast->blueBrush);
+    UnloadTexture(ast->grayBrush);
+    UnloadTexture(ast->redBrush);
+    UnloadTexture(ast->yellowBrush);
+    UnloadTexture(ast->grayBrush);
+    UnloadTexture(ast->blankBrush);
+    UnloadTexture(ast->WinIcon);
+    UnloadTexture(ast->hexLockUI);
     //SOUND
     UnloadSound(ast->hoverSound);
     UnloadSound(ast->holdSound);
@@ -213,11 +259,14 @@ void UnloadGameAssets(GameAssets *ast){
     UnloadSound(ast->mergeSound);
     UnloadSound(ast->RIPSound);
     UnloadSound(ast->coinSound);
+    UnloadSound(ast->colorExists);
     //MUSIC
     UnloadMusicStream(ast->BackGroundMusic);
     //BLUR
     UnloadShader(ast->blurShader);
     UnloadRenderTexture(ast->target);
+    //FONT
+    UnloadFont(ast->_Fonts.Font4);
 }
 void DrawMainMenu(GameAssets *ast) {
     Vector2 Mouse = GetMousePosition();
@@ -248,6 +297,7 @@ void DrawMainMenu(GameAssets *ast) {
         DrawTextEx(ast->_Fonts.Font4, "Score List", 
             (Vector2){ ast->_rectangles.ScoreListBounds.x - 15, ast->_rectangles.ScoreListBounds.y + 145 }, 
             30, 1.0f, BLACK);
+            DrawCoinHUD(ast);
             
     EndDrawing();
 
@@ -679,9 +729,17 @@ void SetColorAccDayCycle(GameAssets* ast){
         ast->_Colors.GridColor = (Color){235, 235, 235, 255};
     }
 }
-Texture2D LoadIcon(const char* FileName,int Width,int Height){
-    Image image= LoadImage(FileName);
-    ImageResize(&image,Width,Height);
+Texture2D LoadIcon(const char* FileName, int Width, int Height) {
+    Image image = LoadImage(FileName);
+    
+    // 🚨 KRİTİK GÜVENLİK KONTROLÜ: Resim gerçekten yüklendi mi?
+    if (image.data != NULL) {
+        ImageResize(&image, Width, Height);
+    } else {
+        // Eğer resim bulunamazsa konsola kırmızı bir hata yazdır!
+        TraceLog(LOG_ERROR, "RESIM BULUNAMADI VEYA YUKLENEMEDI: %s", FileName);
+    }
+    
     Texture2D texture = LoadTextureFromImage(image);
     UnloadImage(image);
     return texture;
@@ -717,7 +775,7 @@ void HandleDragAndDrop(GameAssets* ast) {
                     float topStackY = ast->world.waitSlots[i].position.y - ((ast->world.activeHexagons[i].stackSize - 1) *ast->_floats.thickness);
                     Vector2 hitboxCenter = { ast->world.waitSlots[i].position.x, topStackY };
                     
-                    if (CheckCollisionPointCircle(mousePos, hitboxCenter,ast->world. waitSlots[i].radius * 1.5f)) {
+                    if (CheckCollisionPointCircle(mousePos, hitboxCenter,ast->world. waitSlots[i].radius * 1.3f)) {
                         ast->_integers.selectedSlotIndex = i; 
                         ast->world.activeHexagons[i].isSelected = true;
                         PlaySound(ast->holdSound);
@@ -1087,7 +1145,7 @@ void UpdateAndDrawFlyingHexes(GameAssets* ast) {
 
                 // --- MERGE ---
                 if (ast->world.platform[ty][tx].stackSize > 0) {
-                   MergeBlocks(ast,ty,tx);
+                   MergeBlocks(ast, ty, tx);
                 }
 
                 // --- CHECK AGAIN ---
@@ -1134,6 +1192,7 @@ void UpdateAndDrawFlyingHexes(GameAssets* ast) {
                                     if(ast->world.platform[ny][nx].lockCounter<=0){
                                         ast->world.platform[ny][nx].isLocked = false;
                                         ast->world.platform[ny][nx].isActive = false;
+                                        ast->_integers.brokenLockCount++;
                                     } 
                                 }
                             }                            
@@ -1165,6 +1224,7 @@ void UpdateAndDrawFlyingHexes(GameAssets* ast) {
                         } else {
                             MergeBlocks(ast,ty,tx);
                         }
+                        ast->_integers.brokenHexCount+=count;
                     }
                 }
             }
@@ -1209,6 +1269,8 @@ void SetTheme(GameAssets* ast){
 void ReturnMenu(GameAssets* ast){
     if(IsMouseButtonPressed(MOUSE_LEFT_BUTTON)){
         if(CheckCollisionPointRec(GetMousePosition(),ast->_rectangles.previousBtnBounds)){
+            SaveScore(ast);
+            ResetGame(ast);
             ast->world.currentState = STATE_LEVEL_SELECTION;
             ast->flags.isMenuOpen = false;
 
@@ -1312,27 +1374,43 @@ bool isGridFull(GameAssets* ast){
     return true; // Boş yer yok, uçan altıgen yok ve patlayacak aynı renkli 10'lu kalmadı: GAME OVER!
 }
 void GameOverScreen(GameAssets* ast) {
+
+    // --- STATIC STATE ---
     static bool soundPlayed = false;
     static float startHeight = -300.0f;
-    // --- RESET ---
-    if (!ast->flags.isGameOver) {
-        soundPlayed = false;
+    static float iconScale = 1.0f;
+    static Vector2 iconPos;
+
+    static float timer = 0.0f;
+
+    static int baseHomeX, baseHomeY;
+    static int baseRetryX, baseRetryY; 
+    ast->flags.isCCJSelected=false;
+    // --- FIRST ENTER RESET (EN ÖNEMLİ KISIM) ---
+    if (ast->flags.firstEnter) {
         startHeight = -300.0f;
-        ast->flags.firstEnter = true; // tekrar girince reset
-        return;
+        iconScale = 1.0f;
+        timer = 0.0f;
+        soundPlayed = false;
+
+        iconPos = (Vector2){ GetScreenWidth()/2 - 125, -300.0f };
+
+        ast->flags.panelReady = false;
+
+        baseHomeX = ast->_rectangles.homeBtn.x;
+        baseHomeY = ast->_rectangles.homeBtn.y;
+        baseRetryX = ast->_rectangles.retryBtn.x;
+        baseRetryY = ast->_rectangles.retryBtn.y;
+
+        ast->flags.firstEnter = false;
     }
 
-    // --- ANİMASYON BEKLE ---
-    bool animationsOngoing = false;
+    // --- ANIMATION WAIT ---
     for (int i = 0; i < MAX_FLYING_HEX; i++) {
-        if (ast->world.flyingHexes[i].isActive) {
-            animationsOngoing = true;
-            break;
-        }
+        if (ast->world.flyingHexes[i].isActive) return;
     }
-    if (animationsOngoing) return;
 
-    // --- DRAW ---
+    // --- BACKGROUND ---
     BeginShaderMode(ast->blurShader);
     DrawTextureRec(ast->target.texture,
         (Rectangle){ 0, 0, (float)ast->target.texture.width, (float)-ast->target.texture.height },
@@ -1341,49 +1419,93 @@ void GameOverScreen(GameAssets* ast) {
 
     DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), Fade(BLACK, 0.5f));
 
-    int finalHeight = GetScreenHeight() / 2 - 300;
+    float finalHeight = GetScreenHeight()/2 - 300;
 
-    if (startHeight < (float)finalHeight) {
+    // =====================================================
+    // 🔽 PHASE 1: DROP
+    // =====================================================
+    if (!ast->flags.panelReady) {
         startHeight += 2500.0f * GetFrameTime();
-        if (startHeight >= (float)finalHeight) {
-            startHeight = (float)finalHeight;
+        iconPos.y = startHeight;
+
+        if (startHeight >= finalHeight) {
+            startHeight = finalHeight;
+            iconPos.y = finalHeight;
+
             if (!soundPlayed) {
                 PlaySound(ast->RIPSound);
                 soundPlayed = true;
             }
+
+            ast->flags.panelReady = true;
+            timer = 0.0f; // 🔥 burada başlat
         }
     }
-
-    DrawTexture(ast->gameOverIcon, GetScreenWidth()/2 - 125, (int)startHeight, WHITE);
-
-    if (startHeight >= (float)finalHeight) {
-        
-        DrawTextEx(ast->_Fonts.Font4,
-            TextFormat("YOUR SCORE:%d", ast->_integers.score),
-            (Vector2){GetScreenWidth()/2 - 200, 50}, 60,1.0f, BLUE);
-
-        DrawTexture(ast->homeIcon, ast->_rectangles.homeBtn.x,ast->_rectangles.homeBtn.y, WHITE);
-        DrawTexture(ast->retryIcon, ast->_rectangles.retryBtn.x, ast->_rectangles.retryBtn.y, WHITE);
-
-        if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
-            if (CheckCollisionPointRec(GetMousePosition(), ast->_rectangles.homeBtn)) {
-                ast->_floats.displayScoreCoin = 0.0f;
-                ast->_floats.displayTimeCoin = 0.0f;
-                ast->_floats.displayTotalCoin = 0.0f;
-                ast->world.currentState = STATE_MAIN_MENU;
+    if (ast->flags.panelReady) {
+        timer += GetFrameTime();
+        // --- PANEL ---
+        if (timer >= 0.8f) {
+            CoinPanel(ast, GetScreenWidth()/2 - 300, GetScreenHeight()/2 - 45);
+        }
+        // --- MOVE (grave küçülüp sağ alta gider) ---
+        if (timer >= 1.5f) {
+            Vector2 targetPos = {
+                GetScreenWidth()/2 + 150,
+                GetScreenHeight()/2 + 140
+            };
+            float targetScale = 0.31f;
+            float speed = 5.0f;
+            iconPos.x += (targetPos.x - iconPos.x) * speed * GetFrameTime();
+            iconPos.y += (targetPos.y - iconPos.y) * speed * GetFrameTime();
+            iconScale += (targetScale - iconScale) * speed * GetFrameTime();
+        }
+        // --- UI ---
+        if (timer >= 0.8f) {
+            DrawTextEx(ast->_Fonts.Font4,
+                TextFormat("YOUR SCORE:%d", ast->_integers.score),
+                (Vector2){ GetScreenWidth()/2 - 200, 50 },
+                60, 1.0f, BLUE);
+            // --- BUTTON RESET ---
+            ast->_rectangles.homeBtn.x = baseHomeX;
+            ast->_rectangles.homeBtn.y = baseHomeY;
+            ast->_rectangles.retryBtn.x = baseRetryX;
+            ast->_rectangles.retryBtn.y = baseRetryY;
+            Vector2 mouse = GetMousePosition();
+            // --- HOME ---
+            if (CheckCollisionPointRec(mouse, ast->_rectangles.homeBtn)) {
+                ast->_rectangles.homeBtn.x += 6;
+                ast->_rectangles.homeBtn.y -= 12;
+                
+                if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
+                    ast->flags.firstEnter = true;
+                    ResetGame(ast);
+                    ast->world.currentState = STATE_LEVEL_SELECTION;
+                }
             }
-            if (CheckCollisionPointRec(GetMousePosition(), ast->_rectangles.retryBtn)) {
-                ast->_floats.displayScoreCoin = 0;
-                ast->_floats.displayTimeCoin = 0;
-                ast->_floats.displayTotalCoin = 0.0f;
-                ast->flags.isGameOverRetry = true;
+            // --- RETRY ---
+            if (CheckCollisionPointRec(mouse, ast->_rectangles.retryBtn)) {
+                ast->_rectangles.retryBtn.x += 6;
+                ast->_rectangles.retryBtn.y -= 12;
+
+                if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
+                    ast->flags.firstEnter = true;
+                    ResetGame(ast);
+                    ast->flags.isGameOverRetry = true;
+                }
             }
+            DrawTexture(ast->homeIcon,
+                ast->_rectangles.homeBtn.x,
+                ast->_rectangles.homeBtn.y,
+                WHITE);
+
+            DrawTexture(ast->retryIcon,
+                ast->_rectangles.retryBtn.x,
+                ast->_rectangles.retryBtn.y,
+                WHITE);
         }
     }
-
-    // --- COIN HESAPLAMA ---
-   CoinPanel(ast,GetScreenWidth()/2-300,GetScreenHeight()/2-45);
-
+    // --- DRAW GRAVE (EN ÜSTTE) ---
+    DrawTextureEx(ast->gameOverIcon, iconPos, 0.0f, iconScale, WHITE);
 }
 void StartGameAgainGO(GameAssets* ast){ // start game again after game over
     if(ast->flags.isGameOverRetry){
@@ -1403,34 +1525,79 @@ void ResetGame(GameAssets* ast)
         ast->world.activeHexagons[i].isSelected = false;
         ast->world.activeHexagons[i].stackSize = 0;
     }
-    // 2. Skorları, barı ve oyun bitiş durumunu sıfırla
+    
+    // ========================================================
+    // ---HAVADAKİLERİ VE FAREYİ SIFIRLA! ---
+    for(int i = 0; i < MAX_FLYING_HEX; i++){
+        ast->world.flyingHexes[i].isActive = false;
+    }
+    
+    // Oyuncu bir taşı sürüklerken bölüm biterse elinde yapışıp kalmasın diye:
+    ast->_integers.selectedSlotIndex = -1;
+    // ========================================================
+
+    // 2. Skorları, barı, oyun bitiş durumunu ve en önemlisi SÜRELERİ sıfırla!
     ast->_floats.scoreBarValue = 0.0f;
     ast->_floats.targetScoreValue = 0.0f;
     ast->_integers.score = 0;
+    ast->_floats.TotalPlayTime = 0.0f; // SÜRE SIFIRLANDI!
+    
+    // Altın animasyonlarının da sıfırlanması lazım:
+    ast->_floats.displayScoreCoin = 0.0f;
+    ast->_floats.displayTimeCoin = 0.0f;
+    ast->_floats.displayTotalCoin = 0.0f;
+    ast->_integers.ScoreCoin = 0;
+    ast->_integers.TimeCoin = 0;
+    ast->_integers.TotalCoin = 0;
+
     ast->flags.isGameOver = false;
-    ast->flags.isGameOverRetry = false; // Garanti olması için bunu da ekledik
-    ast->_floats.TotalPlayTime= 0.0f;
+    ast->flags.isGameOverRetry = false; 
+
     // 3. Müziği baştan başlat
     StopMusicStream(ast->BackGroundMusic);
     PlayMusicStream(ast->BackGroundMusic);
 }
-void ReLoadGame(GameAssets* ast){
-    if(ast->_integers.selectedLevel==1){
-            LoadLevelFromFile(ast->world.platform,"levels\\level1.txt");
+void ReLoadGame(GameAssets* ast){ 
+    // Önce leveli dosyadan platforma yükle
+    if(ast->_integers.selectedLevel==1){ LoadLevelFromFile(ast->world.platform,"levels\\level1.txt"); } 
+    else if(ast->_integers.selectedLevel==2){ LoadLevelFromFile(ast->world.platform,"levels\\level2.txt"); } 
+    else if(ast->_integers.selectedLevel==3){ LoadLevelFromFile(ast->world.platform,"levels\\level3.txt"); } 
+    else if(ast->_integers.selectedLevel==4){ LoadLevelFromFile(ast->world.platform,"levels\\level4.txt"); } 
+    else if(ast->_integers.selectedLevel==5){ LoadLevelFromFile(ast->world.platform,"levels\\level5.txt"); }
+    
+    // --- GÖREVLERİ (WIN ŞARTINI) HESAPLAMA ---
+    ast->_integers.brokenHexCount   =   0;
+    ast->_integers.brokenLockCount  =   0;
+    ast->_integers.targetLockCount  =   0;
+    ast->_integers.targetHexCount   =   0;
+    
+    
+    // Eğer haritada HİÇ kilit yoksa, görev "Altıgen Kırmak" olsun!
+    // (Örn: Level 1 için 50, Level 2 için 100 altıgen hedefi)
+    // Haritayı tara ve kaç tane kilitli petek olduğunu say
+    for (int y = 0; y < ROWS; y++) {
+        for (int x = 0; x < COLS; x++) {
+            if (ast->world.platform[y][x].isAvailable && ast->world.platform[y][x].isLocked) {
+                ast->_integers.targetLockCount++;
+            }
         }
-        else if(ast->_integers.selectedLevel==2){
-            LoadLevelFromFile(ast->world.platform,"levels\\level2.txt");
-        }
-        else if(ast->_integers.selectedLevel==3){
-            LoadLevelFromFile(ast->world.platform,"levels\\level3.txt");
-        }
-        else if(ast->_integers.selectedLevel==4){
-            LoadLevelFromFile(ast->world.platform,"levels\\level4.txt");
-        }
-        else if(ast->_integers.selectedLevel==5){
-            LoadLevelFromFile(ast->world.platform,"levels\\level5.txt");
-        }
+    }
+    
+    // --- GÖREV SEÇİMİ---
+    // Eğer haritada HİÇ kilit yoksa VEYA SADECE 1 KİLİT varsa ( )
+    // Level 1 ve Level 2'de Görev SADECE Altıgen Kırmaktır!
+    if (ast->_integers.selectedLevel <= 2) {
         
+        ast->_integers.targetHexCount = ast->_integers.selectedLevel * 75; 
+        
+        // Haritada kilit olsa bile, oyun bunu "Görev" sanmasın diye zorla 0 yapıyoruz!
+        // Böylece kilitler sadece oyuncuyu zorlayan bir "Engel" olacak.
+        ast->_integers.targetLockCount = 0; 
+    } 
+    // Diğer Leveallerde (3, 4, 5) Görev Kilit Kırmaktır!
+    else {
+        ast->_integers.targetHexCount = 0; // Altıgen kırma görevi iptal
+    }
 }
 void LevelSelection(GameAssets* ast){
     Rectangle previousIconLvlSectionBtnBounds = {10,10,ast->previousIcon.width,ast->previousIcon.height};
@@ -1482,61 +1649,94 @@ void LevelSelection(GameAssets* ast){
     DrawTexture(ast->level4,GetScreenWidth()/2+105,1*GetScreenHeight()/4-45,WHITE);
     DrawTexture(ast->level5,GetScreenWidth()/2-17,GetScreenHeight()/4-235,WHITE);
 
-}
+    DrawCoinHUD(ast); // YENİ EKLENEN SATIR: Level ekranına cüzdanı koyduk!
 
-// 1. SKORLARI DOSYADAN OKUMA (Load)
-void LoadHighScores(PlayerScore highScores[],int maxScores) {
-    // Başlangıçta hepsini temizle (Eğer dosya boşsa listede çöp değer görünmesin)
+}
+// 1. SKORLARI VE ALTINLARI DOSYADAN OKUMA
+void LoadHighScores(PlayerScore highScores[]) {
+    // 1. Önce listeyi tamamen sıfırla (Çöp değer kalmasın)
     for (int i = 0; i < MAX_TOTAL_SCORES; i++) {
         strcpy(highScores[i].name, "---");
         highScores[i].score = 0;
+        highScores[i].coins = 0;
     }
 
     FILE *file = fopen("highscores.txt", "r");
     if (file != NULL) {
         for (int i = 0; i < MAX_TOTAL_SCORES; i++) {
-            // İsim ve skoru boşlukla ayırarak dosyadan oku
-            if (fscanf(file, "%s %d", highScores[i].name, &highScores[i].score) == EOF) break;
+            // SİHİRLİ KONTROL: Eğer tam olarak 3 veri okuyamazsan (isim, skor, coin), dosyayı okumayı durdur!
+            if (fscanf(file, "%15s %d %d", highScores[i].name, &highScores[i].score, &highScores[i].coins) != 3) {
+                break; 
+            }
         }
         fclose(file);
     }
 }
-// 2. SKORU DOSYAYA KAYDETME (Save & Sort)
+// 2. SKOR VE ALTINI KAYDETME (Yarı Hesap Sistemi)
 void SaveScore(GameAssets* ast) {
-    if (ast->_integers.score <= 0) return; // 0 veya daha düşük puanı kaydetmeye gerek yok
+    // Skor 0 ise hiç altın verme!
+    if (ast->_integers.score > 0) {
+        // Süre bonusuna sınır (CAP) koyuyoruz. Maksimum 300 saniye (5 dk) bonus kazandırabilir.
+        float timeBonus = ast->_floats.TotalPlayTime;
+        if (timeBonus > 300.0f) {
+            timeBonus = 300.0f; // 5 dakikadan sonraki beklemeler altın kazandırmaz!
+        }
+        
+        ast->_integers.TotalCoin = (ast->_integers.score * 5) + (int)(timeBonus / 2.0f);
+    } else {
+        ast->_integers.TotalCoin = 0; // Puan yoksa altın da yok.
+    }
+
+    if (ast->_integers.score <= 0 && ast->_integers.TotalCoin <= 0) return; 
     if (strlen(ast->world.playerName) == 0) return;
 
     int totalElements = MAX_TOTAL_SCORES + 1;
     PlayerScore scores[totalElements]; 
     
-    // Eski skorları dosyadan yükle
-    LoadHighScores(scores, MAX_TOTAL_SCORES);
+    // --- ÇÖP DEĞERLERİYOK EDEN KOD ---
+    // Diziyi RAM'deki rastgele sayılardan arındırıyoruz
+    for (int i = 0; i < totalElements; i++) {
+        strcpy(scores[i].name, "---");
+        scores[i].score = 0;
+        scores[i].coins = 0;
+    }
+    // ----------------------------------------------------------------
+
+    LoadHighScores(scores);
 
     int foundIndex = -1;
 
-    // Bu kullanıcı adı daha önce var mı diye tüm listeyi tara
     for (int i = 0; i < MAX_TOTAL_SCORES; i++) {
-        // Eğer dosyadan okunan isim, oyuncunun girdiği isimle tamamen eşleşiyorsa:
         if (strcmp(scores[i].name, ast->world.playerName) == 0) {
-            foundIndex = i; // Kullanıcı bulundu Sırasını aklında tut.
+            foundIndex = i; 
             break;
         }
     }
 
-    // --- Varsa üzerine ekle, yoksa yeni kayıt oluştur ---
     if (foundIndex != -1) {
-        // KULLANICI ZATEN VAR: Eski skorunun üzerine yeni skoru ekle (Yarı-Hesap Sistemi)
         scores[foundIndex].score += ast->_integers.score;
+        scores[foundIndex].coins += ast->_integers.TotalCoin; 
+        ast->_integers.savedCoins = scores[foundIndex].coins; 
     } else {
-        // YENİ KULLANICI: Dizinin en sonuna yepyeni bir hesap/kayıt olarak ekle
         strcpy(scores[MAX_TOTAL_SCORES].name, ast->world.playerName);
         scores[MAX_TOTAL_SCORES].score = ast->_integers.score;
+        scores[MAX_TOTAL_SCORES].coins = ast->_integers.TotalCoin;
+        ast->_integers.savedCoins = ast->_integers.TotalCoin; 
     }
 
-    // --- Puanlara göre BÜYÜKTEN KÜÇÜĞE SIRALA (Bubble Sort) ---
     for (int i = 0; i < totalElements - 1; i++) {
         for (int j = 0; j < totalElements - i - 1; j++) {
+            bool shouldSwap = false;
             if (scores[j].score < scores[j + 1].score) {
+                shouldSwap = true;
+            } 
+            else if (scores[j].score == scores[j + 1].score) {
+                if (strcmp(scores[j].name, "---") == 0 && strcmp(scores[j + 1].name, "---") != 0) {
+                    shouldSwap = true;
+                }
+            }
+
+            if (shouldSwap) {
                 PlayerScore temp = scores[j];
                 scores[j] = scores[j + 1];
                 scores[j + 1] = temp;
@@ -1544,17 +1744,160 @@ void SaveScore(GameAssets* ast) {
         }
     }
 
-    // --- Sıralanmış listenin ilk 100'ünü dosyaya yazdır ---
     FILE *file = fopen("highscores.txt", "w");
     if (file != NULL) {
         for (int i = 0; i < MAX_TOTAL_SCORES; i++) {
-            // Boş olmayan ("---") ve 0'dan büyük skorları txt dosyasına işle
-            if (scores[i].score > 0 && strcmp(scores[i].name, "---") != 0) {
-                fprintf(file, "%s %d\n", scores[i].name, scores[i].score);
+            if ((scores[i].score > 0 || scores[i].coins > 0) && strcmp(scores[i].name, "---") != 0) {
+                fprintf(file, "%s %d %d\n", scores[i].name, scores[i].score, scores[i].coins);
             }
         }
         fclose(file);
     }
+}
+// 3. KULLANICI ADI GİRİŞ EKRANI
+void DrawNameInputScreen(GameAssets* ast) {
+    BeginDrawing();
+    ClearBackground(RAYWHITE);
+
+    DrawText("ENTER YOUR USERNAME", GetScreenWidth()/2 - 250, GetScreenHeight()/2 - 100, 40, DARKBLUE);
+    
+    // Metin Kutusu
+    DrawRectangle(GetScreenWidth()/2 - 200, GetScreenHeight()/2 - 20, 400, 60, LIGHTGRAY);
+    DrawText(ast->world.playerName, GetScreenWidth()/2 - 180, GetScreenHeight()/2, 40, MAROON);
+
+    // --- Karakter Sınırı Arayüzü (Örn: 5/15) ---
+    DrawText(TextFormat("%d/15", ast->_integers.letterCount), GetScreenWidth()/2 + 130, GetScreenHeight()/2 + 15, 20, GRAY);
+
+    DrawText("Press ENTER to begin...", GetScreenWidth()/2 - 120, GetScreenHeight()/2 + 80, 20, DARKGRAY);
+    EndDrawing();
+
+    // Klavyeden harf alma 555
+    int key = GetCharPressed();
+    while (key > 0) {
+        // Sadece harf ve rakam, boşluk (ASCII 32) engellendi!
+        if ((key >= 48 && key <= 57) || (key >= 65 && key <= 90) || (key >= 97 && key <= 122)) {
+            
+            // --- Eğer harf sayısı 15'ten küçükse eklemeye izin ver! ---
+            if (ast->_integers.letterCount < 15) {
+                ast->world.playerName[ast->_integers.letterCount] = (char)key;
+                ast->world.playerName[ast->_integers.letterCount + 1] = '\0';
+                (ast->_integers.letterCount)++;
+            }
+        }
+        key = GetCharPressed(); // Sonraki tuşu kontrol et
+    }
+
+    // Silme (Backspace) işlemi
+    if (IsKeyPressed(KEY_BACKSPACE)) {
+        (ast->_integers.letterCount)--;
+        if (ast->_integers.letterCount < 0) ast->_integers.letterCount = 0;
+        ast->world.playerName[ast->_integers.letterCount] = '\0';
+    }
+
+    // İsim yazıldıysa ENTER ile ana menüye geç
+    if (IsKeyPressed(KEY_ENTER) && ast->_integers.letterCount > 0) {
+        ast->world.currentState = STATE_MAIN_MENU; 
+    }
+}
+// 4. LİDERLİK TABLOSU (HIGH SCORE) EKRANI
+// 4. LİDERLİK TABLOSU (HIGH SCORE) EKRANI
+void DrawHighScoreScreen(GameAssets* ast) {
+
+    static int currentPage = 0;
+    
+    BeginDrawing();
+    ClearBackground(DARKBLUE);  
+
+    Vector2 Mouse = GetMousePosition();
+
+    Rectangle previousIconBounds = {20, 20, 80, 40};
+    DrawTexture(ast->previousIcon ,20,20, WHITE);
+
+    if(IsMouseButtonPressed(MOUSE_LEFT_BUTTON)){
+        if(CheckCollisionPointRec(Mouse,previousIconBounds)){
+           ast->world.currentState = STATE_MAIN_MENU;
+        }
+    }
+
+    DrawText("HIGHEST SCORES", GetScreenWidth()/2 - 200, 100, 40, GOLD);
+
+    // SAYFALAMA HESABI
+    int start = currentPage * SCORES_PER_PAGE;
+    int end = start + SCORES_PER_PAGE;
+    if (end > MAX_TOTAL_SCORES) end = MAX_TOTAL_SCORES;
+
+    // SKORLARI ÇİZ
+    int drawIndex = 0;
+
+    for(int i = start; i < end; i++) {
+
+        /// SADECE ismi "---" olmayan ve skoru 0'dan büyük olanları çiz!
+         if(strcmp(ast->world.highScores[i].name, "---") == 0 || ast->world.highScores[i].score <= 0) continue;
+
+        int yPos = 200 + (drawIndex * 45);
+
+        // --- İLK 3 İÇİN KUPA/MADALYA İKONLARI ---
+        if (i == 0) {
+            DrawTexture(ast->ScoreList_1_st, GetScreenWidth()/2 - 200, yPos - 5, WHITE);
+        } 
+        else if (i == 1) {
+            DrawTexture(ast->ScoreList_2_nd, GetScreenWidth()/2 - 200, yPos - 5, WHITE);
+        } 
+        else if (i == 2) {
+            DrawTexture(ast->ScoreList_3_rd, GetScreenWidth()/2 - 200, yPos - 5, WHITE);
+        }
+
+        // İSİM YAZDIRMA (Altın bilgisi yok, sadece sıralama ve isim!)
+        DrawText(TextFormat("%d. %s", i+1, ast->world.highScores[i].name),
+                 GetScreenWidth()/2 - 150,
+                 yPos,
+                 30, RAYWHITE);
+
+        // SKOR YAZDIRMA (Altın bilgisi yok, sadece puan!)
+        DrawText(TextFormat("%d", ast->world.highScores[i].score),
+                 GetScreenWidth()/2 + 100,
+                 yPos,
+                 30, GREEN);
+
+        drawIndex++;
+    }
+
+    // BUTONLAR
+    int lastY = 200 + (drawIndex * 45);
+
+    Rectangle nextBtn = {GetScreenWidth()/2 + 60, lastY + 30, 120, 50};
+    Rectangle prevBtn = {GetScreenWidth()/2 - 180, lastY + 30, 120, 50};
+
+    DrawRectangleRec(nextBtn, GRAY);
+    DrawText("NEXT", nextBtn.x + 25, nextBtn.y + 15, 20, WHITE);
+
+    DrawRectangleRec(prevBtn, GRAY);
+    DrawText("PREV", prevBtn.x + 25, prevBtn.y + 15, 20, WHITE);
+
+    // SAYFA (Maksimum Sayfa Hesaplaması)
+    int maxPage = (MAX_TOTAL_SCORES - 1) / SCORES_PER_PAGE;
+
+    // CLICK
+    if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
+
+        if (CheckCollisionPointRec(Mouse, nextBtn)) {
+            if (currentPage < maxPage)
+                currentPage++;
+        }
+
+        if (CheckCollisionPointRec(Mouse, prevBtn)) {
+            if (currentPage > 0)
+                currentPage--;
+        }
+    }
+
+    // SAYFA NUMARASI
+    DrawText(TextFormat("Page %d / %d", currentPage + 1, maxPage + 1),
+         GetScreenWidth()/2 - 60, lastY + 100, 25, YELLOW);
+
+         DrawCoinHUD(ast); // YENİ EKLENEN SATIR: Level ekranına cüzdanı koyduk!
+
+    EndDrawing();
 }
 void DrawStartScreen(GameAssets *ast) {
     BeginDrawing();
@@ -1606,152 +1949,6 @@ void DrawStartScreen(GameAssets *ast) {
         ast->world.currentState = STATE_NAME_INPUT;
     }
 }
-// 3. KULLANICI ADI GİRİŞ EKRANI
-void DrawNameInputScreen(GameAssets* ast) {
-    BeginDrawing();
-    ClearBackground(RAYWHITE);
-
-    DrawText("ENTER YOUR USERNAME", GetScreenWidth()/2 - 250, GetScreenHeight()/2 - 100, 40, DARKBLUE);
-    
-    // Metin Kutusu
-    DrawRectangle(GetScreenWidth()/2 - 200, GetScreenHeight()/2 - 20, 400, 60, LIGHTGRAY);
-    DrawText(ast->world.playerName, GetScreenWidth()/2 - 180, GetScreenHeight()/2, 40, MAROON);
-
-    // --- Karakter Sınırı Arayüzü (Örn: 5/15) ---
-    DrawText(TextFormat("%d/15", ast->_integers.letterCount), GetScreenWidth()/2 + 130, GetScreenHeight()/2 + 15, 20, GRAY);
-
-    DrawText("Press ENTER to begin...", GetScreenWidth()/2 - 120, GetScreenHeight()/2 + 80, 20, DARKGRAY);
-    EndDrawing();
-
-    // Klavyeden harf alma 555
-    int key = GetCharPressed();
-    while (key > 0) {
-        // Sadece harf ve rakam, boşluk (ASCII 32) engellendi!
-        if ((key >= 48 && key <= 57) || (key >= 65 && key <= 90) || (key >= 97 && key <= 122)) {
-            
-            // --- Eğer harf sayısı 15'ten küçükse eklemeye izin ver! ---
-            if (ast->_integers.letterCount < 15) {
-                ast->world.playerName[ast->_integers.letterCount] = (char)key;
-                ast->world.playerName[ast->_integers.letterCount + 1] = '\0';
-                (ast->_integers.letterCount)++;
-            }
-        }
-        key = GetCharPressed(); // Sonraki tuşu kontrol et
-    }
-
-    // Silme (Backspace) işlemi
-    if (IsKeyPressed(KEY_BACKSPACE)) {
-        (ast->_integers.letterCount)--;
-        if (ast->_integers.letterCount < 0) ast->_integers.letterCount = 0;
-        ast->world.playerName[ast->_integers.letterCount] = '\0';
-    }
-
-    // İsim yazıldıysa ENTER ile ana menüye geç
-    if (IsKeyPressed(KEY_ENTER) && ast->_integers.letterCount > 0) {
-        ast->world.currentState = STATE_MAIN_MENU; 
-    }
-}
-
-// 4. LİDERLİK TABLOSU (HIGH SCORE) EKRANI
-void DrawHighScoreScreen(GameAssets* ast,int maxScores) {
-
-    static int currentPage = 0;
-    
-    
-    
-    BeginDrawing();
-    ClearBackground(DARKBLUE);  
-
-    Vector2 Mouse = GetMousePosition();
-
-    Rectangle previousIconBounds = {20, 20, 80, 40};
-    DrawTexture(ast->previousIcon ,20,20, WHITE);
-
-    if(IsMouseButtonPressed(MOUSE_LEFT_BUTTON)){
-        if(CheckCollisionPointRec(Mouse,previousIconBounds)){
-           ast->world.currentState = STATE_MAIN_MENU;
-        }
-    }
-
-    DrawText("HIGHEST SCORES", GetScreenWidth()/2 - 200, 100, 40, GOLD);
-
-    //SAYFALAMA HESABI
-    int start = currentPage * SCORES_PER_PAGE;
-    int end = start + SCORES_PER_PAGE;
-    if (end > maxScores) end =maxScores;
-
-    //SKORLARI ÇİZ
-    int drawIndex = 0;
-
-for(int i = start; i < end; i++) {
-
-    if(ast->world.highScores[i].score <= 0) continue;
-
-    int yPos = 200 + (drawIndex * 45);
-
-     // --- İLK 3 İÇİN KUPA/MADALYA İKONLARI ---
-        // Sadece ilk sayfada ve ilk 3'te iseler ikonları çiz.
-        // X koordinatını isimlerden (-150) biraz daha sola (-200) kaydırdım.
-        // Y koordinatını (yPos - 5) yaparak yazıyla aynı hizaya getirdim. (İkon boyutuna göre -5'i değiştirebilirsin)
-        if (i == 0) {
-            DrawTexture(ast->ScoreList_1_st, GetScreenWidth()/2 - 200, yPos - 5, WHITE);
-        } 
-        else if (i == 1) {
-            DrawTexture(ast->ScoreList_2_nd, GetScreenWidth()/2 - 200, yPos - 5, WHITE);
-        } 
-        else if (i == 2) {
-            DrawTexture(ast->ScoreList_3_rd, GetScreenWidth()/2 - 200, yPos - 5, WHITE);
-        }
-
-    DrawText(TextFormat("%d. %s", i+1, ast->world.highScores[i].name),
-             GetScreenWidth()/2 - 150,
-             yPos,
-             30, RAYWHITE);
-
-    DrawText(TextFormat("%d", ast->world.highScores[i].score),
-             GetScreenWidth()/2 + 100,
-             yPos,
-             30, GREEN);
-
-    drawIndex++;
-}
-
-    //BUTONLAR
-    int lastY = 200 + (drawIndex * 45);
-
-    Rectangle nextBtn = {GetScreenWidth()/2 + 60, lastY + 30, 120, 50};
-    Rectangle prevBtn = {GetScreenWidth()/2 - 180, lastY + 30, 120, 50};
-
-    DrawRectangleRec(nextBtn, GRAY);
-    DrawText("NEXT", nextBtn.x + 25, nextBtn.y + 15, 20, WHITE);
-
-    DrawRectangleRec(prevBtn, GRAY);
-    DrawText("PREV", prevBtn.x + 25, prevBtn.y + 15, 20, WHITE);
-
-    //SAYFA
-    int maxPage = (maxScores - 1) / SCORES_PER_PAGE;
-
-    //CLICK
-    if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
-
-        if (CheckCollisionPointRec(Mouse, nextBtn)) {
-            if (currentPage < maxPage)
-                currentPage++;
-        }
-
-        if (CheckCollisionPointRec(Mouse, prevBtn)) {
-            if (currentPage > 0)
-                currentPage--;
-        }
-    }
-
-    //SAYFA NUMARASI
-    DrawText(TextFormat("Page %d / %d", currentPage + 1, maxPage + 1),
-         GetScreenWidth()/2 - 60, lastY + 100, 25, YELLOW);
-
-    EndDrawing();
-}
-
 void LoadLevelFromFile(GridCell platform[ROWS][COLS], const char* filename) {
     FILE *file = fopen(filename, "r");
     if (file == NULL) {
@@ -1866,7 +2063,6 @@ void LoadLevelFromFile(GridCell platform[ROWS][COLS], const char* filename) {
 
     fclose(file);
 }
-// ourLibrary.c içine bunu yapıştır:
 void DrawScoreBar(GameAssets *ast, float value, float maxValue, int x, int y, int width, int height)
 {
     // 0'a bölünme hatasını önlemek için güvenlik kontrolü
@@ -1876,46 +2072,81 @@ void DrawScoreBar(GameAssets *ast, float value, float maxValue, int x, int y, in
     if (ratio > 1.0f) ratio = 1.0f;
     if (ratio < 0.0f) ratio = 0.0f;
 
-    DrawRectangle(x, y, width, height, GRAY);
+    // 1. ŞEFFAF ARKA PLAN (Cam Etkisi):   
+    DrawRectangle(x, y, width, height, Fade(LIGHTGRAY, 0.4f));
+    
+    // 2. DOLAN KISIM
     DrawRectangle(x, y, (int)(width * ratio), height, ast->_Colors.barColor);
-    DrawRectangleLines(x, y, width, height, BLACK);
-}
-void IncreaseScoreBar(GameAssets *ast){
-    ast->_Colors.barColor = RED;
-    
-    // Pointer değil, doğrudan değer kullanılıyor
-    ast->_floats.scoreBarValue += (ast->_integers.score - ast->_floats.scoreBarValue) * ast->_floats.speed * GetFrameTime(); 
-    
-    // score == 0 yerine struct içindeki score kontrol ediliyor
-    if(ast->_integers.score == 0) { 
-        ast->_floats.scoreBarValue = 0.0f;
-    }
-    
-    if(ast->_floats.scoreBarValue > ast->_floats.maxScoreBar * 0.6f) ast->_Colors.barColor = ORANGE;
-    if(ast->_floats.scoreBarValue >= ast->_floats.maxScoreBar * 0.8f){
-        ast->_Colors.barColor = GREEN;
-    }
-    if(ast->_floats.scoreBarValue > ast->_floats.maxScoreBar) ast->_floats.scoreBarValue = ast->_floats.maxScoreBar;
-}
 
+    // 3. ÇERÇEVE
+    DrawRectangleLines(x, y, width, height, Fade(RAYWHITE, 0.6f));
+
+    // ====================================================================
+    // BARIN UCUNDA İLERLEYEN GÖREV İKONU SİSTEMİ ---
+    // ====================================================================
+    
+    Texture2D targetIcon;
+    
+    // Eğer hedefte kilit varsa kilit ikonunu, yoksa altıgen ikonunu seç
+    if (ast->_integers.targetLockCount > 0) {
+        // İleride  özel kilit ikonunu eklersen buradaki 'ast->hexLock' yazısını değiştirirsin
+        targetIcon = ast->hexLockUI; 
+    } else {
+        // İleride özel altıgen ikonunu eklersen buradaki 'ast->hexaIcon' yazısını değiştirirsin
+        targetIcon = ast->hexaIcon; 
+    }
+
+    
+    //
+    // İkonun filtreleme modunu "Nokta Filtreleme" yap.
+    // Bu, yumuşatmayı (blur) kapatır, pikselleri keskinleştirir.
+    // --------------------------------------------------------------------
+    SetTextureFilter(targetIcon, TEXTURE_FILTER_POINT);
+    // --------------------------------------------------------------------
+
+    // İkonun bar üzerinde çok devasa veya çok küçük durmaması için otomatik ölçekleme (Scale)
+    float targetIconHeight = height * 1.5f; // İkon, barın yüksekliğinden biraz daha büyük dursun (Şık görünür)
+    float scale = targetIconHeight / (float)targetIcon.height;
+
+    // İkonun tam ortasını barın "Dolan Ucu"na (X) ve Barın "Ortasına" (Y) hizalama
+    float iconDrawX = (x + (width * ratio)) - ((targetIcon.width * scale) / 2.0f);
+    float iconDrawY = (y + (height / 2.0f)) - ((targetIcon.height * scale) / 2.0f);
+
+    // Görev İkonunu çiz!
+    DrawTextureEx(targetIcon, (Vector2){iconDrawX, iconDrawY}, 0.0f, scale, WHITE);
+    
+}
+void IncreaseScoreBar(GameAssets *ast){ 
+    ast->_Colors.barColor = GREEN; // Görev barı olduğu için yeşil daha şık durabilir
+    
+    if (ast->_integers.targetLockCount > 0) {
+        // EĞER KİLİT GÖREVİYSE: Barın maksimum değeri hedeflenen kilit sayısıdır
+        ast->_floats.scoreBarValue = (float)ast->_integers.brokenLockCount;
+        ast->_floats.targetScoreValue = (float)ast->_integers.targetLockCount;
+    } else {
+        // EĞER ALTIGEN GÖREVİYSE: Barın maksimum değeri hedeflenen altıgen sayısıdır
+        ast->_floats.scoreBarValue = (float)ast->_integers.brokenHexCount;
+        ast->_floats.targetScoreValue = (float)ast->_integers.targetHexCount;
+    }
+}
 void CoinPanel(GameAssets* ast,int PanelPosX,int PanelPosY){
     ast->_rectangles.Panel.x=PanelPosX;
     ast->_rectangles.Panel.y=PanelPosY;
     // --- COIN HESAPLAMA ---
     SetSoundVolume(ast->coinSound,0.5f);
-    ast->_integers.ScoreCoin = ast->_integers.score * 5.0f;
-    ast->_integers.TimeCoin = ast->_floats.TotalPlayTime/2.0f;
+    ast->_integers.ScoreCoin = ast->_integers.score / 3.5f;
+    if(ast->_integers.ScoreCoin>0)ast->_integers.TimeCoin = ast->_floats.TotalPlayTime/15.0f;
     ast->_integers.TotalCoin = ast->_integers.ScoreCoin+ast->_integers.TimeCoin;
     if (ast->_floats.displayScoreCoin < ast->_integers.ScoreCoin) {
         if(!IsSoundPlaying(ast->coinSound))PlaySound(ast->coinSound);
-        if(ast->_integers.ScoreCoin>=0){
-            ast->_floats.displayScoreCoin += GetFrameTime() * 150;
+        if(ast->_integers.ScoreCoin >= 1000){
+            ast->_floats.displayScoreCoin += GetFrameTime() * 350;
         }
-        else if(ast->_integers.ScoreCoin>=500){
+        else if(ast->_integers.ScoreCoin >= 500){
             ast->_floats.displayScoreCoin += GetFrameTime() * 225;
         }
-        else if(ast->_integers.ScoreCoin>=1000){
-            ast->_floats.displayScoreCoin += GetFrameTime() * 350;
+        else{
+            ast->_floats.displayScoreCoin += GetFrameTime() * 150;
         }
         if (ast->_floats.displayScoreCoin > ast->_integers.ScoreCoin)
             ast->_floats.displayScoreCoin = ast->_integers.ScoreCoin;
@@ -1933,28 +2164,594 @@ void CoinPanel(GameAssets* ast,int PanelPosX,int PanelPosY){
     }
     DrawRectangleRounded(ast->_rectangles.Panel,0.2f,10,(Color){20, 20, 30, 175});
     DrawRectangleRoundedLines(ast->_rectangles.Panel, 0.2f, 10, (Color){20, 20, 30, 175});
+    if(ast->_floats.displayScoreCoin>=ast->_integers.ScoreCoin){
+        DrawTexture(ast->PanelPlayIcon,ast->_rectangles.Panel.x+250.0f,ast->_rectangles.Panel.y+95.0f,WHITE);
+        DrawTexture(ast->CoinIcon,ast->_rectangles.Panel.x+340,ast->_rectangles.Panel.y+92,WHITE);
+        DrawTextEx(ast->_Fonts.Font4,TextFormat("TOTAL TIME : %ds ",(int)ast->_floats.TotalPlayTime),(Vector2){ast->_rectangles.Panel.x+10.0f,ast->_rectangles.Panel.y+95},28,1.0f,YELLOW);
+        DrawTextEx(ast->_Fonts.Font4,TextFormat("   %d",(int)ast->_floats.displayTimeCoin),(Vector2){ast->_rectangles.Panel.x+265.0f,ast->_rectangles.Panel.y+95},28,1.0f,YELLOW);
+    }
     DrawTexture(ast->PanelPlayIcon,ast->_rectangles.Panel.x+275.0f,ast->_rectangles.Panel.y+35.0f,WHITE);
-    DrawTexture(ast->PanelPlayIcon,ast->_rectangles.Panel.x+250.0f,ast->_rectangles.Panel.y+95.0f,WHITE);
-    DrawTexture(ast->CoinIcon,ast->_rectangles.Panel.x+375,ast->_rectangles.Panel.y+32,WHITE);
-    DrawTexture(ast->CoinIcon,ast->_rectangles.Panel.x+340,ast->_rectangles.Panel.y+92,WHITE);
-    DrawTextureEx(ast->CoinIcon,(Vector2){ast->_rectangles.Panel.x+250,ast->_rectangles.Panel.y+210},0,1.05f,WHITE);
     
-
+    DrawTexture(ast->CoinIcon,ast->_rectangles.Panel.x+375,ast->_rectangles.Panel.y+32,WHITE);
+    if(ast->_floats.displayTimeCoin>=ast->_integers.TimeCoin){
+        DrawTextureEx(ast->CoinIcon,(Vector2){ast->_rectangles.Panel.x+250,ast->_rectangles.Panel.y+210},0,1.05f,WHITE);
+    }
     DrawTextEx(ast->_Fonts.Font4,TextFormat("TOTAL SCORE : %d ",ast->_integers.score),(Vector2){ast->_rectangles.Panel.x+10.0f,ast->_rectangles.Panel.y+35},28,1.0f,YELLOW);
     
-    DrawTextEx(ast->_Fonts.Font4,TextFormat("TOTAL TIME : %d ",(int)ast->_floats.TotalPlayTime),(Vector2){ast->_rectangles.Panel.x+10.0f,ast->_rectangles.Panel.y+95},28,1.0f,YELLOW);
-
     DrawTextEx(ast->_Fonts.Font4,TextFormat("   %d",(int)ast->_floats.displayScoreCoin),(Vector2){ast->_rectangles.Panel.x+290.0f,ast->_rectangles.Panel.y+35},28,1.0f,YELLOW);
-
-    DrawTextEx(ast->_Fonts.Font4,TextFormat("   %d",(int)ast->_floats.displayTimeCoin),(Vector2){ast->_rectangles.Panel.x+265.0f,ast->_rectangles.Panel.y+95},28,1.0f,YELLOW);
 
     DrawTextEx(ast->_Fonts.Font4,TextFormat("%d",(int)ast->_floats.displayTotalCoin),(Vector2){ast->_rectangles.Panel.x+299.0f,ast->_rectangles.Panel.y+200},52,1.0f,YELLOW);
 }
+void DrawJoker(GameAssets* ast){
+    if(ast->world.currentState==STATE_GAME){
+        DrawRectangleRoundedLines(ast->_rectangles.ChangeColorJokerBounds,0.25f,10,PURPLE);
+        DrawRectangleRoundedLines(ast->_rectangles.MoveJokerBounds,0.25f,10,PURPLE);
+        DrawRectangleRoundedLines(ast->_rectangles.DestroyJokerBounds,0.25f,10,PURPLE);
+
+        DrawLine(ast->_rectangles.ChangeColorJokerBounds.x,ast->_rectangles.ChangeColorJokerBounds.y+(3.5f*ast->_rectangles.ChangeColorJokerBounds.height)/5,ast->_rectangles.ChangeColorJokerBounds.x+ast->_rectangles.ChangeColorJokerBounds.width,ast->_rectangles.ChangeColorJokerBounds.y+(3.5f*ast->_rectangles.ChangeColorJokerBounds.height)/5,BLACK);
+        DrawLine(ast->_rectangles.MoveJokerBounds.x,ast->_rectangles.MoveJokerBounds.y+(3.5f*ast->_rectangles.MoveJokerBounds.height)/5,ast->_rectangles.MoveJokerBounds.x+ast->_rectangles.MoveJokerBounds.width,ast->_rectangles.MoveJokerBounds.y+(3.5f*ast->_rectangles.MoveJokerBounds.height)/5,BLACK);
+        DrawLine(ast->_rectangles.DestroyJokerBounds.x,ast->_rectangles.DestroyJokerBounds.y+(3.5f*ast->_rectangles.DestroyJokerBounds.height)/5,ast->_rectangles.DestroyJokerBounds.x+ast->_rectangles.DestroyJokerBounds.width,ast->_rectangles.DestroyJokerBounds.y+(3.5f*ast->_rectangles.DestroyJokerBounds.height)/5,BLACK);
+
+        DrawTextureEx(ast->CoinIcon,(Vector2){ast->_rectangles.MoveJokerBounds.x,ast->_rectangles.MoveJokerBounds.y+ast->_rectangles.MoveJokerBounds.height-ast->CoinIcon.height+3.5f},0,0.75f,WHITE);
+        DrawTextureEx(ast->CoinIcon,(Vector2){ast->_rectangles.ChangeColorJokerBounds.x,ast->_rectangles.ChangeColorJokerBounds.y+ast->_rectangles.ChangeColorJokerBounds.height-ast->CoinIcon.height+3.5f},0,0.75f,WHITE);
+        DrawTextureEx(ast->CoinIcon,(Vector2){ast->_rectangles.DestroyJokerBounds.x,ast->_rectangles.DestroyJokerBounds.y+ast->_rectangles.DestroyJokerBounds.height-ast->CoinIcon.height+3.5f},0,0.75f,WHITE);
+
+        //SELECTED 
+        if(ast->flags.isDJSelected){
+            //DrawTextureEx(ast->DestroyJoker,(Vector2){ast->_rectangles.DestroyJokerBounds.x,ast->_rectangles.DestroyJokerBounds.y-22},0,1.23f,WHITE);
+            DrawRectangleRounded((Rectangle){ast->_rectangles.DestroyJokerBounds.x,ast->_rectangles.DestroyJokerBounds.y,ast->_rectangles.DestroyJokerBounds.width,3.5f*ast->_rectangles.DestroyJokerBounds.height/5},0.25f,10,ColorAlpha((Color){ 125, 249, 25, 255 },0.6f));
+        }
+        else if(!ast->flags.isDJSelected){
+            
+            DrawRectangleRounded((Rectangle){ast->_rectangles.DestroyJokerBounds.x,ast->_rectangles.DestroyJokerBounds.y,ast->_rectangles.DestroyJokerBounds.width,3.5f*ast->_rectangles.DestroyJokerBounds.height/5},0.25f,10,ColorAlpha((Color){ 125, 249, 255, 255 },0.6f));
+        }
+        if(ast->flags.isMJSelected){
+            DrawRectangleRounded((Rectangle){ast->_rectangles.MoveJokerBounds.x,ast->_rectangles.MoveJokerBounds.y,ast->_rectangles.MoveJokerBounds.width,3.5f*ast->_rectangles.MoveJokerBounds.height/5},0.25f,10,ColorAlpha((Color){ 125, 249, 25, 255 },0.6f)); 
+        }
+        else if(!ast->flags.isMJSelected){
+            DrawRectangleRounded((Rectangle){ast->_rectangles.MoveJokerBounds.x,ast->_rectangles.MoveJokerBounds.y,ast->_rectangles.MoveJokerBounds.width,3.5f*ast->_rectangles.MoveJokerBounds.height/5},0.25f,10,ColorAlpha((Color){ 125, 249, 255, 255 },0.6f));
+        }
+        if(ast->flags.isCCJSelected){
+            DrawRectangleRounded((Rectangle){ast->_rectangles.ChangeColorJokerBounds.x,ast->_rectangles.ChangeColorJokerBounds.y,ast->_rectangles.ChangeColorJokerBounds.width,3.5f*ast->_rectangles.ChangeColorJokerBounds.height/5},0.25f,10,ColorAlpha((Color){ 125, 249, 25, 255 },0.6f)); 
+        }
+        else if(!ast->flags.isCCJSelected){
+            DrawRectangleRounded((Rectangle){ast->_rectangles.ChangeColorJokerBounds.x,ast->_rectangles.ChangeColorJokerBounds.y,ast->_rectangles.ChangeColorJokerBounds.width,3.5f*ast->_rectangles.ChangeColorJokerBounds.height/5},0.25f,10,ColorAlpha((Color){ 125, 249, 255, 255 },0.6f));
+        }
+
+    } 
 
 
+    DrawTexture(ast->ChangeColorJoker,ast->_rectangles.ChangeColorJokerBounds.x+3,ast->_rectangles.ChangeColorJokerBounds.y,WHITE);
+    DrawTexture(ast->DestroyJoker,ast->_rectangles.DestroyJokerBounds.x+3,ast->_rectangles.DestroyJokerBounds.y,WHITE);
+    DrawTexture(ast->MoveJoker,ast->_rectangles.MoveJokerBounds.x-19.7f,ast->_rectangles.MoveJokerBounds.y,WHITE);  
+
+    
+    DrawTextEx(ast->_Fonts.Font4,"150",(Vector2){ast->_rectangles.DestroyJokerBounds.x+ast->_rectangles.DestroyJokerBounds.width/2-5,ast->_rectangles.DestroyJokerBounds.y+ast->_rectangles.DestroyJokerBounds.height-27.0f},25,1.0f,ast->_Colors.DJCoinTextColor);
+    DrawTextEx(ast->_Fonts.Font4,"90",(Vector2){ast->_rectangles.MoveJokerBounds.x+ast->_rectangles.DestroyJokerBounds.width/2-5,ast->_rectangles.MoveJokerBounds.y+ast->_rectangles.MoveJokerBounds.height-27.0f},25,1.0f,ast->_Colors.MJCoinTextColor);
+    DrawTextEx(ast->_Fonts.Font4,"50",(Vector2){ast->_rectangles.ChangeColorJokerBounds.x+ast->_rectangles.ChangeColorJokerBounds.width/2-5,ast->_rectangles.ChangeColorJokerBounds.y+ast->_rectangles.ChangeColorJokerBounds.height-27.0f},25,1.0f,ast->_Colors.CCJCoinTextColor);
+
+}
+void DestroyJokerUse(GameAssets* ast){
+    //GENERAL DEFINITION
+    Vector2 mouse = GetMousePosition();
+    //DESTROY JOKER
+    if(ast->_integers.savedCoins>=ast->_integers.DJPrice){
+        ast->_Colors.DJCoinTextColor=WHITE;
+    }
+    else{
+        ast->_Colors.DJCoinTextColor=RED;
+    }
+    if(CheckCollisionPointRec(mouse,ast->_rectangles.DestroyJokerBounds)){
+        if(IsMouseButtonPressed(MOUSE_LEFT_BUTTON)){
+            ast->flags.isMJSelected = false;
+            ast->flags.isCCJSelected = false;
+            if(ast->_integers.savedCoins>=ast->_integers.DJPrice){
+                ast->flags.isDJSelected = true; 
+            }
+            else{
+                PlaySound(ast->errorSound);
+            }
+        }
+
+    }
+    if(CheckCollisionPointRec(mouse,ast->_rectangles.WholeScreenBounds)){
+        if(IsMouseButtonPressed(MOUSE_RIGHT_BUTTON)&&!ast->flags.isMenuOpen){
+            ast->flags.isDJSelected=false;
+        }
+    }
+    if(ast->flags.isDJSelected&&IsMouseButtonPressed(MOUSE_LEFT_BUTTON)){
+        for(int y = 0 ;y<ROWS;y++){
+            for(int x = 0;x<COLS;x++){
+                if(CheckCollisionPointCircle(mouse,ast->world.platform[y][x].position,ast->world.platform[y][x].radius)&&!ast->world.flyingHexes[MAX_FLYING_HEX].isActive&&ast->world.platform[y][x].isActive==true){
+                    ast->_integers.totalStack = ast->world.platform[y][x].stackSize;
+                    ast->_integers.brokenHexCount+=ast->_integers.totalStack;
+                    ast->world.platform[y][x].isActive=false;
+                    ast->flags.isDJSelected = false;
+                    ast->_integers.savedCoins-=ast->_integers.DJPrice;
+                }
+            }
+        }
+    }
+    
+}
+void UpdateMoveJokerLogic(GameAssets* ast) { 
+    Vector2 mouse = GetMousePosition();
+    
+    // 1. GÜVENLİK KİLİDİ: Uçan altıgen varsa işlem yapma
+    bool isMerging = false;
+    for(int i = 0; i < MAX_FLYING_HEX; i++){
+        if(ast->world.flyingHexes[i].isActive){
+            isMerging = true;
+            break;
+        }
+    }
+    if(ast->_integers.savedCoins>=ast->_integers.MJPrice){
+        ast->_Colors.MJCoinTextColor=WHITE;
+    }
+    else{
+        ast->_Colors.MJCoinTextColor=RED;
+    }
+    // --- JOKER AKTİVASYONU ---
+    if (CheckCollisionPointRec(mouse, ast->_rectangles.MoveJokerBounds)) {
+        if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
+            ast->flags.isDJSelected = false; 
+            ast->flags.isCCJSelected = false;
+            if(ast->_integers.savedCoins>=ast->_integers.MJPrice){
+                ast->flags.isMoveSourceSelected = false;
+                ast->flags.isMJSelected = true;
+                if (isMerging) {
+                    PlaySound(ast->errorSound); // Merge varken butona basılırsa hata ver
+                    return;
+                }
+            }  
+            else{
+                PlaySound(ast->errorSound);
+            }
+        }
+    }
+
+    // --- İPTAL (SAĞ TIK) ---
+    if (IsMouseButtonPressed(MOUSE_RIGHT_BUTTON) && ast->flags.isMJSelected) {
+        ast->flags.isMJSelected = false;
+        ast->flags.isMoveSourceSelected = false;
+        return;
+    }
+
+    if (ast->flags.isMJSelected) {
+        // --- A) TUTMA ANI (Drag Start) ---
+        // Burada Down kullanmak daha akıcı bir sürükleme sağlar
+        if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && !ast->flags.isMoveSourceSelected) {
+            if (isMerging) return; // Havada taş varken yeni taş sökülmesin
+
+            for (int y = 0; y < ROWS; y++) {
+                for (int x = 0; x < COLS; x++) {
+                    if (ast->world.platform[y][x].isAvailable && ast->world.platform[y][x].isActive && !ast->world.platform[y][x].isLocked) {
+                        if (CheckCollisionPointCircle(mouse, ast->world.platform[y][x].position, ast->world.platform[y][x].radius)) {
+                            ast->_integers.moveSourceX = x;
+                            ast->_integers.moveSourceY = y;
+                            ast->flags.isMoveSourceSelected = true;
+                            PlaySound(ast->holdSound);
+                            return; 
+                        }
+                    }
+                }
+            }
+        }
+
+        // --- B) BIRAKMA ANI (Drop / Yerine Dönme) ---
+        if (IsMouseButtonReleased(MOUSE_LEFT_BUTTON) && ast->flags.isMoveSourceSelected) {
+            // Kritik: Eğer parça elindeyken merge başladıysa, yerleştirmeye izin verme (Geri dönsün)
+            if (isMerging) {
+                ast->flags.isMoveSourceSelected = false;
+                return;
+            }
+
+            bool success = false;
+            int sy = ast->_integers.moveSourceY;
+            int sx = ast->_integers.moveSourceX;
+
+            for (int y = 0; y < ROWS; y++) {
+                for (int x = 0; x < COLS; x++) {
+                    if (ast->world.platform[y][x].isAvailable && !ast->world.platform[y][x].isLocked) {
+                        if (CheckCollisionPointCircle(mouse, ast->world.platform[y][x].position, ast->world.platform[y][x].radius)) {
+                            
+                            // Hedef BOŞ mu ve kaynakla aynı yer değil mi?
+                            if (!ast->world.platform[y][x].isActive) {
+                                // VERİLERİ TAŞI
+                                ast->world.platform[y][x].isActive = true;
+                                ast->world.platform[y][x].stackSize = ast->world.platform[sy][sx].stackSize;
+                                for (int s = 0; s < ast->world.platform[sy][sx].stackSize; s++) {
+                                    ast->world.platform[y][x].color[s] = ast->world.platform[sy][sx].color[s];
+                                }
+
+                                // KAYNAĞI TEMİZLE
+                                ast->world.platform[sy][sx].isActive = false;
+                                ast->world.platform[sy][sx].stackSize = 0;
+
+                                PlaySound(ast->releaseSound);
+                                MergeBlocks(ast, y, x); 
+                                
+                                success = true;
+                                ast->_integers.savedCoins-=ast->_integers.MJPrice;
+                                ast->flags.isMJSelected = false; // Başarı durumunda jokeri kapat
+                                break;
+                            }
+                        }
+                    }
+                }
+                if (success) break;
+            }
+            
+            // Başarılı olsa da olmasa da seçimi bitir (Başarısızsa zaten continue sayesinde yerinde görünür)
+            ast->flags.isMoveSourceSelected = false; 
+        }
+    }
+}
+void DrawMoveJokerGhost(GameAssets* ast) {
+    if (ast->flags.isMJSelected && ast->flags.isMoveSourceSelected) {
+        Vector2 mouse = GetMousePosition();
+        int sx = ast->_integers.moveSourceX;
+        int sy = ast->_integers.moveSourceY;
+
+        // Fareyi yığının ortasına hizala
+        Vector2 p = mouse;
+        p.y += (ast->world.platform[sy][sx].stackSize * ast->_floats.thickness) / 2.0f;
+
+        for (int s = 0; s < ast->world.platform[sy][sx].stackSize; s++) {
+            float yOffset = s * 2.5f; 
+            Vector2 currentPos = { p.x, -yOffset + p.y - (s * ast->_floats.thickness) };
+            
+            int iconX = (int)(currentPos.x - (ast->hexaIcon.width / 2.0f));
+            int iconY = (int)(currentPos.y - (ast->hexaIcon.height / 2.0f));
+            
+            // Saydam çizim
+            DrawTexture(ast->hexaIcon, iconX, iconY, ColorAlpha(ast->world.platform[sy][sx].color[s], 0.7f));
+            
+            if (s == ast->world.platform[sy][sx].stackSize - 1) {
+                DrawTexture(ast->hexaIcon, iconX, iconY, Fade(RAYWHITE, 0.2f));
+            }
+        }
+    }
+}
+void ColorPaletteUse(GameAssets* ast){ 
+    Vector2 mouse=GetMousePosition();
+    bool isMerging=false;
+    if(ast->_integers.savedCoins>=ast->_integers.CCJPrice){
+        ast->_Colors.CCJCoinTextColor=WHITE;
+    }
+    else{
+        ast->_Colors.CCJCoinTextColor=RED;
+    }
+    for(int p=0;p<MAX_FLYING_HEX;p++){
+        if(ast->world.flyingHexes[p].isActive)isMerging=true;
+    }
+    if (CheckCollisionPointRec(mouse, ast->_rectangles.ChangeColorJokerBounds)) {
+        if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
+            ast->flags.isMJSelected = false;
+            ast->flags.isDJSelected = false; 
+            if(ast->_integers.savedCoins>=ast->_integers.CCJPrice){
+                ast->flags.isCCJSelected =true;
+
+            }
+            else{
+                PlaySound(ast->errorSound);
+            }
+            
+        }
+        
+    }
+    // --- İPTAL (SAĞ TIK) ---
+    if (IsMouseButtonPressed(MOUSE_RIGHT_BUTTON) && ast->flags.isCCJSelected) {
+        ast->flags.isCCJSelected = false;
+        return;
+    }
+    
+    if(CheckCollisionPointCircle(mouse,(Vector2){ast->_rectangles.ChangeColorJokerBounds.x-35,ast->_rectangles.ChangeColorJokerBounds.y-20},ast->_floats.circleColorRadius)&&IsMouseButtonPressed(MOUSE_LEFT_BUTTON)){
+        ast->_Colors.JokerSelection = RED;
+    }
+    else if(CheckCollisionPointCircle(mouse,(Vector2){ast->_rectangles.ChangeColorJokerBounds.x-10.0f,ast->_rectangles.ChangeColorJokerBounds.y-40.0f},ast->_floats.circleColorRadius)&&IsMouseButtonPressed(MOUSE_LEFT_BUTTON)){
+        ast->_Colors.JokerSelection = ColorBrightness(DARKGRAY,0.3f);
+    }
+    else if(CheckCollisionPointCircle(mouse,(Vector2){ast->_rectangles.ChangeColorJokerBounds.x+20,ast->_rectangles.ChangeColorJokerBounds.y-53},ast->_floats.circleColorRadius)&&IsMouseButtonPressed(MOUSE_LEFT_BUTTON)){
+        ast->_Colors.JokerSelection = YELLOW;
+    }
+    else if(CheckCollisionPointCircle(mouse,(Vector2){ast->_rectangles.ChangeColorJokerBounds.x+50,ast->_rectangles.ChangeColorJokerBounds.y-53},ast->_floats.circleColorRadius)&&IsMouseButtonPressed(MOUSE_LEFT_BUTTON)){
+        ast->_Colors.JokerSelection = GREEN;
+    }
+    else if(CheckCollisionPointCircle(mouse,(Vector2){ast->_rectangles.ChangeColorJokerBounds.x+80,ast->_rectangles.ChangeColorJokerBounds.y-40},ast->_floats.circleColorRadius)&&IsMouseButtonPressed(MOUSE_LEFT_BUTTON)){
+        ast->_Colors.JokerSelection = BLUE;
+    }
+    else if(CheckCollisionPointCircle(mouse,(Vector2){ast->_rectangles.ChangeColorJokerBounds.x+105,ast->_rectangles.ChangeColorJokerBounds.y-20},ast->_floats.circleColorRadius)&&IsMouseButtonPressed(MOUSE_LEFT_BUTTON)){
+        ast->_Colors.JokerSelection = MAGENTA;    
+    }
+    if(ast->flags.isCCJSelected&&!ColorIsEqual(ast->_Colors.JokerSelection,BLANK)){
+        for(int y=0;y<ROWS;y++){
+            for(int x=0;x<COLS;x++){
+                if(CheckCollisionPointCircle(mouse,ast->world.platform[y][x].position,ast->world.platform[y][x].radius)){
+                    if(IsMouseButtonPressed(MOUSE_LEFT_BUTTON)&&ast->world.platform[y][x].isActive){
+                        for(int i=0;i<ast->world.platform[y][x].stackSize;i++){
+                            if(!isMerging){
+                                ast->world.platform[y][x].color[i]=ast->_Colors.JokerSelection;
+                                ast->flags.isCCJSelected=false;
+                                if(ast->_integers.savedCoins>=ast->_integers.CCJPrice){
+                                    ast->_integers.savedCoins-=ast->_integers.CCJPrice;
+                                }
+                                else{
+                                    PlaySound(ast->errorSound);
+                                }
+                                
+                                MergeBlocks(ast,y,x);
+                            }
+                        }  
+                    }
+                }
+            }
+        }
+    }   
+}
+void DrawColorPalette(GameAssets* ast) {
+    static float timer = 0.0f;
+    Vector2 mouse = GetMousePosition();
+
+    if (ast->flags.isCCJSelected) {
+        timer += GetFrameTime();
+
+        // 1. KIRMIZI
+        if (timer > 0.65f) {
+            Vector2 pos = {ast->_rectangles.ChangeColorJokerBounds.x - 35, ast->_rectangles.ChangeColorJokerBounds.y - 20};
+            DrawCircleV(pos, ast->_floats.circleColorRadius, RED);
+            DrawCircleLinesV(pos, ast->_floats.circleColorRadius, BLACK);
+            if (CheckCollisionPointCircle(mouse, pos, ast->_floats.circleColorRadius) && IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
+                ast->_Colors.JokerSelection = RED;
+            }
+            if(CheckCollisionPointCircle(mouse,pos,ast->_floats.circleColorRadius)){
+                DrawCircleLinesV(pos, ast->_floats.circleColorRadius, WHITE);
+            }
+        }
+
+        // 2. GRİ
+        if (timer > 0.55f) {
+            Vector2 pos = {ast->_rectangles.ChangeColorJokerBounds.x - 10.0f, ast->_rectangles.ChangeColorJokerBounds.y - 40.0f};
+            DrawCircleV(pos, ast->_floats.circleColorRadius, ColorBrightness(DARKGRAY, 0.3f));
+            DrawCircleLinesV(pos, ast->_floats.circleColorRadius, BLACK);
+            if (CheckCollisionPointCircle(mouse, pos, ast->_floats.circleColorRadius) && IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
+                ast->_Colors.JokerSelection = ColorBrightness(DARKGRAY, 0.3f);
+            }
+            if(CheckCollisionPointCircle(mouse,pos,ast->_floats.circleColorRadius)){
+                DrawCircleLinesV(pos, ast->_floats.circleColorRadius, WHITE);
+            }
+        }
+
+        // 3. SARI
+        if (timer > 0.45f) {
+            Vector2 pos = {ast->_rectangles.ChangeColorJokerBounds.x + 20, ast->_rectangles.ChangeColorJokerBounds.y - 53};
+            DrawCircleV(pos, ast->_floats.circleColorRadius, YELLOW);
+            DrawCircleLinesV(pos, ast->_floats.circleColorRadius, BLACK);
+            if (CheckCollisionPointCircle(mouse, pos, ast->_floats.circleColorRadius) && IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
+                ast->_Colors.JokerSelection = YELLOW;
+            }
+            if(CheckCollisionPointCircle(mouse,pos,ast->_floats.circleColorRadius)){
+                DrawCircleLinesV(pos, ast->_floats.circleColorRadius, WHITE);
+            }
+        }
+
+        // 4. YEŞİL
+        if (timer > 0.35f) {
+            Vector2 pos = {ast->_rectangles.ChangeColorJokerBounds.x + 50, ast->_rectangles.ChangeColorJokerBounds.y - 53};
+            DrawCircleV(pos, ast->_floats.circleColorRadius, GREEN);
+            DrawCircleLinesV(pos, ast->_floats.circleColorRadius, BLACK);
+            if (CheckCollisionPointCircle(mouse, pos, ast->_floats.circleColorRadius) && IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
+                ast->_Colors.JokerSelection = GREEN;
+            }
+            if(CheckCollisionPointCircle(mouse,pos,ast->_floats.circleColorRadius)){
+                DrawCircleLinesV(pos, ast->_floats.circleColorRadius, WHITE);
+            }
+        }
+
+        // 5. MAVİ
+        if (timer > 0.25f) {
+            Vector2 pos = {ast->_rectangles.ChangeColorJokerBounds.x + 80, ast->_rectangles.ChangeColorJokerBounds.y - 40};
+            DrawCircleV(pos, ast->_floats.circleColorRadius, BLUE);
+            DrawCircleLinesV(pos, ast->_floats.circleColorRadius, BLACK);
+            if (CheckCollisionPointCircle(mouse, pos, ast->_floats.circleColorRadius) && IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
+                ast->_Colors.JokerSelection = BLUE;
+            }
+            if(CheckCollisionPointCircle(mouse,pos,ast->_floats.circleColorRadius)){
+                DrawCircleLinesV(pos, ast->_floats.circleColorRadius, WHITE);
+            }
+        }
+
+        // 6. MAGENTA
+        if (timer > 0.15f) {
+            
+            Vector2 pos = {ast->_rectangles.ChangeColorJokerBounds.x + 105, ast->_rectangles.ChangeColorJokerBounds.y - 20};
+            DrawCircleV(pos, ast->_floats.circleColorRadius, MAGENTA);
+            DrawCircleLinesV(pos, ast->_floats.circleColorRadius, BLACK);
+            if (CheckCollisionPointCircle(mouse, pos, ast->_floats.circleColorRadius) && IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
+                ast->_Colors.JokerSelection = MAGENTA;
+            }
+            if(CheckCollisionPointCircle(mouse,pos,ast->_floats.circleColorRadius)){
+                DrawCircleLinesV(pos, ast->_floats.circleColorRadius, WHITE);
+            }
+        }
+
+        // --- FIRÇA ÇİZİMİ ---
+        // Eğer JokerSelection atanmışsa (varsayılan gri/beyaz değilse) fırçayı çiz
+        if (ast->flags.isCCJSelected) {
+            HideCursor();
+            ast->brush = ast->blankBrush;
+            // Hangi rengin fırçası çizilecek? (Mevcut JokerSelection rengine göre karar ver)
+            if (ColorIsEqual(ast->_Colors.JokerSelection, RED)) ast->brush = ast->redBrush;
+            else if (ColorIsEqual(ast->_Colors.JokerSelection, ColorBrightness(DARKGRAY, 0.3f))) ast->brush = ast->grayBrush;
+            else if (ColorIsEqual(ast->_Colors.JokerSelection, YELLOW)) ast->brush = ast->yellowBrush;
+            else if (ColorIsEqual(ast->_Colors.JokerSelection, GREEN)) ast->brush = ast->greenBrush;
+            else if (ColorIsEqual(ast->_Colors.JokerSelection, BLUE)) ast->brush = ast->blueBrush;
+            else if (ColorIsEqual(ast->_Colors.JokerSelection, MAGENTA)) ast->brush = ast->magentaBrush;
+            else if(ColorIsEqual(ast->_Colors.JokerSelection, BLANK)) ast->brush = ast->blankBrush;
+            // Texture yüklüyse çiz
+            DrawTexture(ast->brush, mouse.x - ast->brush.width/2, mouse.y - ast->brush.height/2, WHITE);
+        }
+
+    } else {
+        timer = 0.0f;
+        ast->_Colors.JokerSelection = BLANK;
+        ShowCursor();
+    }
+}
+void DrawCoinHUD(GameAssets* ast) {
+    // 1. Yazının genişliğini ölç (1 altın da olsa 99999 altın da olsa kutu tam oturacak)
+    const char* coinText = TextFormat("%d", ast->_integers.savedCoins);
+    Vector2 textSize = MeasureTextEx(ast->_Fonts.Font4, coinText, 30, 1.0f);
+    
+    // 2. Kutu boyutlarını hesapla
+    float padding = 12.0f;
+    float boxWidth = ast->CoinIcon.width + textSize.x + (padding * 2.5f);
+    float boxHeight = 45.0f;
+    
+    // Ekranın sağ üst köşesine hizalama
+    float startX = ast->_integers.screenWidth - boxWidth - 30.0f; 
+    float startY = 30.0f;
+    
+    // 3. Arka planı çiz (Şeffaf siyah kapsül ve ince altın çerçeve)
+    Rectangle hudRec = { startX, startY, boxWidth, boxHeight };
+    DrawRectangleRounded(hudRec, 0.5f, 10, Fade(BLACK, 0.6f));
+    DrawRectangleRoundedLines(hudRec, 0.5f, 10, Fade(GOLD, 0.8f));
+    
+    // 4. İkonu ve yazıyı çiz
+    DrawTexture(ast->CoinIcon, startX + padding, startY + 7, WHITE);
+    DrawTextEx(ast->_Fonts.Font4, coinText, (Vector2){startX + padding + ast->CoinIcon.width + 10, startY + 10}, 30, 1.0f, GOLD);
+}
 // --- 1. OYUN MANTIĞI (Fizik, Tıklamalar, Süreler, Müzik) ---
+// YENİ: BASİT KAZANMA (WIN) EKRANI
+void GameWinScreen(GameAssets* ast) {
+
+    // --- STATIC STATE ---
+    static bool soundPlayed = false;
+    static float startHeight = -300.0f;
+    static float iconScale = 1.0f;
+    static Vector2 iconPos;
+    static float timer = 0.0f;
+    ast->flags.isCCJSelected=false;
+    // --- FIRST ENTER RESET ---
+    if (ast->flags.firstEnter) {
+        startHeight = -300.0f;
+        iconScale = 1.0f;
+        timer = 0.0f;
+        soundPlayed = false;
+
+        iconPos = (Vector2){ GetScreenWidth()/2 - 125, -300.0f };
+        ast->flags.panelReady = false;
+        ast->flags.firstEnter = false;
+    }
+
+    BeginDrawing(); 
+    
+    // --- BACKGROUND BLUR ---
+    BeginShaderMode(ast->blurShader);
+    DrawTextureRec(ast->target.texture,
+        (Rectangle){ 0, 0, (float)ast->target.texture.width, (float)-ast->target.texture.height },
+        (Vector2){ 0, 0 }, WHITE);
+    EndShaderMode();
+    
+    DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), Fade(BLACK, 0.5f));
+    DrawText("LEVEL CLEARED! YOU WIN!", GetScreenWidth()/2 - 340, GetScreenHeight()/2 - 120, 50, GOLD);
+
+    float finalHeight = GetScreenHeight()/2 - 300;
+
+    // =====================================================
+    // PHASE 1: DROP
+    // =====================================================
+    if (!ast->flags.panelReady) {
+        startHeight += 2500.0f * GetFrameTime();
+        iconPos.y = startHeight;
+
+        if (startHeight >= finalHeight) {
+            startHeight = finalHeight;
+            iconPos.y = finalHeight;
+
+            if (!soundPlayed) {
+                PlaySound(ast->RIPSound); 
+                soundPlayed = true;
+            }
+
+            ast->flags.panelReady = true;
+            timer = 0.0f; // Animasyon zamanlayıcısını başlat
+        }
+    }
+    
+    if (ast->flags.panelReady) {
+        timer += GetFrameTime();
+        
+        // --- PANEL ---
+        if (timer >= 0.8f) {
+            CoinPanel(ast, GetScreenWidth()/2 - 300, GetScreenHeight()/2 - 45);
+        }
+        
+        // --- MOVE (İkon küçülüp sağ alta gider) ---
+        if (timer >= 1.5f) {
+            Vector2 targetPos = { GetScreenWidth()/2 + 150, GetScreenHeight()/2 + 140 };
+            float targetScale = 0.31f;
+            float speed = 5.0f;
+            iconPos.x += (targetPos.x - iconPos.x) * speed * GetFrameTime();
+            iconPos.y += (targetPos.y - iconPos.y) * speed * GetFrameTime();
+            iconScale += (targetScale - iconScale) * speed * GetFrameTime();
+        }
+        
+        // --- UI (BUTONLAR VE SKOR) ---
+        if (timer >= 0.8f) {
+            DrawTextEx(ast->_Fonts.Font4, TextFormat("YOUR SCORE:%d", ast->_integers.score), 
+                       (Vector2){ GetScreenWidth()/2 - 200, 50 }, 60, 1.0f, BLUE);
+            
+            Vector2 mouse = GetMousePosition();
+
+            // Butonları tablonun hemen altına, yan yana hizaladık!
+            Rectangle winHomeBtn = { GetScreenWidth()/2 - 160, GetScreenHeight()/2 + 325, (float)ast->homeIcon.width, (float)ast->homeIcon.height };
+            Rectangle nextBtn = { GetScreenWidth()/2 + 20, GetScreenHeight()/2 + 332, 230, 60 };
+            Color nextBtnColor = LIGHTGRAY;
+
+            // --- HOME BUTONU HOVER VE TIKLAMA ---
+            if (CheckCollisionPointRec(mouse, winHomeBtn)) {
+                winHomeBtn.y -= 5; // Üzerine gelince hafif yukarı zıplar
+                if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
+                    ast->flags.firstEnter = true;
+                    ResetGame(ast); 
+                    ast->world.currentState = STATE_MAIN_MENU; 
+                }
+            }
+            
+            // --- NEXT LEVEL BUTONU HOVER VE TIKLAMA ---
+            if (CheckCollisionPointRec(mouse, nextBtn)) {
+                nextBtnColor = RAYWHITE; // Üzerine gelince parlar
+                nextBtn.y -= 5; // Üzerine gelince hafif yukarı zıplar
+                
+                if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
+                    if (ast->_integers.selectedLevel < 5) ast->_integers.selectedLevel++;
+                    else ast->_integers.selectedLevel = 1; 
+                    
+                    ast->flags.firstEnter = true;
+                    ast->flags.levelJustSelected = true; 
+                    ast->world.currentState = STATE_GAME; 
+                }
+            }
+
+            // --- BUTONLARI ÇİZ ---
+            DrawTexture(ast->homeIcon, winHomeBtn.x, winHomeBtn.y, WHITE);
+            
+            DrawRectangleRounded(nextBtn, 0.2f, 10, nextBtnColor);
+            DrawRectangleRoundedLines(nextBtn, 0.2f, 10, DARKGRAY);
+            DrawTextEx(ast->_Fonts.Font4, "NEXT LEVEL", (Vector2){nextBtn.x + 25, nextBtn.y + 15}, 26, 1.0f, DARKBLUE);
+        }
+    }
+    
+    // --- DRAW GRAVE (EN ÜSTTE) ---
+    DrawTextureEx(ast->WinIcon, iconPos, 0.0f, iconScale, WHITE);
+    
+    // ÇİZİMİ BİTİR (Bu da eksikti)
+    EndDrawing(); 
+}
 void UpdateGameState(GameAssets* ast) {
-    if(!ast->flags.isMenuOpen && !ast->flags.isGameOver){
+    // Sadece oyun içindeyken (STATE_GAME), menü kapalıyken ve oyun bitmemişken zamanı say!
+    if(ast->world.currentState == STATE_GAME && !ast->flags.isMenuOpen && !ast->flags.isGameOver){
         ast->_floats.TotalPlayTime += GetFrameTime();
     }
     
@@ -1963,6 +2760,35 @@ void UpdateGameState(GameAssets* ast) {
         ReLoadGame(ast);     // 2. Haritayı (Grid'i) baştan diz
         ast->flags.levelJustSelected = false;
     }
+
+    // --- KAZANMA DURUMU KONTROLÜ ---
+       // --- KAZANMA DURUMU KONTROLÜ ---
+    // 1. ÖNCE HAVADAKİ ANİMASYONLARIN BİTMESİNİ BEKLE!
+    bool animationsOngoing = false;
+    for (int i = 0; i < MAX_FLYING_HEX; i++) {
+        if (ast->world.flyingHexes[i].isActive) {
+            animationsOngoing = true;
+            break;
+        }
+    }
+
+    // 2. EĞER HAVADA TAŞ YOKSA (Animasyonlar bittiyse) KAZANMAYA BAK:
+    if (!animationsOngoing) {
+        bool isWin = false;
+        
+        if (ast->_integers.targetLockCount > 0) {
+            if (ast->_integers.brokenLockCount >= ast->_integers.targetLockCount) isWin = true;
+        } else if (ast->_integers.targetHexCount > 0) {
+            if (ast->_integers.brokenHexCount >= ast->_integers.targetHexCount) isWin = true;
+        }
+
+        // EĞER KAZANDIYSA!
+        if (isWin) {
+            SaveScore(ast); // EMEKLERİ VE ALTINLARI KAYDET!
+            ast->world.currentState = STATE_GAME_WIN; // WIN EKRANINA GEÇ!
+        }
+    }
+    
     
     if (!ast->flags.isGameOver && !ast->flags.isMenuOpen) {
         UpdateHoveredCell(ast);
@@ -1971,7 +2797,9 @@ void UpdateGameState(GameAssets* ast) {
         UpdateWaitSlotsCell(ast);
         SetColorAccDayCycle(ast);
         DayCycle(ast);
-
+        DestroyJokerUse(ast);
+        UpdateMoveJokerLogic(ast);
+        ColorPaletteUse(ast);
         // ---Game Over ve Skor Kaydı ---
         if(!ast->flags.isGameOver && isGridFull(ast)){
             SaveScore(ast);
@@ -1988,7 +2816,6 @@ void UpdateGameState(GameAssets* ast) {
     SetSoundsVolume(ast);
     SetMusicsVolume(ast);
 }
-
 // --- 2. OYUN ÇİZİMİ (Ekrana Basılan Her Şey) ---
 void DrawGameState(GameAssets* ast) {
     BeginDrawing();
@@ -1997,15 +2824,49 @@ void DrawGameState(GameAssets* ast) {
     // --- Sanal Tuvale Çizim (Blur için) ---
     BeginTextureMode(ast->target);
     SetTheme(ast);
-    DrawScoreBar(ast, ast->_floats.scoreBarValue, ast->_floats.maxScoreBar, 30, 200, 400, 30);
-    DrawText(TextFormat("%d/%d", (int)ast->_floats.scoreBarValue, (int)ast->_floats.maxScoreBar), 200, 205, 30, BLACK);
     
+    // ========================================================
+    // --- SİHİRLİ DOKUNUŞ: EKRANIN ORTASINA ŞIK GÖREV BARI ---
+    // ========================================================
+    int barWidth = 450; 
+    int barHeight = 35;
+    
+    int barX = (ast->_integers.screenWidth - barWidth) / 2; 
+    
+    // SİHİRLİ DOKUNUŞ: 90 yerine 60 yaptık, bar 30 piksel yukarı taşındı!
+    int barY = 50; 
+
+    // Barın üzerine şık bir "LEVEL X" başlığı
+    const char* levelTitle = TextFormat("LEVEL %d", ast->_integers.selectedLevel);
+    Vector2 titleSize = MeasureTextEx(ast->_Fonts.Font4, levelTitle, 40, 1.0f);
+    
+    // Yazıyı barın Y eksenine bağımlı yapmaktan kurtarıp, ekranın en tepesine (Y: 15) sabitledik:
+    DrawTextEx(ast->_Fonts.Font4, levelTitle, 
+               (Vector2){(ast->_integers.screenWidth - titleSize.x) / 2, 10}, 
+               40, 1.0f, ast->_Colors.ScoreColor);
+
+    // Barı Çiz
+    DrawScoreBar(ast, ast->_floats.scoreBarValue, ast->_floats.targetScoreValue, barX, barY, barWidth, barHeight);
+
+    
+    // Barın İçindeki Sayıları (Örn: 20 / 75) Kutuya Tam Ortala
+    const char* barText = TextFormat("%d / %d", (int)ast->_floats.scoreBarValue, (int)ast->_floats.targetScoreValue);
+    Vector2 textSize = MeasureTextEx(ast->_Fonts.Font4, barText, 25, 1.0f);
+    DrawTextEx(ast->_Fonts.Font4, barText, 
+               (Vector2){barX + (barWidth / 2) - (textSize.x / 2), barY + 5}, 
+               25, 1.0f, BLACK);
+    // ========================================================
+    
+    DrawJoker(ast);
+
     DrawTexture(ast->PlayIcon, ast->_rectangles.PlayIconBounds.x, ast->_rectangles.PlayIconBounds.y, ast->_Colors.playColor);
     DrawTexture(ast->PauseIcon, ast->_rectangles.PauseIconBounds.x, ast->_rectangles.PauseIconBounds.y, ast->_Colors.pauseColor);
     
     UpdateCellColors(ast);
     TimedMessage(ast, ast->_integers.screenWidth - 500, ast->_integers.screenHeight - 50, 35, 3.0f, "The place already occupied!");
     DrawGameGrid(ast);
+    DrawMoveJokerGhost(ast);
+    DrawColorPalette(ast);
     UpdateAndDrawFlyingHexes(ast);
     DrawWaitArea(ast);
     refreshGame(ast);
@@ -2013,6 +2874,16 @@ void DrawGameState(GameAssets* ast) {
     DrawDayCycle(ast);
     PlayDayCycle(ast);
     ast->flags.prevDayState = ast->flags.isMorning;
+
+    // ---OYUN İÇİ ALTIN GÖSTERGESİ ---
+    // Güneş/Ay ikonunun (dayCylceBtnBounds) hemen sağına hizalıyoruz
+    int inGameCoinX = ast->_rectangles.dayCylceBtnBounds.x + ast->_rectangles.dayCylceBtnBounds.width + 15;
+    int inGameCoinY = ast->_rectangles.dayCylceBtnBounds.y + 10; 
+    
+    DrawTexture(ast->CoinIcon, inGameCoinX, inGameCoinY, WHITE);
+    DrawTextEx(ast->_Fonts.Font4, TextFormat("%d", ast->_integers.savedCoins), 
+               (Vector2){inGameCoinX + 38, inGameCoinY + 2}, 26, 1.0f, GOLD);
+    // ----------------------------------------------------
 
     if (ast->flags.isMenuOpen) DrawCircleToSelect(ast);
     RefillWaitSlots(ast);
