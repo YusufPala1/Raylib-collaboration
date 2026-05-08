@@ -116,19 +116,19 @@ void LoadGameAssets(GameAssets *ast){
     ast-> brush = ast->blankBrush;
 
     //-----------------------------SOUNDS-----------------------------
-    ast-> mergeSound = LoadSound("SoundEffects\\mergeSound.mp3");
-    ast-> hoverSound = LoadSound("SoundEffects\\HoverSound.mp3");
+    ast-> mergeSound = LoadSound("SoundEffects\\mergeSound.wav");
+    ast-> hoverSound = LoadSound("SoundEffects\\HoverSound.wav");
     ast-> holdSound = LoadSound("SoundEffects\\hold.wav");
     ast-> releaseSound = LoadSound("SoundEffects\\release.wav");
     ast-> settingsOpenSound = LoadSound("SoundEffects\\settingsOpen.wav");
     ast-> settingsCloseSound = LoadSound("SoundEffects\\settingsClose.wav");
     ast-> refreshGameSound = LoadSound("SoundEffects\\refreshGame.wav");
-    ast-> morningSound = LoadSound("SoundEffects\\SunSoundEffect.mp3");
+    ast-> morningSound = LoadSound("SoundEffects\\SunSoundEffect.wav");
     ast-> nightSound = LoadSound("SoundEffects\\NightSoundEffect.wav");
-    ast-> errorSound = LoadSound("SoundEffects\\Error.mp3");
-    ast-> RIPSound = LoadSound("SoundEffects\\RIPSound.mp3");
+    ast-> errorSound = LoadSound("SoundEffects\\Error.wav");
+    ast-> RIPSound = LoadSound("SoundEffects\\RIPSound.wav");
     ast-> coinSound = LoadSound("SoundEffects\\CoinSound.wav");
-    ast-> colorExists = LoadSound("SoundEffects\\ColorExists.mp3");
+    ast-> colorExists = LoadSound("SoundEffects\\ColorExists.wav");
     //-----------------------------MUSICS-----------------------------
     ast-> BackGroundMusic = AddMusic("Music\\Snowman.mp3");
 
