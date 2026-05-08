@@ -11,15 +11,15 @@
 #define MAX_FLOATING_TEXT 50
 
 #define SCORES_PER_PAGE 10
-#define MAX_TOTAL_SCORES 50
+#define MAX_TOTAL_SCORES 100
 
 // Struct Tanımlamalarımız
 typedef enum {
     STATE_START_SCREEN,
-    STATE_NAME_INPUT, // Oyun artık isim girme ekranıyla başlayacak
+    STATE_NAME_INPUT,
     STATE_MAIN_MENU,
     STATE_GAME,
-    STATE_HIGHSCORE, // Yüksek Skor ekranı
+    STATE_HIGHSCORE,
     STATE_LEVEL_SELECTION,
     STATE_GAME_OVER,
     STATE_GAME_WIN
@@ -100,7 +100,7 @@ typedef struct {
 
 typedef struct{ 
     Texture2D bee,WinIcon,hexLockUI,brush,blankBrush,yellowBrush,grayBrush,redBrush,magentaBrush,blueBrush,greenBrush,DestroyJoker,ChangeColorJoker,MoveJoker,CoinIcon,PanelPlayIcon,refreshIcon,nightBG,morningBG,settingsIcon,SoundIcon,previousIcon,hexagonnumberIcon,falsehexagonnumberIcon,MuteIcon,SunIcon,MoonIcon,diamondIcon,swordIcon,heartIcon,lightningIcon,skullIcon,fireIcon,levelMapIcon,gameOverIcon,homeIcon,retryIcon, LevelSelectionPage,level1,level2,level3,level4,level5,hexLock,ScoreListIcon,ScoreList_1_st,ScoreList_2_nd,ScoreList_3_rd,MusicOff,MusicOn,MenuExitIcon,hexaIcon,PlayIcon,PauseIcon;
-    Sound colorExists,coinSound,mergeSound,hoverSound,holdSound,releaseSound,settingsOpenSound, settingsCloseSound,refreshGameSound,morningSound,nightSound,errorSound,RIPSound;
+    Sound paintSound,colorExists,coinSound,mergeSound,hoverSound,holdSound,releaseSound,settingsOpenSound, settingsCloseSound,refreshGameSound,morningSound,nightSound,errorSound,RIPSound;
     Music BackGroundMusic;
     Shader blurShader;
     RenderTexture2D target;
@@ -181,6 +181,7 @@ void DrawScoreBar(GameAssets *ast, float value, float maxValue, int x, int y, in
 void IncreaseScoreBar(GameAssets *ast);
 void CoinPanel(GameAssets* ast,int PanelPosX,int PanelPosY);
 void DrawJoker(GameAssets* ast);
+void ResetJoker(GameAssets* ast);
 void DestroyJokerUse(GameAssets* ast);
 void UpdateMoveJokerLogic(GameAssets* ast);
 void DrawMoveJokerGhost(GameAssets* ast);
