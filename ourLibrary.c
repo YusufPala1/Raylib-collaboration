@@ -1723,8 +1723,10 @@ void SaveScore(GameAssets* ast) {
 
     if (foundIndex != -1) {
         scores[foundIndex].score += ast->_integers.score;
-        scores[foundIndex].coins += ast->_integers.TotalCoin; 
-        ast->_integers.savedCoins = scores[foundIndex].coins; 
+        // Mevcut coin = oyun içinde kalan coin + round ödülü
+        scores[foundIndex].coins = ast->_integers.savedCoins + ast->_integers.TotalCoin;
+        // RAM'i güncelle
+        ast->_integers.savedCoins = scores[foundIndex].coins;
     } else {
         strcpy(scores[MAX_TOTAL_SCORES].name, ast->world.playerName);
         scores[MAX_TOTAL_SCORES].score = ast->_integers.score;
@@ -2489,6 +2491,7 @@ void ColorPaletteUse(GameAssets* ast){
                     if(IsMouseButtonPressed(MOUSE_LEFT_BUTTON)&&ast->world.platform[y][x].isActive){
                         if(ast->_integers.savedCoins>=ast->_integers.CCJPrice){
                             ast->_integers.savedCoins-=ast->_integers.CCJPrice;
+                           
                             PlaySound(ast->paintSound);
                             for(int i=0;i<ast->world.platform[y][x].stackSize;i++){
                                 if(!isMerging){
