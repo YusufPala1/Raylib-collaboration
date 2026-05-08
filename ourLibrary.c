@@ -129,6 +129,7 @@ void LoadGameAssets(GameAssets *ast){
     ast-> RIPSound = LoadSound("SoundEffects\\RIPSound.wav");
     ast-> coinSound = LoadSound("SoundEffects\\CoinSound.wav");
     ast-> colorExists = LoadSound("SoundEffects\\ColorExists.wav");
+    ast-> paintSound = LoadSound("SoundEffects\\paintSound.wav");
     //-----------------------------MUSICS-----------------------------
     ast-> BackGroundMusic = AddMusic("Music\\Snowman.mp3");
 
@@ -260,6 +261,7 @@ void UnloadGameAssets(GameAssets *ast){
     UnloadSound(ast->RIPSound);
     UnloadSound(ast->coinSound);
     UnloadSound(ast->colorExists);
+    UnloadSound(ast->paintSound);
     //MUSIC
     UnloadMusicStream(ast->BackGroundMusic);
     //BLUR
@@ -772,10 +774,16 @@ void HandleDragAndDrop(GameAssets* ast) {
         if (ast->_integers.selectedSlotIndex == -1) { 
             for (int i = 0; i < 3; i++) {
                 if (ast->world.activeHexagons[i].isActive) {
+                    
                     float topStackY = ast->world.waitSlots[i].position.y - ((ast->world.activeHexagons[i].stackSize - 1) *ast->_floats.thickness);
                     Vector2 hitboxCenter = { ast->world.waitSlots[i].position.x, topStackY };
                     
                     if (CheckCollisionPointCircle(mousePos, hitboxCenter,ast->world. waitSlots[i].radius * 1.3f)) {
+                        ast->flags.isCCJSelected=false;
+                        ast->flags.isMJSelected=false;
+                        ast->flags.isDJSelected=false;
+                        ast->flags.isMoveSourceSelected = false;
+                        ast->_Colors.JokerSelection = BLANK;
                         ast->_integers.selectedSlotIndex = i; 
                         ast->world.activeHexagons[i].isSelected = true;
                         PlaySound(ast->holdSound);
@@ -2202,13 +2210,13 @@ void CoinPanel(GameAssets* ast,int PanelPosX,int PanelPosY){
 }
 void DrawJoker(GameAssets* ast){
     if(ast->world.currentState==STATE_GAME){
-        DrawRectangleRoundedLines(ast->_rectangles.ChangeColorJokerBounds,0.25f,10,PURPLE);
-        DrawRectangleRoundedLines(ast->_rectangles.MoveJokerBounds,0.25f,10,PURPLE);
-        DrawRectangleRoundedLines(ast->_rectangles.DestroyJokerBounds,0.25f,10,PURPLE);
+        DrawRectangleRoundedLines(ast->_rectangles.ChangeColorJokerBounds,0.25f,10,(Color){125,249,255,180});
+        DrawRectangleRoundedLines(ast->_rectangles.MoveJokerBounds,0.25f,10,(Color){125,249,255,180});
+        DrawRectangleRoundedLines(ast->_rectangles.DestroyJokerBounds,0.25f,10,(Color){125,249,255,180});
 
-        DrawLine(ast->_rectangles.ChangeColorJokerBounds.x,ast->_rectangles.ChangeColorJokerBounds.y+(3.5f*ast->_rectangles.ChangeColorJokerBounds.height)/5,ast->_rectangles.ChangeColorJokerBounds.x+ast->_rectangles.ChangeColorJokerBounds.width,ast->_rectangles.ChangeColorJokerBounds.y+(3.5f*ast->_rectangles.ChangeColorJokerBounds.height)/5,BLACK);
-        DrawLine(ast->_rectangles.MoveJokerBounds.x,ast->_rectangles.MoveJokerBounds.y+(3.5f*ast->_rectangles.MoveJokerBounds.height)/5,ast->_rectangles.MoveJokerBounds.x+ast->_rectangles.MoveJokerBounds.width,ast->_rectangles.MoveJokerBounds.y+(3.5f*ast->_rectangles.MoveJokerBounds.height)/5,BLACK);
-        DrawLine(ast->_rectangles.DestroyJokerBounds.x,ast->_rectangles.DestroyJokerBounds.y+(3.5f*ast->_rectangles.DestroyJokerBounds.height)/5,ast->_rectangles.DestroyJokerBounds.x+ast->_rectangles.DestroyJokerBounds.width,ast->_rectangles.DestroyJokerBounds.y+(3.5f*ast->_rectangles.DestroyJokerBounds.height)/5,BLACK);
+        DrawLine(ast->_rectangles.ChangeColorJokerBounds.x,ast->_rectangles.ChangeColorJokerBounds.y+(3.5f*ast->_rectangles.ChangeColorJokerBounds.height)/5+3,ast->_rectangles.ChangeColorJokerBounds.x+ast->_rectangles.ChangeColorJokerBounds.width,ast->_rectangles.ChangeColorJokerBounds.y+(3.5f*ast->_rectangles.ChangeColorJokerBounds.height)/5+3,(Color){125,249,255,180});
+        DrawLine(ast->_rectangles.MoveJokerBounds.x,ast->_rectangles.MoveJokerBounds.y+(3.5f*ast->_rectangles.MoveJokerBounds.height)/5+3,ast->_rectangles.MoveJokerBounds.x+ast->_rectangles.MoveJokerBounds.width,ast->_rectangles.MoveJokerBounds.y+(3.5f*ast->_rectangles.MoveJokerBounds.height)/5+3,(Color){125,249,255,180});
+        DrawLine(ast->_rectangles.DestroyJokerBounds.x,ast->_rectangles.DestroyJokerBounds.y+(3.5f*ast->_rectangles.DestroyJokerBounds.height)/5+3,ast->_rectangles.DestroyJokerBounds.x+ast->_rectangles.DestroyJokerBounds.width,ast->_rectangles.DestroyJokerBounds.y+(3.5f*ast->_rectangles.DestroyJokerBounds.height)/5+3,(Color){125,249,255,180});
 
         DrawTextureEx(ast->CoinIcon,(Vector2){ast->_rectangles.MoveJokerBounds.x,ast->_rectangles.MoveJokerBounds.y+ast->_rectangles.MoveJokerBounds.height-ast->CoinIcon.height+3.5f},0,0.75f,WHITE);
         DrawTextureEx(ast->CoinIcon,(Vector2){ast->_rectangles.ChangeColorJokerBounds.x,ast->_rectangles.ChangeColorJokerBounds.y+ast->_rectangles.ChangeColorJokerBounds.height-ast->CoinIcon.height+3.5f},0,0.75f,WHITE);
@@ -2221,19 +2229,19 @@ void DrawJoker(GameAssets* ast){
         }
         else if(!ast->flags.isDJSelected){
             
-            DrawRectangleRounded((Rectangle){ast->_rectangles.DestroyJokerBounds.x,ast->_rectangles.DestroyJokerBounds.y,ast->_rectangles.DestroyJokerBounds.width,3.5f*ast->_rectangles.DestroyJokerBounds.height/5},0.25f,10,ColorAlpha((Color){ 125, 249, 255, 255 },0.6f));
+            DrawRectangleRounded((Rectangle){ast->_rectangles.DestroyJokerBounds.x,ast->_rectangles.DestroyJokerBounds.y,ast->_rectangles.DestroyJokerBounds.width,3.5f*ast->_rectangles.DestroyJokerBounds.height/5},0.25f,10,ColorAlpha((Color){25,35,55,255}, 0.72f));
         }
         if(ast->flags.isMJSelected){
             DrawRectangleRounded((Rectangle){ast->_rectangles.MoveJokerBounds.x,ast->_rectangles.MoveJokerBounds.y,ast->_rectangles.MoveJokerBounds.width,3.5f*ast->_rectangles.MoveJokerBounds.height/5},0.25f,10,ColorAlpha((Color){ 125, 249, 25, 255 },0.6f)); 
         }
         else if(!ast->flags.isMJSelected){
-            DrawRectangleRounded((Rectangle){ast->_rectangles.MoveJokerBounds.x,ast->_rectangles.MoveJokerBounds.y,ast->_rectangles.MoveJokerBounds.width,3.5f*ast->_rectangles.MoveJokerBounds.height/5},0.25f,10,ColorAlpha((Color){ 125, 249, 255, 255 },0.6f));
+            DrawRectangleRounded((Rectangle){ast->_rectangles.MoveJokerBounds.x,ast->_rectangles.MoveJokerBounds.y,ast->_rectangles.MoveJokerBounds.width,3.5f*ast->_rectangles.MoveJokerBounds.height/5},0.25f,10,ColorAlpha((Color){25,35,55,255}, 0.72f));
         }
         if(ast->flags.isCCJSelected){
             DrawRectangleRounded((Rectangle){ast->_rectangles.ChangeColorJokerBounds.x,ast->_rectangles.ChangeColorJokerBounds.y,ast->_rectangles.ChangeColorJokerBounds.width,3.5f*ast->_rectangles.ChangeColorJokerBounds.height/5},0.25f,10,ColorAlpha((Color){ 125, 249, 25, 255 },0.6f)); 
         }
         else if(!ast->flags.isCCJSelected){
-            DrawRectangleRounded((Rectangle){ast->_rectangles.ChangeColorJokerBounds.x,ast->_rectangles.ChangeColorJokerBounds.y,ast->_rectangles.ChangeColorJokerBounds.width,3.5f*ast->_rectangles.ChangeColorJokerBounds.height/5},0.25f,10,ColorAlpha((Color){ 125, 249, 255, 255 },0.6f));
+            DrawRectangleRounded((Rectangle){ast->_rectangles.ChangeColorJokerBounds.x,ast->_rectangles.ChangeColorJokerBounds.y,ast->_rectangles.ChangeColorJokerBounds.width,3.5f*ast->_rectangles.ChangeColorJokerBounds.height/5},0.25f,10,ColorAlpha((Color){25,35,55,255}, 0.72f));
         }
 
     } 
@@ -2248,6 +2256,15 @@ void DrawJoker(GameAssets* ast){
     DrawTextEx(ast->_Fonts.Font4,"90",(Vector2){ast->_rectangles.MoveJokerBounds.x+ast->_rectangles.DestroyJokerBounds.width/2-5,ast->_rectangles.MoveJokerBounds.y+ast->_rectangles.MoveJokerBounds.height-27.0f},25,1.0f,ast->_Colors.MJCoinTextColor);
     DrawTextEx(ast->_Fonts.Font4,"50",(Vector2){ast->_rectangles.ChangeColorJokerBounds.x+ast->_rectangles.ChangeColorJokerBounds.width/2-5,ast->_rectangles.ChangeColorJokerBounds.y+ast->_rectangles.ChangeColorJokerBounds.height-27.0f},25,1.0f,ast->_Colors.CCJCoinTextColor);
 
+}
+void ResetJoker(GameAssets* ast){
+    if(IsMouseButtonPressed(MOUSE_RIGHT_BUTTON)||ast->flags.isMenuOpen){
+        ast->flags.isDJSelected = false;
+        ast->flags.isMJSelected = false;
+        ast->flags.isMoveSourceSelected = false; // Move joker'in taşıma bayrağını da sıfırla
+        ast->flags.isCCJSelected = false;
+        ast->_Colors.JokerSelection = BLANK;
+    }
 }
 void DestroyJokerUse(GameAssets* ast){
     //GENERAL DEFINITION
@@ -2271,11 +2288,6 @@ void DestroyJokerUse(GameAssets* ast){
             }
         }
 
-    }
-    if(CheckCollisionPointRec(mouse,ast->_rectangles.WholeScreenBounds)){
-        if(IsMouseButtonPressed(MOUSE_RIGHT_BUTTON)&&!ast->flags.isMenuOpen){
-            ast->flags.isDJSelected=false;
-        }
     }
     if(ast->flags.isDJSelected&&IsMouseButtonPressed(MOUSE_LEFT_BUTTON)){
         for(int y = 0 ;y<ROWS;y++){
@@ -2327,14 +2339,6 @@ void UpdateMoveJokerLogic(GameAssets* ast) {
             }
         }
     }
-
-    // --- İPTAL (SAĞ TIK) ---
-    if (IsMouseButtonPressed(MOUSE_RIGHT_BUTTON) && ast->flags.isMJSelected) {
-        ast->flags.isMJSelected = false;
-        ast->flags.isMoveSourceSelected = false;
-        return;
-    }
-
     if (ast->flags.isMJSelected) {
         // --- A) TUTMA ANI (Drag Start) ---
         // Burada Down kullanmak daha akıcı bir sürükleme sağlar
@@ -2459,10 +2463,6 @@ void ColorPaletteUse(GameAssets* ast){
         
     }
     // --- İPTAL (SAĞ TIK) ---
-    if (IsMouseButtonPressed(MOUSE_RIGHT_BUTTON) && ast->flags.isCCJSelected) {
-        ast->flags.isCCJSelected = false;
-        return;
-    }
     
     if(CheckCollisionPointCircle(mouse,(Vector2){ast->_rectangles.ChangeColorJokerBounds.x-35,ast->_rectangles.ChangeColorJokerBounds.y-20},ast->_floats.circleColorRadius)&&IsMouseButtonPressed(MOUSE_LEFT_BUTTON)){
         ast->_Colors.JokerSelection = RED;
@@ -2489,6 +2489,7 @@ void ColorPaletteUse(GameAssets* ast){
                     if(IsMouseButtonPressed(MOUSE_LEFT_BUTTON)&&ast->world.platform[y][x].isActive){
                         if(ast->_integers.savedCoins>=ast->_integers.CCJPrice){
                             ast->_integers.savedCoins-=ast->_integers.CCJPrice;
+                            PlaySound(ast->paintSound);
                             for(int i=0;i<ast->world.platform[y][x].stackSize;i++){
                                 if(!isMerging){
                                     ast->world.platform[y][x].color[i]=ast->_Colors.JokerSelection;
@@ -2603,7 +2604,7 @@ void DrawColorPalette(GameAssets* ast) {
             else if (ColorIsEqual(ast->_Colors.JokerSelection, MAGENTA)) ast->brush = ast->magentaBrush;
             else if(ColorIsEqual(ast->_Colors.JokerSelection, BLANK)) ast->brush = ast->blankBrush;
             // Texture yüklüyse çiz
-            DrawTexture(ast->brush, mouse.x - ast->brush.width/2, mouse.y - ast->brush.height/2, WHITE);
+            DrawTexture(ast->brush, mouse.x - ast->brush.width/2+10, mouse.y - ast->brush.height/2+10, WHITE);
         }
 
     } else {
@@ -2814,6 +2815,7 @@ void UpdateGameState(GameAssets* ast) {
         DestroyJokerUse(ast);
         UpdateMoveJokerLogic(ast);
         ColorPaletteUse(ast);
+        
         // ---Game Over ve Skor Kaydı ---
         if(!ast->flags.isGameOver && isGridFull(ast)){
             SaveScore(ast);
@@ -2821,7 +2823,7 @@ void UpdateGameState(GameAssets* ast) {
             ast->world.currentState = STATE_GAME_OVER;
         }
     }
-    
+    ResetJoker(ast);
     // --- Menü ve Müzik Güncellemeleri ---
     UpdateGameMusic(ast);
     CheckMenuStatus(ast);
