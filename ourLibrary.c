@@ -2262,7 +2262,7 @@ void DestroyJokerUse(GameAssets* ast){
     if(ast->flags.isDJSelected&&IsMouseButtonPressed(MOUSE_LEFT_BUTTON)){
         for(int y = 0 ;y<ROWS;y++){
             for(int x = 0;x<COLS;x++){
-                if(CheckCollisionPointCircle(mouse,ast->world.platform[y][x].position,ast->world.platform[y][x].radius)&&!ast->world.flyingHexes[MAX_FLYING_HEX].isActive&&ast->world.platform[y][x].isActive==true){
+                if(CheckCollisionPointCircle(mouse,ast->world.platform[y][x].position,ast->world.platform[y][x].radius)&&!ast->world.flyingHexes[MAX_FLYING_HEX].isActive&&ast->world.platform[y][x].isActive&&!ast->world.platform[y][x].isLocked){
                     ast->_integers.totalStack = ast->world.platform[y][x].stackSize;
                     ast->_integers.brokenHexCount+=ast->_integers.totalStack;
                     ast->world.platform[y][x].isActive=false;
@@ -2469,20 +2469,16 @@ void ColorPaletteUse(GameAssets* ast){
             for(int x=0;x<COLS;x++){
                 if(CheckCollisionPointCircle(mouse,ast->world.platform[y][x].position,ast->world.platform[y][x].radius)){
                     if(IsMouseButtonPressed(MOUSE_LEFT_BUTTON)&&ast->world.platform[y][x].isActive){
-                        for(int i=0;i<ast->world.platform[y][x].stackSize;i++){
-                            if(!isMerging){
-                                ast->world.platform[y][x].color[i]=ast->_Colors.JokerSelection;
-                                ast->flags.isCCJSelected=false;
-                                if(ast->_integers.savedCoins>=ast->_integers.CCJPrice){
-                                    ast->_integers.savedCoins-=ast->_integers.CCJPrice;
+                        if(ast->_integers.savedCoins>=ast->_integers.CCJPrice){
+                            ast->_integers.savedCoins-=ast->_integers.CCJPrice;
+                            for(int i=0;i<ast->world.platform[y][x].stackSize;i++){
+                                if(!isMerging){
+                                    ast->world.platform[y][x].color[i]=ast->_Colors.JokerSelection;
+                                    ast->flags.isCCJSelected=false;
+                                    MergeBlocks(ast,y,x);
                                 }
-                                else{
-                                    PlaySound(ast->errorSound);
-                                }
-                                
-                                MergeBlocks(ast,y,x);
-                            }
-                        }  
+                            } 
+                        } 
                     }
                 }
             }
