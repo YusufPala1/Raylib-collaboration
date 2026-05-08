@@ -1682,7 +1682,7 @@ void SaveScore(GameAssets* ast) {
             timeBonus = 300.0f; // 5 dakikadan sonraki beklemeler altın kazandırmaz!
         }
         
-        ast->_integers.TotalCoin = (ast->_integers.score * 5) + (int)(timeBonus / 2.0f);
+        ast->_integers.TotalCoin = (ast->_integers.score / 3.5f) + (int)(timeBonus / 15.0f);
     } else {
         ast->_integers.TotalCoin = 0; // Puan yoksa altın da yok.
     }
