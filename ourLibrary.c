@@ -1760,21 +1760,17 @@ void DrawNameInputScreen(GameAssets* ast) {
     ClearBackground(RAYWHITE);
 
     DrawText("ENTER YOUR USERNAME", GetScreenWidth()/2 - 250, GetScreenHeight()/2 - 100, 40, DARKBLUE);
-    
     // Metin Kutusu
     DrawRectangle(GetScreenWidth()/2 - 200, GetScreenHeight()/2 - 20, 400, 60, LIGHTGRAY);
     DrawText(ast->world.playerName, GetScreenWidth()/2 - 180, GetScreenHeight()/2, 40, MAROON);
-
     // --- Karakter Sınırı Arayüzü (Örn: 5/15) ---
     DrawText(TextFormat("%d/15", ast->_integers.letterCount), GetScreenWidth()/2 + 130, GetScreenHeight()/2 + 15, 20, GRAY);
 
     DrawText("Press ENTER to begin...", GetScreenWidth()/2 - 120, GetScreenHeight()/2 + 80, 20, DARKGRAY);
     EndDrawing();
-
-    // Klavyeden harf alma 555
     int key = GetCharPressed();
     while (key > 0) {
-        // Sadece harf ve rakam, boşluk (ASCII 32) engellendi!
+        // Sadece harf ve rakam
         if ((key >= 48 && key <= 57) || (key >= 65 && key <= 90) || (key >= 97 && key <= 122)) {
             
             // --- Eğer harf sayısı 15'ten küçükse eklemeye izin ver! ---
@@ -1786,20 +1782,42 @@ void DrawNameInputScreen(GameAssets* ast) {
         }
         key = GetCharPressed(); // Sonraki tuşu kontrol et
     }
-
     // Silme (Backspace) işlemi
     if (IsKeyPressed(KEY_BACKSPACE)) {
         (ast->_integers.letterCount)--;
         if (ast->_integers.letterCount < 0) ast->_integers.letterCount = 0;
         ast->world.playerName[ast->_integers.letterCount] = '\0';
     }
-
     // İsim yazıldıysa ENTER ile ana menüye geç
     if (IsKeyPressed(KEY_ENTER) && ast->_integers.letterCount > 0) {
+        // 1. Önce cüzdanı ve skoru garanti olsun diye sıfırla
+        ast->_integers.savedCoins = 0;
+        ast->_integers.score = 0;
+        ast->_integers.TotalCoin = 0;
+
+        // 2. Dosyadan okumak için geçici bir dizi oluştur ve içini boşalt
+        PlayerScore tempScores[MAX_TOTAL_SCORES + 1];
+        for (int i = 0; i <= MAX_TOTAL_SCORES; i++) {
+            strcpy(tempScores[i].name, "---");
+            tempScores[i].score = 0;
+            tempScores[i].coins = 0;
+        }
+        // 3. Dosyadaki tüm kayıtları tempScores içine çek
+        LoadHighScores(tempScores);
+        // 4. Diziyi tarayıp bizim yazdığımız isim var mı diye bak
+        for (int i = 0; i < MAX_TOTAL_SCORES; i++) {
+            // İsim "---" değilse ve bizim girdiğimiz isimle aynıysa!
+            if (strcmp(tempScores[i].name, "---") != 0 && strcmp(tempScores[i].name, ast->world.playerName) == 0) {
+                
+                // BULUNDU! Eski parayı cüzdanımıza al!
+                ast->_integers.savedCoins = tempScores[i].coins;
+                break; // Bulduktan sonra döngüyü boşuna yorma, çık
+            }
+        }
+        // Artık cüzdan dolu (veya ilk kez giriyorsa 0), menüye geçebiliriz!
         ast->world.currentState = STATE_MAIN_MENU; 
     }
 }
-// 4. LİDERLİK TABLOSU (HIGH SCORE) EKRANI
 // 4. LİDERLİK TABLOSU (HIGH SCORE) EKRANI
 void DrawHighScoreScreen(GameAssets* ast) {
 
