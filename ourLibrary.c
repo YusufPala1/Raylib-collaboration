@@ -1541,9 +1541,12 @@ void GameOverScreen(GameAssets* ast) {
                 localReviveBtn.y -= 4;
                 if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
                     if (ast->_integers.savedCoins >= 400) {
-                        ast->_integers.savedCoins -= ast->_integers.spentCoins; // Veya direkt -= 400 diyebilirsin
+                        ast->_integers.savedCoins -= 400; // Veya direkt -= 400 diyebilirsin
                         DestroyRandomHexagons(ast, 5);
-                        
+                        SaveCoinsOnly(ast);
+                        ast->_integers.score=0;
+                        ast->_integers.TotalCoin=0;
+                        SaveScore(ast);
                         ast->flags.isGameOver = false;
                         ast->flags.firstEnter = true; 
                         ast->world.currentState = STATE_GAME;
@@ -1840,8 +1843,6 @@ void SaveScore(GameAssets* ast) {
     } else {
         ast->_integers.TotalCoin = 0; // Puan yoksa altın da yok.
     }
-
-    if (ast->_integers.score <= 0 && ast->_integers.TotalCoin <= 0) return; 
     if (strlen(ast->world.playerName) == 0) return;
 
     int totalElements = MAX_TOTAL_SCORES + 1;
@@ -1869,7 +1870,7 @@ void SaveScore(GameAssets* ast) {
 
    if (foundIndex != -1) {
         scores[foundIndex].score += ast->_integers.score;
-        scores[foundIndex].coins += ast->_integers.TotalCoin; 
+        scores[foundIndex].coins = ast->_integers.TotalCoin+ast->_integers.savedCoins; 
         ast->_integers.savedCoins = scores[foundIndex].coins; 
         
         // EĞER OYUNCU YENİ BİR BÖLÜM GEÇTİYSE (Leveli Yükseldiyse) KAYDET!
@@ -1882,11 +1883,14 @@ void SaveScore(GameAssets* ast) {
         // YENİ OYUNCU KAYDI
         strcpy(scores[MAX_TOTAL_SCORES].name, ast->world.playerName);
         scores[MAX_TOTAL_SCORES].score = ast->_integers.score;
-        scores[MAX_TOTAL_SCORES].coins = ast->_integers.TotalCoin;
+        scores[MAX_TOTAL_SCORES].coins = ast->_integers.TotalCoin + ast->_integers.savedCoins;
+
+        ast->_integers.savedCoins =  scores[MAX_TOTAL_SCORES].coins ;
+
+
         
         if (ast->_integers.unlockedLevel < 1) ast->_integers.unlockedLevel = 1;
         scores[MAX_TOTAL_SCORES].unlockedLevel = ast->_integers.unlockedLevel;
-        ast->_integers.savedCoins = ast->_integers.TotalCoin; 
     }
 
     for (int i = 0; i < totalElements - 1; i++) {
@@ -1912,7 +1916,7 @@ void SaveScore(GameAssets* ast) {
     FILE *file = fopen("highscores.txt", "w");
     if (file != NULL) {
         for (int i = 0; i < MAX_TOTAL_SCORES; i++) {
-            if ((scores[i].score > 0 || scores[i].coins > 0) && strcmp(scores[i].name, "---") != 0) {
+            if ( strcmp(scores[i].name, "---") != 0) {
                 fprintf(file, "%s %d %d %d\n", scores[i].name, scores[i].score, scores[i].coins, scores[i].unlockedLevel);
             }
         }
@@ -2550,6 +2554,7 @@ void DestroyJokerUse(GameAssets* ast){
                     ast->flags.isDJSelected = false;
                     ast->_integers.savedCoins -= ast->_integers.DJPrice;
                     
+                    SaveCoinsOnly(ast);
                     // İşlem başarıyla bittiyse döngüleri boşuna yorma, çık
                     return; 
                 }
@@ -2648,6 +2653,7 @@ void UpdateMoveJokerLogic(GameAssets* ast) {
                                 
                                 success = true;
                                 ast->_integers.savedCoins-=ast->_integers.MJPrice;
+                                SaveCoinsOnly(ast);
                                 ast->flags.isMJSelected = false; // Başarı durumunda jokeri kapat
                                 break;
                             }
@@ -2691,6 +2697,7 @@ void DrawMoveJokerGhost(GameAssets* ast) {
 void ColorPaletteUse(GameAssets* ast){ 
     Vector2 mouse=GetVirtualMousePosition(ast);
     bool isMerging=false;
+    
     if(ast->_integers.savedCoins>=ast->_integers.CCJPrice){
         ast->_Colors.CCJCoinTextColor=WHITE;
     }
@@ -2738,18 +2745,18 @@ void ColorPaletteUse(GameAssets* ast){
     if(ast->flags.isCCJSelected&&!ColorIsEqual(ast->_Colors.JokerSelection,BLANK)){
         for(int y=0;y<ROWS;y++){
             for(int x=0;x<COLS;x++){
+                 
                 if(CheckCollisionPointCircle(mouse,ast->world.platform[y][x].position,ast->world.platform[y][x].radius)){
                     if(IsMouseButtonPressed(MOUSE_LEFT_BUTTON)&&ast->world.platform[y][x].isActive){
                         if(ast->_integers.savedCoins>=ast->_integers.CCJPrice){
                             ast->_integers.savedCoins-=ast->_integers.CCJPrice;
-                           
+                            SaveCoinsOnly(ast);
                             PlaySound(ast->paintSound);
                             for(int i=0;i<ast->world.platform[y][x].stackSize;i++){
                                 if(!isMerging){
                                     ast->world.platform[y][x].color[i]=ast->_Colors.JokerSelection;
+                                   
                                     if(ast->world.platform[y][x].stackSize>=10){
-                                        ast->world.platform[y][x].stackSize=0;
-                                        ast->world.platform[y][x].isActive=false;
                                     }
                                     ast->flags.isCCJSelected=false;
                                     MergeBlocks(ast,y,x);
@@ -3082,6 +3089,57 @@ void JumpIdle(GameAssets* ast,int posX,int posY){
     }
     DrawTexturePro(ast->Owlet,source, dest,(Vector2){0,0}, 0.0f, WHITE);
 }
+// SADECE BANKADAKİ PARAYI ANINDA DOSYAYA ÇAKAN ÖZEL FONKSİYON (Alt+F4 Koruması)
+void SaveCoinsOnly(GameAssets* ast) {
+    if (strlen(ast->world.playerName) == 0) return; // İsimsizse işlem yapma
+
+    PlayerScore scores[MAX_TOTAL_SCORES];
+    // Çöp değerleri temizle
+    for (int i = 0; i < MAX_TOTAL_SCORES; i++) {
+        strcpy(scores[i].name, "---");
+        scores[i].score = 0;
+        scores[i].coins = 0;
+        scores[i].unlockedLevel = 1;
+    }
+
+    LoadHighScores(scores); // Dosyadaki mevcut durumu çek
+
+    int foundIndex = -1;
+    for (int i = 0; i < MAX_TOTAL_SCORES; i++) {
+        if (strcmp(scores[i].name, ast->world.playerName) == 0) {
+            foundIndex = i;
+            break;
+        }
+    }
+
+    if (foundIndex != -1) {
+        // Skora veya TotalCoin'e ASLA dokunma! Sadece harcanmış güncel bakiyeyi dosyaya yaz.
+        scores[foundIndex].coins = ast->_integers.savedCoins; 
+    } else {
+        // Eğer oyuncu yepyeni biriyse ve ilk elinde joker aldıysa, onu dosyaya hemen ekle
+        for (int i = 0; i < MAX_TOTAL_SCORES; i++) {
+            if (strcmp(scores[i].name, "---") == 0) {
+                strcpy(scores[i].name, ast->world.playerName);
+                scores[i].score = ast->_integers.score;
+                scores[i].coins = ast->_integers.savedCoins;
+                scores[i].unlockedLevel = ast->_integers.unlockedLevel;
+                if (scores[i].unlockedLevel < 1) scores[i].unlockedLevel = 1;
+                break;
+            }
+        }
+    }
+
+    // Dosyaya (highscores.txt) şimşek hızında yazdır [cite: 8, 9]
+    FILE *file = fopen("highscores.txt", "w");
+    if (file != NULL) {
+        for (int i = 0; i < MAX_TOTAL_SCORES; i++) {
+            if (strcmp(scores[i].name, "---") != 0) {
+                fprintf(file, "%s %d %d %d\n", scores[i].name, scores[i].score, scores[i].coins, scores[i].unlockedLevel);
+            }
+        }
+        fclose(file);
+    }
+}
 void UpdateGameState(GameAssets* ast) {
     // Sadece oyun içindeyken (STATE_GAME), menü kapalıyken ve oyun bitmemişken zamanı say!
     if(ast->world.currentState == STATE_GAME && !ast->flags.isMenuOpen && !ast->flags.isGameOver){
@@ -3222,7 +3280,7 @@ void DrawGameState(GameAssets* ast) {
             RefillWaitSlots(ast);
             
             // DİKKAT: DrawMenuUI() BURADAN SİLİNDİ!
-            MoveIdle(ast,barX+barWidth,barY-barHeight-35);
+            MoveIdle(ast,barX+barWidth,barY-barHeight-50);
                 
         EndTextureMode(); // Sanal doku çizimi bitti (Sadece oyun dünyası)
 
@@ -3256,7 +3314,7 @@ void DrawGameState(GameAssets* ast) {
 }
 void TriggerFloatingText(GameAssets* ast, Vector2 pos, int amount, Color color, bool isCoin) {
     for (int i = 0; i < MAX_FLOATING_TEXT; i++) {
-        if (!ast->world.floatingTexts[i].isActive) {
+        if (!ast->world.floatingTexts[i].isActive&&!ast->flags.isGameOver) {
             ast->world.floatingTexts[i].position = pos;
             ast->world.floatingTexts[i].value = amount;
             ast->world.floatingTexts[i].color = color;
