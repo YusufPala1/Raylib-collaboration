@@ -32,6 +32,7 @@ void LoadGameAssets(GameAssets *ast){
     ast->_integers.CCJPrice =50;
     ast->_integers.MJPrice =90;
     ast->_integers.DJPrice =150;
+    ast->_integers.spentCoins = 400;
     //-----------------------------FLOATS-----------------------------
     
     ast->_floats.MessageTimer = 10.0f;
@@ -40,7 +41,6 @@ void LoadGameAssets(GameAssets *ast){
     ast->_floats.gameAreaHeight = ast->_integers.screenHeight * 0.65f;
     ast->_floats.usableWidth = ast->_integers.screenWidth * (1.0f - ast->_floats.padding);
     ast->_floats.usableHeight = ast->_floats.gameAreaHeight * (1.0f - ast->_floats.padding);
-    
     ast->_floats.scoreBarValue = 0.0f;
     ast->_floats.targetScoreValue = 0.0f;
     ast->_floats.maxScoreBar = 100.0f;
@@ -1439,8 +1439,11 @@ void GameOverScreen(GameAssets* ast) {
     static float timer = 0.0f;
     
     ast->flags.isCCJSelected = false;
+    
+    // 1. SANAL BOYUTLAR VE SANAL FARE
     float sw = ast->_integers.screenWidth;
     float sh = ast->_integers.screenHeight;
+    Vector2 mouse = GetVirtualMousePosition(ast);
 
     // --- FIRST ENTER RESET ---
     if (ast->flags.firstEnter) {
@@ -1452,6 +1455,11 @@ void GameOverScreen(GameAssets* ast) {
         iconPos = (Vector2){ sw/2 - 125, -300.0f };
         ast->flags.panelReady = false;
         ast->flags.firstEnter = false;
+    }
+
+    // --- ANIMATION WAIT (Havada taş varsa bekle) ---
+    for (int i = 0; i < MAX_FLYING_HEX; i++) {
+        if (ast->world.flyingHexes[i].isActive) return;
     }
 
     float finalHeight = sh/2 - 300;
@@ -1476,11 +1484,11 @@ void GameOverScreen(GameAssets* ast) {
             timer = 0.0f; 
         }
     }
-    
-    Vector2 mouse = GetVirtualMousePosition(ast);
-    // Butonları merkeze hizalıyoruz
+
+    // Buton Sınırları (Sanal boyuta göre)
     Rectangle overHomeBtn = { sw/2 - 160, sh/2 + 325, (float)ast->homeIcon.width, (float)ast->homeIcon.height };
     Rectangle retryBtn = { sw/2 + 20, sh/2 + 325, (float)ast->retryIcon.width, (float)ast->retryIcon.height };
+    Rectangle localReviveBtn = { sw/2 - 125, sh - 150, 250, 65 };
 
     if (ast->flags.panelReady) {
         timer += GetFrameTime();
@@ -1495,22 +1503,41 @@ void GameOverScreen(GameAssets* ast) {
             iconScale += (targetScale - iconScale) * speed * GetFrameTime();
         }
         
-        // --- TIKLAMALAR VE HOVER ---
+        // --- TIKLAMALAR VE HOVER MANTIĞI ---
         if (timer >= 0.8f) {
+            // Home Butonu
             if (CheckCollisionPointRec(mouse, overHomeBtn)) {
-                overHomeBtn.y -= 5; // Hover efekti (Yukarı zıplama)
+                overHomeBtn.y -= 5; 
                 if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
                     ast->flags.firstEnter = true;
                     ResetGame(ast); 
                     ast->world.currentState = STATE_MAIN_MENU; 
                 }
             }
+            // Retry Butonu
             if (CheckCollisionPointRec(mouse, retryBtn)) {
-                retryBtn.y -= 5; // Hover efekti (Yukarı zıplama)
+                retryBtn.y -= 5; 
                 if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
                     ast->flags.firstEnter = true;
                     ResetGame(ast); 
                     ast->flags.isGameOverRetry = true;
+                }
+            }
+            // Revive Butonu (Yeni eklediğin sistem)
+            if (CheckCollisionPointRec(mouse, localReviveBtn)) {
+                localReviveBtn.x += 4;
+                localReviveBtn.y -= 4;
+                if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
+                    if (ast->_integers.savedCoins >= 400) {
+                        ast->_integers.savedCoins -= ast->_integers.spentCoins; // Veya direkt -= 400 diyebilirsin
+                        DestroyRandomHexagons(ast, 5);
+                        
+                        ast->flags.isGameOver = false;
+                        ast->flags.firstEnter = true; 
+                        ast->world.currentState = STATE_GAME;
+                    } else {
+                        PlaySound(ast->errorSound);
+                    }
                 }
             }
         }
@@ -1542,19 +1569,26 @@ void GameOverScreen(GameAssets* ast) {
 
         BeginMode2D(uiCamera);
             
-            // YAZILAR, PANELLER VE BUTONLAR
-            
+            DrawText("GAME OVER!", sw/2 - 180, sh/2 - 120, 60, RED);
 
-            if (ast->flags.panelReady && timer >= 1.5f) {
-                DrawText("GAME OVER!", sw/2 - 190, sh/2 - 120, 60, RED);
+            if (ast->flags.panelReady && timer >= 0.8f) {
+                // Paneli ve Skoru Çiz
                 CoinPanel(ast, sw/2 - 300, sh/2 - 45);
-                
                 DrawTextEx(ast->_Fonts.Font4, TextFormat("YOUR SCORE:%d", ast->_integers.score), 
                            (Vector2){ sw/2 - 200, 50 }, 60, 1.0f, BLUE);
                 
-                // Butonları Çiz
+                // Normal Butonları Çiz
                 DrawTexture(ast->homeIcon, overHomeBtn.x, overHomeBtn.y, WHITE);
                 DrawTexture(ast->retryIcon, retryBtn.x, retryBtn.y, WHITE);
+                
+                // Revive Butonu Çizimi
+                if (ast->_integers.savedCoins >= 400) {
+                    DrawRectangleRounded(localReviveBtn, 0.3f, 10, DARKGREEN);
+                } else {
+                    DrawRectangleRounded(localReviveBtn, 0.3f, 10, GRAY); 
+                }
+                DrawRectangleRoundedLines(localReviveBtn, 0.3f, 10, WHITE);
+                DrawTextEx(ast->_Fonts.Font4, "REVIVE:400", (Vector2){localReviveBtn.x + 40, localReviveBtn.y + 20}, 25, 1.0f, WHITE);
             }
             
             // MEZAR TAŞI İKONU
@@ -1659,12 +1693,12 @@ void LevelSelection(GameAssets* ast) {
     // 1. FARE KOORDİNATLARINI SANAL DÜNYAYA DÖNÜŞTÜR
     Vector2 mousePos = GetVirtualMousePosition(ast);
 
-    // Sanal boyutları kısa değişkenlere alalım (Okunabilirlik için)
-    float sw = ast->_integers.screenWidth;   // Artık GetScreenWidth() YOK!
-    float sh = ast->_integers.screenHeight;  // Artık GetScreenHeight() YOK!
+    // Sanal boyutları kısa değişkenlere alalım
+    float sw = ast->_integers.screenWidth;   
+    float sh = ast->_integers.screenHeight;  
 
     // 2. BUTON SINIRLARINI (BOUNDS) SANAL BOYUTA GÖRE HESAPLA
-    Rectangle prevBtnBounds = {20,20, (float)ast->previousIcon.width, (float)ast->previousIcon.height};
+    Rectangle prevBtnBounds = {20, 20, (float)ast->previousIcon.width, (float)ast->previousIcon.height};
     
     // Level butonlarının pozisyonları sanal dünyaya (1700x950) sabitlendi
     Rectangle level1Bounds = {sw/2 - 235, 5*sh/5 - 290, 200, 200};
@@ -1673,15 +1707,49 @@ void LevelSelection(GameAssets* ast) {
     Rectangle level4Bounds = {sw/2 + 105, 1*sh/4 - 45,  200, 200};
     Rectangle level5Bounds = {sw/2 - 17,  sh/4 - 235,   200, 200};
 
-    // 3. GERÇEK EKRAN ÇİZİMİNİ BAŞLAT
-    BeginDrawing();
-        ClearBackground(BLACK); // Letterbox (Kenardaki siyah boşluklar)
+    // 3. TIKLAMA KONTROLLERİ (Sanal fare mousePos ile)
+    if(IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && !ast->flags.pageSwitch){
+        if(CheckCollisionPointRec(mousePos, prevBtnBounds)){
+            ast->world.currentState = STATE_MAIN_MENU;
+        }
+        else if (CheckCollisionPointRec(mousePos, level1Bounds)) {
+            ast->_integers.selectedLevel = 1;
+            ResetGame(ast); ReLoadGame(ast);
+            ast->flags.levelJustSelected = true; ast->world.currentState = STATE_GAME;
+        }
+        // ŞART EKLENDİ: Sadece kilitliyse (unlockedLevel >= 2) tıklandığında girsin!
+        else if (CheckCollisionPointRec(mousePos, level2Bounds) && ast->_integers.unlockedLevel >= 2) {
+            ast->_integers.selectedLevel = 2;
+            ResetGame(ast); ReLoadGame(ast);
+            ast->flags.levelJustSelected = true; ast->world.currentState = STATE_GAME;
+        }
+        else if (CheckCollisionPointRec(mousePos, level3Bounds) && ast->_integers.unlockedLevel >= 3) {
+            ast->_integers.selectedLevel = 3;
+            ResetGame(ast); ReLoadGame(ast);
+            ast->flags.levelJustSelected = true; ast->world.currentState = STATE_GAME;
+        }
+        else if (CheckCollisionPointRec(mousePos, level4Bounds) && ast->_integers.unlockedLevel >= 4) {
+            ast->_integers.selectedLevel = 4;
+            ResetGame(ast); ReLoadGame(ast);
+            ast->flags.levelJustSelected = true; ast->world.currentState = STATE_GAME;
+        }
+        else if (CheckCollisionPointRec(mousePos, level5Bounds) && ast->_integers.unlockedLevel >= 5) {
+            ast->_integers.selectedLevel = 5;
+            ResetGame(ast); ReLoadGame(ast);
+            ast->flags.levelJustSelected = true; ast->world.currentState = STATE_GAME;
+        }
+    }
+    ast->flags.pageSwitch = false;
 
-        // 4. SANAL DOKUYA (TARGET) ÇİZİM
+    // 4. GERÇEK EKRAN ÇİZİMİNİ BAŞLAT
+    BeginDrawing();
+        ClearBackground(BLACK); // Letterbox boşlukları
+
+        // 5. SANAL DOKUYA (TARGET) ÇİZİM
         BeginTextureMode(ast->target);
             ClearBackground(RAYWHITE);
 
-            // Arka plan haritasını tam sanal ekrana (1700x950) yay
+            // Arka plan haritası
             DrawTexturePro(ast->LevelSelectionPage, 
                            (Rectangle){ 0, 0, (float)ast->LevelSelectionPage.width, (float)ast->LevelSelectionPage.height }, 
                            (Rectangle){ 0, 0, sw, sh }, 
@@ -1690,62 +1758,32 @@ void LevelSelection(GameAssets* ast) {
             // Geri butonu
             DrawTexture(ast->previousIcon, prevBtnBounds.x, prevBtnBounds.y, WHITE);
 
-            // Level İkonları
+            // Level İkonları (Oluşturduğumuz bounds üzerinden çiziyoruz ki kaymasın)
             DrawTexture(ast->level1, level1Bounds.x, level1Bounds.y, WHITE);
             DrawTexture(ast->level2, level2Bounds.x, level2Bounds.y, WHITE);
             DrawTexture(ast->level3, level3Bounds.x, level3Bounds.y, WHITE);
             DrawTexture(ast->level4, level4Bounds.x, level4Bounds.y, WHITE);
             DrawTexture(ast->level5, level5Bounds.x, level5Bounds.y, WHITE);
 
+            // --- KİLİT ÇİZİMLERİ ---
+            if (ast->_integers.unlockedLevel < 2) DrawTexture(ast->hexLockUI, level2Bounds.x - 44, level2Bounds.y + 75, WHITE);
+            if (ast->_integers.unlockedLevel < 3) DrawTexture(ast->hexLockUI, level3Bounds.x - 44, level3Bounds.y + 75, WHITE);
+            if (ast->_integers.unlockedLevel < 4) DrawTexture(ast->hexLockUI, level4Bounds.x - 44, level4Bounds.y + 75, WHITE);
+            if (ast->_integers.unlockedLevel < 5) DrawTexture(ast->hexLockUI, level5Bounds.x - 44, level5Bounds.y + 75, WHITE);
+
             // Altın Göstergesi
             DrawCoinHUD(ast);
 
         EndTextureMode(); // Sanal çizim bitti
 
-        // 5. SANAL DOKUYU GERÇEK EKRANA (RENDERREC ALANINA) BAS
+        // 6. SANAL DOKUYU GERÇEK EKRANA BAS
         DrawTexturePro(ast->target.texture, 
             (Rectangle){ 0, 0, (float)ast->target.texture.width, (float)-ast->target.texture.height },
             ast->_rectangles.renderRec, 
             (Vector2){ 0, 0 }, 0.0f, WHITE);
 
     EndDrawing();
-
-    // 6. TIKLAMA KONTROLLERİ (Sanal fare mousePos ile)
-    if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && !ast->flags.pageSwitch) {
-        if (CheckCollisionPointRec(mousePos, prevBtnBounds)) {
-            ast->world.currentState = STATE_MAIN_MENU;
-        }
-        else if (CheckCollisionPointRec(mousePos, level1Bounds)) {
-            ast->_integers.selectedLevel = 1;
-            ast->flags.levelJustSelected = true;
-            ast->world.currentState = STATE_GAME;       
-        }
-        else if (CheckCollisionPointRec(mousePos, level2Bounds)) {
-            ast->_integers.selectedLevel = 2;
-            ast->flags.levelJustSelected = true;            
-            ast->world.currentState = STATE_GAME;  
-        }
-        else if (CheckCollisionPointRec(mousePos, level3Bounds)) {
-            ast->_integers.selectedLevel = 3;
-            ast->flags.levelJustSelected = true;            
-            ast->world.currentState = STATE_GAME; 
-        }
-        else if (CheckCollisionPointRec(mousePos, level4Bounds)) {
-            ast->_integers.selectedLevel = 4;
-            ast->flags.levelJustSelected = true;            
-            ast->world.currentState = STATE_GAME; 
-        }
-        else if (CheckCollisionPointRec(mousePos, level5Bounds)) {
-            ast->_integers.selectedLevel = 5;
-            ast->flags.levelJustSelected = true;            
-            ast->world.currentState = STATE_GAME;
-        }
-    }
-    
-    // Tıklamaların birbirine geçmesini engellemek için
-    ast->flags.pageSwitch = false; 
 }
-// 1. SKORLARI VE ALTINLARI DOSYADAN OKUMA
 void LoadHighScores(PlayerScore highScores[]) {
     // 1. Önce listeyi tamamen sıfırla (Çöp değer kalmasın)
     for (int i = 0; i < MAX_TOTAL_SCORES; i++) {
@@ -3034,6 +3072,8 @@ void DrawGameState(GameAssets* ast) {
             UpdateAndDrawFlyingHexes(ast); // Uçan altıgenler
             DrawWaitArea(ast);          // Aşağıdaki 3'lü bekleme slotu
             refreshGame(ast);           // Yenileme ikonu işlemi
+                                        
+            UpdateAndDrawFloatingTexts(ast);
 
             DrawDayCycle(ast); // Güneş/Ay ikonu
             ast->flags.prevDayState = ast->flags.isMorning;
@@ -3083,4 +3123,99 @@ void DrawGameState(GameAssets* ast) {
         // =======================================================================
 
     EndDrawing();
+}
+void TriggerFloatingText(GameAssets* ast, Vector2 pos, int amount, Color color, bool isCoin) {
+    for (int i = 0; i < MAX_FLOATING_TEXT; i++) {
+        if (!ast->world.floatingTexts[i].isActive) {
+            ast->world.floatingTexts[i].position = pos;
+            ast->world.floatingTexts[i].value = amount;
+            ast->world.floatingTexts[i].color = color;
+            ast->world.floatingTexts[i].isCoin = isCoin;
+            ast->world.floatingTexts[i].lifetime = 0.0f;
+            ast->world.floatingTexts[i].maxLifetime = 2.0f; // Ekranda 2 saniye kalacak
+            ast->world.floatingTexts[i].isActive = true;
+            break;
+        }
+    }
+}
+// 2. Animasyonu Oynatan ve Çizen Motor
+void UpdateAndDrawFloatingTexts(GameAssets* ast) {
+    for (int i = 0; i < MAX_FLOATING_TEXT; i++) {
+        if (ast->world.floatingTexts[i].isActive) {
+            // Y ekseninde yukarı doğru süzülme efekti
+            ast->world.floatingTexts[i].position.y -= 45.0f * GetFrameTime();
+            ast->world.floatingTexts[i].lifetime += GetFrameTime();
+
+            // Şeffaflık (Fade Out) Matematiği
+            float alpha = 1.0f - (ast->world.floatingTexts[i].lifetime / ast->world.floatingTexts[i].maxLifetime);
+            if (alpha < 0.0f) alpha = 0.0f;
+            
+            Color shadowColor = Fade(BLACK, alpha);
+
+            float iconX = ast->world.floatingTexts[i].position.x - 20;
+            float iconY = ast->world.floatingTexts[i].position.y;
+            float textX, textY;
+            Color textColor;
+
+            // A) EĞER BU BİR ALTIN ANİMASYONU İSE
+            if (ast->world.floatingTexts[i].isCoin) {
+                textColor = Fade(GOLD, alpha);
+                textX = iconX + ast->CoinIcon.width + 5; 
+                textY = iconY + (ast->CoinIcon.height / 2.0f) - 15; 
+                DrawTextureEx(ast->CoinIcon, (Vector2){iconX, iconY}, 0.0f, 1.0f, Fade(WHITE, alpha));
+            } 
+            // B) EĞER BU BİR ALTIGEN PATLAMASIYSA
+            else {
+                textColor = Fade(ast->world.floatingTexts[i].color, alpha);
+                float scale = 0.5f; // Altıgen ikonu tam yazıya uygun boyutta olsun
+                textX = iconX + (ast->hexaIcon.width * scale) + 5;
+                textY = iconY + ((ast->hexaIcon.height * scale) / 2.0f) - 15;
+                
+                // Altıgeni kendi patlayan renginde çiziyoruz!
+                DrawTextureEx(ast->hexaIcon, (Vector2){iconX, iconY}, 0.0f, scale, textColor);
+            }
+
+            // Yazıyı her iki durum için de ortak çiz (Sayıları yazar)
+            DrawTextEx(ast->_Fonts.Font4, TextFormat("+%d", ast->world.floatingTexts[i].value), (Vector2){textX + 2, textY + 2}, 30, 1.0f, shadowColor);
+            DrawTextEx(ast->_Fonts.Font4, TextFormat("+%d", ast->world.floatingTexts[i].value), (Vector2){textX, textY}, 30, 1.0f, textColor);
+
+            // 2 Saniye dolunca animasyonu uykuya al
+            if (ast->world.floatingTexts[i].lifetime >= ast->world.floatingTexts[i].maxLifetime) {
+                ast->world.floatingTexts[i].isActive = false;
+            }
+        }
+    }
+}
+void DestroyRandomHexagons(GameAssets *ast,int count) {
+    // 1. dolu olan tüm peteklerin adreslerini array de kaydedeceğiz
+    int activeCells[ROWS * COLS][2];
+    int activeCount = 0;
+
+    // 2. ızgarayı tara ve aktif petekleri bul
+    for(int x=0;x<ROWS;x++) {
+        for(int y=0;y<COLS;y++) {
+            if(ast->world.platform[y][x].isActive && ast->world.platform[y][x].stackSize > 0) {
+                activeCells[activeCount][0]=y; //y kordinatı
+                activeCells[activeCount][1]=x; // x mkordinatı
+                activeCount++;
+            }
+        }
+    }
+    // 3. rastgele seç ve patlat
+    for(int i=0;i<count;i++) {
+        // kalan dolu petekler arasından rastgele bir indeks seç
+        int randIndex = GetRandomValue(0, activeCount - 1);
+        int ty = activeCells[randIndex][0];
+        int tx = activeCells[randIndex][1];
+        //seçilen peteği yok et(sıfırla)
+        ast->world.platform[ty][tx].isActive = false;
+        ast->world.platform[ty][tx].stackSize= 0;
+        // Aynı peteği bir daha seçmemek için,sildiğimiz peteği listeden çıkarıp diziyi sıkıştırıyoruz
+        activeCells[randIndex][0]=activeCells[activeCount-1][0];
+        activeCells[randIndex][1]=activeCells[activeCount-1][1];
+        activeCount--;
+    }
+    // patlatma sesi çalmalı
+    PlaySound(ast->refreshGameSound);
+
 }
