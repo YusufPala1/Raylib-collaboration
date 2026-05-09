@@ -6,11 +6,11 @@
 
 int main(void)
 {
-    // ---  SİSTEM BAŞLATMA --
+    // ---  SİSTEM BAŞLATMA ---
     GameAssets ast = {0};
     
     // PENCEREYİ RESIZABLE (Boyutlandırılabilir) OLARAK AÇIYORUZ
-    SetConfigFlags(FLAG_MSAA_4X_HINT | FLAG_WINDOW_RESIZABLE);
+    SetConfigFlags(FLAG_MSAA_4X_HINT | FLAG_WINDOW_RESIZABLE | FLAG_WINDOW_ALWAYS_RUN);
     InitWindow(1700, 950, "Hexa Sort - Platform");
 
    // --- EKRANA ANINDA "LOADING" BAS (ÇİFT ÇİZİM HİLESİ) ---
