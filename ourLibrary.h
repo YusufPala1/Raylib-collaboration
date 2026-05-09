@@ -31,7 +31,7 @@ typedef struct
 }GameFloats;
 typedef struct 
 {
-    int CCJPrice,MJPrice,DJPrice,totalStack,savedCoins,targetHexCount,targetLockCount,brokenHexCount,brokenLockCount,moveSourceY,moveSourceX,CoinWidth,CoinHeight,screenWidth,screenHeight,selectedLevel,score,hoverX,hoverY,lastHoveredX,lastHoveredY,selectedSlotIndex,ScoreCoin,TimeCoin,TotalCoin,displayScoreCoin,letterCount;
+    int spentCoins,unlockedLevel,CCJPrice,MJPrice,DJPrice,totalStack,savedCoins,targetHexCount,targetLockCount,brokenHexCount,brokenLockCount,moveSourceY,moveSourceX,CoinWidth,CoinHeight,screenWidth,screenHeight,selectedLevel,score,hoverX,hoverY,lastHoveredX,lastHoveredY,selectedSlotIndex,ScoreCoin,TimeCoin,TotalCoin,displayScoreCoin,letterCount;
 }GameIntegers;
 
 typedef struct {
@@ -46,7 +46,7 @@ typedef struct
     Font Font4;
 }GameFonts;
 typedef struct{
-Rectangle  renderRec,WholeScreenBounds,MoveJokerBounds,ChangeColorJokerBounds,DestroyJokerBounds,settingsBtnBounds,MusicOnOffBtnBounds,soundBtnBounds,previousBtnBounds,refreshBtnBounds,hexagonnumberBtnBounds,WholeMenuBounds,dayCylceBtnBounds,PlayIconBounds,PauseIconBounds,Panel,homeBtn,retryBtn,MenuExitIconBounds,ScoreListBounds,MenuLevelIconBounds;
+Rectangle renderRec,WholeScreenBounds,MoveJokerBounds,ChangeColorJokerBounds,DestroyJokerBounds,settingsBtnBounds,MusicOnOffBtnBounds,soundBtnBounds,previousBtnBounds,refreshBtnBounds,hexagonnumberBtnBounds,WholeMenuBounds,dayCylceBtnBounds,PlayIconBounds,PauseIconBounds,Panel,homeBtn,retryBtn,MenuExitIconBounds,ScoreListBounds,MenuLevelIconBounds;
 }GameRectangles;
 
 typedef struct {
@@ -86,13 +86,27 @@ typedef struct {
     char name[16]; // 15 Karakter + 1 bitiş (\0) karakteri için!
     int score;
     int coins;
+    int unlockedLevel; //  Oyuncunun açtığı son level
 } PlayerScore;
+
+
+typedef struct {
+    Vector2 position;
+    int value;
+    float lifetime;
+    float maxLifetime;
+    bool isActive;
+    Color color; // (Yazının/İkonun Rengi)
+    bool isCoin; // (Altın mı yoksa Altıgen mi olduğunu ayırt eder)
+} FloatingText;
+
 
 typedef struct {
     GridCell platform[ROWS][COLS];
     GridCell waitSlots[3];
     HexStack activeHexagons[3];
     FlyingHex flyingHexes[MAX_FLYING_HEX];
+    FloatingText floatingTexts[MAX_FLOATING_TEXT]; // <--- BUNU YENİ EKLEDİK
     char playerName[17];
     PlayerScore highScores[MAX_TOTAL_SCORES];
     GameState currentState;
@@ -113,18 +127,13 @@ typedef struct{
     GameWorld world;
 }GameAssets;
 
-typedef struct {
-    Vector2 position;
-    int value;
-    float lifetime;
-    float maxLifetime;
-    bool isActive;
-} FloatingText;
+
 
 
 // Fonksiyon Prototipleri (Sadece isimleri ve parametreleri, süslü parantez yok!)
 void LoadGameAssets(GameAssets *ast);
 void UnloadGameAssets(GameAssets *ast);
+Vector2 GetVirtualMousePosition(GameAssets* ast);
 void DrawMainMenu(GameAssets *ast);
 void InitGameGrid(GameAssets* ast);
 void InitWaitArea(GameAssets* ast);
@@ -135,7 +144,6 @@ void UpdateHoveredCell(GameAssets* ast);
 void UpdateCellColors(GameAssets* ast);
 void HandleHoverSound(GameAssets* ast);
 void SetColorAccDayCycle(GameAssets* ast);
-Vector2 GetVirtualMousePosition(GameAssets* ast);
 void TimedMessage(GameAssets *ast, int PosX, int PosY, int FontSize, float Time, const char *Message);
 void DrawCircleToSelect(GameAssets* ast);
 void HandleDragAndDrop(GameAssets* ast);
@@ -191,8 +199,14 @@ void DrawColorPalette(GameAssets* ast);
 void UpdateGameState(GameAssets* ast);
 void DrawCoinHUD(GameAssets* ast);
 void GameWinScreen(GameAssets* ast);
-void MoveIdle(GameAssets* ast);
 void DrawGameState(GameAssets* ast);
 void DrawCoinHUD(GameAssets* ast);
+
+
+void TriggerFloatingText(GameAssets* ast, Vector2 pos, int amount, Color color, bool isCoin);
+void UpdateAndDrawFloatingTexts(GameAssets* ast);
+
+
+void DestroyRandomHexagons(GameAssets *ast,int count);
 
 #endif
