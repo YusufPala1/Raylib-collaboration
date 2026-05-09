@@ -31,7 +31,7 @@ typedef struct
 }GameFloats;
 typedef struct 
 {
-    int spentCoins,unlockedLevel,CCJPrice,MJPrice,DJPrice,totalStack,savedCoins,targetHexCount,targetLockCount,brokenHexCount,brokenLockCount,moveSourceY,moveSourceX,CoinWidth,CoinHeight,screenWidth,screenHeight,selectedLevel,score,hoverX,hoverY,lastHoveredX,lastHoveredY,selectedSlotIndex,ScoreCoin,TimeCoin,TotalCoin,displayScoreCoin,letterCount;
+    int previousState,spentCoins,unlockedLevel,CCJPrice,MJPrice,DJPrice,totalStack,savedCoins,targetHexCount,targetLockCount,brokenHexCount,brokenLockCount,moveSourceY,moveSourceX,CoinWidth,CoinHeight,screenWidth,screenHeight,selectedLevel,score,hoverX,hoverY,lastHoveredX,lastHoveredY,selectedSlotIndex,ScoreCoin,TimeCoin,TotalCoin,displayScoreCoin,letterCount;
 }GameIntegers;
 
 typedef struct {
@@ -113,7 +113,7 @@ typedef struct {
 } GameWorld;
 
 typedef struct{ 
-    Texture2D character,bee,WinIcon,hexLockUI,brush,blankBrush,yellowBrush,grayBrush,redBrush,magentaBrush,blueBrush,greenBrush,DestroyJoker,ChangeColorJoker,MoveJoker,CoinIcon,PanelPlayIcon,refreshIcon,nightBG,morningBG,settingsIcon,SoundIcon,previousIcon,hexagonnumberIcon,falsehexagonnumberIcon,MuteIcon,SunIcon,MoonIcon,diamondIcon,swordIcon,heartIcon,lightningIcon,skullIcon,fireIcon,levelMapIcon,gameOverIcon,homeIcon,retryIcon, LevelSelectionPage,level1,level2,level3,level4,level5,hexLock,ScoreListIcon,ScoreList_1_st,ScoreList_2_nd,ScoreList_3_rd,MusicOff,MusicOn,MenuExitIcon,hexaIcon,PlayIcon,PauseIcon;
+    Texture2D Owlet,character,bee,WinIcon,hexLockUI,brush,blankBrush,yellowBrush,grayBrush,redBrush,magentaBrush,blueBrush,greenBrush,DestroyJoker,ChangeColorJoker,MoveJoker,CoinIcon,PanelPlayIcon,refreshIcon,nightBG,morningBG,settingsIcon,SoundIcon,previousIcon,hexagonnumberIcon,falsehexagonnumberIcon,MuteIcon,SunIcon,MoonIcon,diamondIcon,swordIcon,heartIcon,lightningIcon,skullIcon,fireIcon,levelMapIcon,gameOverIcon,homeIcon,retryIcon, LevelSelectionPage,level1,level2,level3,level4,level5,hexLock,ScoreListIcon,ScoreList_1_st,ScoreList_2_nd,ScoreList_3_rd,MusicOff,MusicOn,MenuExitIcon,hexaIcon,PlayIcon,PauseIcon;
     Sound paintSound,colorExists,coinSound,mergeSound,hoverSound,holdSound,releaseSound,settingsOpenSound, settingsCloseSound,refreshGameSound,morningSound,nightSound,errorSound,RIPSound;
     Music BackGroundMusic;
     Shader blurShader;
@@ -170,7 +170,7 @@ void MergeBlocks(GameAssets* ast, int y, int x);
 void TriggerMergeAnimation(GameAssets* ast, int sourceY, int sourceX, int targetY, int targetX);
 void UpdateAndDrawFlyingHexes(GameAssets* ast);
 
-void ReturnMenu(GameAssets* ast);
+void Return(GameAssets* ast);
 void SetSoundsVolume(GameAssets* ast);
 void SetMusicsVolume(GameAssets* ast);
 void GameOverScreen(GameAssets* ast);
@@ -201,7 +201,8 @@ void DrawCoinHUD(GameAssets* ast);
 void GameWinScreen(GameAssets* ast);
 void DrawGameState(GameAssets* ast);
 void DrawCoinHUD(GameAssets* ast);
-
+void JumpIdle(GameAssets* ast,int posX,int posY);
+void MoveIdle(GameAssets* ast,int posX,int posY);
 
 void TriggerFloatingText(GameAssets* ast, Vector2 pos, int amount, Color color, bool isCoin);
 void UpdateAndDrawFloatingTexts(GameAssets* ast);
