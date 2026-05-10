@@ -27,19 +27,19 @@ typedef enum {
 
 typedef struct 
 {
-    float virtualScreenHeight,virtualScreenWidth,circleColorRadius,MessageTimer,MessageTimerD,gameAreaHeight,padding,scoreBarValue,targetScoreValue,maxScoreBar,speed,usableWidth,usableHeight,hexRadiusX,hexRadiusY,hexRadius,hexSpacingX,hexSpacingY,gridWidth,gridHeight,startX,startY,thickness,timeSinceLastMove,TotalPlayTime,displayScoreCoin,displayTotalCoin,displayTimeCoin;
+    float comboTimer,virtualScreenHeight,virtualScreenWidth,circleColorRadius,MessageTimer,MessageTimerD,gameAreaHeight,padding,scoreBarValue,targetScoreValue,maxScoreBar,speed,usableWidth,usableHeight,hexRadiusX,hexRadiusY,hexRadius,hexSpacingX,hexSpacingY,gridWidth,gridHeight,startX,startY,thickness,timeSinceLastMove,TotalPlayTime,displayScoreCoin,displayTotalCoin,displayTimeCoin;
 }GameFloats;
 typedef struct 
 {
-    int previousState,spentCoins,unlockedLevel,CCJPrice,MJPrice,DJPrice,totalStack,savedCoins,targetHexCount,targetLockCount,brokenHexCount,brokenLockCount,moveSourceY,moveSourceX,CoinWidth,CoinHeight,screenWidth,screenHeight,selectedLevel,score,hoverX,hoverY,lastHoveredX,lastHoveredY,selectedSlotIndex,ScoreCoin,TimeCoin,TotalCoin,displayScoreCoin,letterCount;
+    int comboCount,previousState,spentCoins,unlockedLevel,CCJPrice,MJPrice,DJPrice,totalStack,savedCoins,targetHexCount,targetLockCount,brokenHexCount,brokenLockCount,moveSourceY,moveSourceX,CoinWidth,CoinHeight,screenWidth,screenHeight,selectedLevel,score,hoverX,hoverY,lastHoveredX,lastHoveredY,selectedSlotIndex,ScoreCoin,TimeCoin,TotalCoin,displayScoreCoin,letterCount;
 }GameIntegers;
 
 typedef struct {
-    bool isMoveSourceSelected,isCCJSelected,isMJSelected,isDJSelected,panelReady,levelJustSelected,isGameOver,isGameOverRetry,isMusicPlay,isHGNIconSelected,isPREIconSelected,isSNDIconSelected,isREFIconSelected,isMorning,PrevDayState,pageSwitch,isMenuOpen,prevDayState,firstEnter; 
+    bool isComboActionGoingOn,isMoveSourceSelected,isCCJSelected,isMJSelected,isDJSelected,panelReady,levelJustSelected,isGameOver,isGameOverRetry,isMusicPlay,isHGNIconSelected,isPREIconSelected,isSNDIconSelected,isREFIconSelected,isMorning,PrevDayState,pageSwitch,isMenuOpen,prevDayState,firstEnter; 
 }GameFlags;
 typedef struct
 {
-    Color CCJCoinTextColor,MJCoinTextColor,DJCoinTextColor,JokerSelection,GridColor,ScoreColor,barColor,playColor,pauseColor;
+    Color MoneyLockPriceColor,CCJCoinTextColor,MJCoinTextColor,DJCoinTextColor,JokerSelection,GridColor,ScoreColor,barColor,playColor,pauseColor;
 }GameColors;
 typedef struct
 {
@@ -72,6 +72,8 @@ typedef struct {
     int stackSize;
     bool isLocked;
     int lockCounter;
+    bool isMoneyLocked;
+    int LockPrice;
 } GridCell;
 
 typedef struct {
@@ -201,13 +203,13 @@ void DrawCoinHUD(GameAssets* ast);
 void GameWinScreen(GameAssets* ast);
 void DrawGameState(GameAssets* ast);
 void DrawCoinHUD(GameAssets* ast);
+void OpenCellWithMoney(GameAssets* ast);
 void JumpIdle(GameAssets* ast,int posX,int posY);
 void MoveIdle(GameAssets* ast,int posX,int posY);
-
+void SaveCoinsOnly(GameAssets* ast);
 void TriggerFloatingText(GameAssets* ast, Vector2 pos, int amount, Color color, bool isCoin);
 void UpdateAndDrawFloatingTexts(GameAssets* ast);
-
-
+//void ComboMaker(GameAssets* ast);
 void DestroyRandomHexagons(GameAssets *ast,int count);
 
 #endif
