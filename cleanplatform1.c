@@ -6,21 +6,15 @@
 
 int main(void)
 {
-    // ---  SİSTEM BAŞLATMA ---
+    // ---  SİSTEM BAŞLATMA --
     GameAssets ast = {0};
     
     // PENCEREYİ RESIZABLE (Boyutlandırılabilir) OLARAK AÇIYORUZ
-    SetConfigFlags(FLAG_MSAA_4X_HINT | FLAG_WINDOW_RESIZABLE | FLAG_WINDOW_ALWAYS_RUN);
+    SetConfigFlags(FLAG_MSAA_4X_HINT | FLAG_WINDOW_RESIZABLE);
     InitWindow(1700, 950, "Hexa Sort - Platform");
 
    // --- EKRANA ANINDA "LOADING" BAS (ÇİFT ÇİZİM HİLESİ) ---
-    for(int i = 0; i < 2; i++) {
-        BeginDrawing();
-            ClearBackground(DARKBLUE);
-            DrawText("LOADING ASSETS...", 650, 450, 40, RAYWHITE);
-            DrawText("Please wait...", 730, 500, 20, LIGHTGRAY);
-        EndDrawing();
-    }
+   
     // ---------------------------------------------------
 
     InitAudioDevice();   
