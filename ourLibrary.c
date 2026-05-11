@@ -4,205 +4,387 @@
 #include <stdio.h>
 
 void LoadGameAssets(GameAssets *ast){
+    float totalItems = 60.0f; // Koddaki toplam DrawLoadingScreen sayısı kadar bir sayı yaz
+    float currentItem = 0.0f;
     //-----------------------------WORLD-----------------------------
     ast->world.currentState=STATE_START_SCREEN;
 
     ast->world.playerName[0] = '\0'; // Kullanıcının ismini tutacak dizi
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->_floats.virtualScreenWidth = 1700.0f;
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->_floats.virtualScreenHeight = 950.0f;
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     //-----------------------------INTEGERS-----------------------------
     ast->_integers.screenWidth = (int)ast->_floats.virtualScreenWidth;
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->_integers.screenHeight = (int)ast->_floats.virtualScreenHeight;
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->_integers.selectedLevel = -1;
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->_integers.score = 0;
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->_integers.hoverX = -1;
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->_integers.hoverY = -1;    
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->_integers.lastHoveredX = -1;
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->_integers.lastHoveredY = -1;
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->_integers.selectedSlotIndex = -1;
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->_integers.ScoreCoin = 0;
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->_integers.TimeCoin = 0;
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->_integers.TotalCoin = ast->_integers.TimeCoin+ast->_integers.ScoreCoin;
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->_integers.letterCount = 0;
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->_integers.CoinWidth = 30;
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->_integers.CoinHeight =30;
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->_integers.moveSourceX = 0.0f;
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->_integers.moveSourceY = 0.0f;
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->_integers.totalStack = 0;
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->_integers.CCJPrice =50;
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->_integers.MJPrice =90;
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->_integers.DJPrice =150;
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->_integers.spentCoins = 400;
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->_integers.comboCount = 0;
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
+    ast->_integers.reviveEffectState = 0;
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
+
     //-----------------------------FLOATS-----------------------------
     ast->_floats.MessageTimer = 10.0f;
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->_floats.MessageTimerD = 10.0f;
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->_floats.padding = 0.15f;
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->_floats.gameAreaHeight = ast->_integers.screenHeight * 0.65f;
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->_floats.usableWidth = ast->_integers.screenWidth * (1.0f - ast->_floats.padding);
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->_floats.usableHeight = ast->_floats.gameAreaHeight * (1.0f - ast->_floats.padding);
-    
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
+    ast->_floats.reviveAlpha = 0.0f;
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
+    //ast->_floats.progress;
     ast->_floats.scoreBarValue = 0.0f;
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->_floats.targetScoreValue = 0.0f;
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->_floats.maxScoreBar = 100.0f;
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->_floats.speed = 5.0f;
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->_floats.hexRadiusX = ast->_floats.usableWidth / (COLS * 2.5f);
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->_floats.hexRadiusY = ast->_floats.usableHeight / (ROWS * 2.2f);
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->_floats.hexRadius = (ast->_floats.hexRadiusX < ast->_floats.hexRadiusY ? ast->_floats.hexRadiusX : ast->_floats.hexRadiusY)*1.2; 
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->_floats.hexSpacingX = ast->_floats.hexRadius * 1.51f;
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->_floats.hexSpacingY = ast->_floats.hexRadius * 1.795f;
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->_floats.gridWidth = (COLS - 1) * ast->_floats.hexSpacingX;
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->_floats.gridHeight = (ROWS - 1) * ast->_floats.hexSpacingY + ast->_floats.hexSpacingY / 2.0f;
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->_floats.startX = (ast->_integers.screenWidth - ast->_floats.gridWidth) / 2.0f;
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->_floats.startY = (ast->_integers.screenHeight * 0.40f) - (ast->_floats.gridHeight / 2.0f);
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->_floats.thickness = 5.0f;
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->_floats.timeSinceLastMove = 0.0f;
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->_floats.TotalPlayTime = 0.0f;
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->_floats.displayScoreCoin = 0.0f;
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->_floats.displayTimeCoin = 0.0f;
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->_floats.displayTotalCoin = 0.0f;
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->_floats.circleColorRadius = 13.0f;
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->_floats.comboTimer = 0.0f;
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     //-----------------------------TEXTURE2D-----------------------------
     ast-> MusicOff = LoadIcon("icon\\MusicOff.png",50,50);
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast-> MusicOn = LoadIcon("icon\\MusicOn.png",50,50);
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast-> MenuExitIcon = LoadIcon("icon\\ExitButton.png",120,120);
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast-> nightBG = LoadTexture("icon\\nightBG.jpg");
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast-> morningBG = LoadTexture("icon\\morningBG.jpg");
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast-> settingsIcon = LoadIcon("icon\\SettingIcon.png",60,60);
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast-> SoundIcon = LoadIcon("icon\\VolumeIcon.png",50,50);
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast-> previousIcon = LoadIcon("icon\\previousIcon.png",50,50);
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast-> refreshIcon = LoadIcon("icon\\refreshIcon.png",50,50);
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast-> hexagonnumberIcon = LoadIcon("icon\\hexagonnumberIcon.png",50,50);
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast-> falsehexagonnumberIcon = LoadIcon("icon\\falsehexagonnumberIcon.png",50,50);
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast-> MuteIcon = LoadIcon("icon\\mute.png",50,50);
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast-> SunIcon = LoadIcon("icon\\sun.png",50,50);
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast-> MoonIcon = LoadIcon("icon\\half-moon.png",50,50);
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast-> diamondIcon = LoadIcon("icon\\diamond.png",50,50);
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast-> swordIcon = LoadIcon("icon\\sword.png",50,50);
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast-> heartIcon = LoadIcon("icon\\heart.png",50,50);
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast-> lightningIcon = LoadIcon("icon\\flash.png",50,50);
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast-> skullIcon = LoadIcon("icon\\skull.png",50,50);
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast-> fireIcon = LoadIcon("icon\\fire.png",50,50);
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast-> levelMapIcon = LoadIcon("icon\\old-map.png",130,130);
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast-> gameOverIcon = LoadIcon("icon\\grave.png",250,250);
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast-> homeIcon = LoadIcon("icon\\home.png",75,75);
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast-> retryIcon = LoadIcon("icon\\retry.png",75,75);
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast-> LevelSelectionPage = LoadTexture("icon\\LevelSelectionPage2.png");
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast-> level1 = LoadIcon("icon\\level1.png",130,130);
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast-> level2 = LoadIcon("icon\\level2.png",130,130);
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast-> level3 = LoadIcon("icon\\level3.png",130,130);
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast-> level4 = LoadIcon("icon\\level4.png",130,130);
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast-> level5 = LoadIcon("icon\\level5.png",130,130);
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast-> hexLock = LoadIcon("icon\\hexlock.png",36,36);
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast-> ScoreListIcon = LoadIcon("icon\\ScoreListIcon.png",130,130);
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast-> ScoreList_1_st=LoadIcon("icon\\rank1.png",36,36);
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast-> ScoreList_2_nd=LoadIcon("icon\\rank2.png",36,36);
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast-> ScoreList_3_rd=LoadIcon("icon\\rank3.png",36,36);
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast-> hexaIcon  = LoadIcon("icon\\3dhexagon.png", (int)(ast->_floats.hexRadius * 2.0f), (int)(ast->_floats.hexRadius * 1.8f));
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast-> PlayIcon  = LoadIcon("icon\\play.png",36,36);
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast-> PauseIcon = LoadIcon("icon\\pause.png",36,36);
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast-> PanelPlayIcon = LoadIcon("icon\\PanelPlay.png",23,23);
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast-> CoinIcon = LoadIcon("icon\\Coin.png",ast->_integers.CoinWidth,ast->_integers.CoinHeight);
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast-> DestroyJoker = LoadIcon("icon\\DestroyJoker.png",70,70);
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast-> ChangeColorJoker = LoadIcon("icon\\ChangeColorJoker.png",70,70);
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast-> MoveJoker = LoadIcon("icon\\MoveJoker.png",119,70);
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast-> greenBrush = LoadIcon("icon\\greenBrush.png",50,50);
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast-> blueBrush = LoadIcon("icon\\blueBrush.png",50,50);
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast-> magentaBrush = LoadIcon("icon\\magentaBrush.png",50,50);
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast-> yellowBrush = LoadIcon("icon\\yellowBrush.png",50,50);
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast-> redBrush = LoadIcon("icon\\redBrush.png",50,50);
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast-> grayBrush = LoadIcon("icon\\grayBrush.png",50,50);
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast-> blankBrush = LoadIcon("icon\\blankBrush.png",50,50);
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast-> hexLockUI = LoadIcon("icon\\hexlock.png",60,60);
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast-> WinIcon = LoadIcon("icon\\WinIcon.png",250,250);
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast-> bee = LoadIcon("icon\\bee.png",200,200);
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast-> character = LoadTexture("icon\\Idle_2.png");
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast-> Owlet = LoadTexture("icon\\OwletMonster.png");
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast-> brush = ast->blankBrush;
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
 
     //-----------------------------SOUNDS-----------------------------
     ast-> mergeSound = LoadSound("SoundEffects\\mergeSound.wav");
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast-> hoverSound = LoadSound("SoundEffects\\HoverSound.wav");
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast-> holdSound = LoadSound("SoundEffects\\hold.wav");
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast-> releaseSound = LoadSound("SoundEffects\\release.wav");
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast-> settingsOpenSound = LoadSound("SoundEffects\\settingsOpen.wav");
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast-> settingsCloseSound = LoadSound("SoundEffects\\settingsClose.wav");
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast-> refreshGameSound = LoadSound("SoundEffects\\refreshGame.wav");
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast-> morningSound = LoadSound("SoundEffects\\SunSoundEffect.wav");
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast-> nightSound = LoadSound("SoundEffects\\NightSoundEffect.wav");
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast-> errorSound = LoadSound("SoundEffects\\Error.wav");
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast-> RIPSound = LoadSound("SoundEffects\\RIPSound.wav");
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast-> coinSound = LoadSound("SoundEffects\\CoinSound.wav");
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast-> colorExists = LoadSound("SoundEffects\\ColorExists.wav");
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast-> paintSound = LoadSound("SoundEffects\\paintSound.wav");
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     //-----------------------------MUSICS-----------------------------
     ast-> BackGroundMusic = AddMusic("Music\\Snowman.mp3");
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
 
     //-----------------------------RenderTexture2D-----------------------------
     ast-> target = LoadRenderTexture(ast->_floats.virtualScreenWidth,ast->_floats.virtualScreenHeight); 
-
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     //-----------------------------SHADER-----------------------------
     ast-> blurShader = LoadShader(0, "resources\\blur.fs.txt");
-
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     //-----------------------------BOOLEANS-----------------------------
     ast->flags.levelJustSelected = false;
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->flags.pageSwitch        = false;
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->flags.isGameOver        = false;
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->flags.isGameOverRetry   = false;
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->flags.isMenuOpen        = false;
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->flags.isMusicPlay       = true;
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->flags.isHGNIconSelected = false;
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->flags.isPREIconSelected = false;
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->flags.isSNDIconSelected = false;
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->flags.isREFIconSelected = false;
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->flags.isMorning         = true;
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->flags.prevDayState      = true;
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->flags.firstEnter        = true;
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->flags.panelReady        = false;
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->flags.isDJSelected      = false;
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->flags.isMJSelected      = false;
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->flags.isCCJSelected     = false;
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->flags.isMoveSourceSelected = false;
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     //-----------------------------COLORS-----------------------------
     ast->_Colors.GridColor  = (Color){235, 235, 235, 255}; // Varsayılan açık gri
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->_Colors.ScoreColor = DARKBLUE;
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->_Colors.barColor   = RED;
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->_Colors.playColor  = ColorAlpha(DARKBLUE, 0.7f);
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->_Colors.pauseColor = GRAY;
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->_Colors.JokerSelection = BLANK;
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     //-----------------------------FONTS-----------------------------
     // Fontu 150 piksel (Çok Yüksek Çözünürlükte) yüklüyoruz
     ast->_Fonts.Font4 = LoadFontEx("Fonts\\Russo_One.ttf", 150, 0, 0);
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     
     // Yazı küçültüldüğünde tırtıklanmasın, cam gibi pürüzsüz dursun diye Bilinear Filtre ekliyoruz!
     SetTextureFilter(ast->_Fonts.Font4.texture, TEXTURE_FILTER_BILINEAR);
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     //-----------------------------RECTANGLES-----------------------------
     Vector2 PlayIconPos = {5,905};
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     Vector2 PauseIconPos= {45,905};
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->_rectangles.WholeScreenBounds = (Rectangle){0,0,ast->_integers.screenWidth,ast->_integers.screenHeight};
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->_rectangles.settingsBtnBounds = (Rectangle){ ast->_integers.screenWidth - 80, 30, 60, 60 };
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->_rectangles.MusicOnOffBtnBounds = (Rectangle){ast->_integers.screenWidth - 75, 100, 50, 50};
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->_rectangles.soundBtnBounds = (Rectangle){ ast->_integers.screenWidth - 75, 160, 50, 50 }; 
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->_rectangles.previousBtnBounds = (Rectangle){ ast->_integers.screenWidth - 75, 220, 50, 50 };  
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->_rectangles.refreshBtnBounds = (Rectangle){ ast->_integers.screenWidth - 75, 280, 50, 50 };
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->_rectangles.hexagonnumberBtnBounds = (Rectangle){ ast->_integers.screenWidth - 75, 340, 50, 50 };     
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->_rectangles.WholeMenuBounds = (Rectangle){ast->_integers.screenWidth-80, 100, 80, 300};
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->_rectangles.dayCylceBtnBounds = (Rectangle){ ast->_integers.screenWidth - 1670, 30, ast->MoonIcon.width,ast->MoonIcon.height };
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->_rectangles.PlayIconBounds =(Rectangle) {PlayIconPos.x,PlayIconPos.y,(float)ast->PlayIcon.width,(float)ast->PlayIcon.height};
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->_rectangles.PauseIconBounds = (Rectangle){PauseIconPos.x,PauseIconPos.y,(float)ast->PauseIcon.width,(float)ast->PauseIcon.height};
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->_rectangles.Panel = (Rectangle){ast->_integers.screenWidth/2-300,ast->_integers.screenHeight/2-75,600,350};
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->_rectangles.homeBtn = (Rectangle){ ast->_integers.screenWidth/2 - 125,ast->_integers.screenHeight-80, (float)ast->homeIcon.width, (float)ast->homeIcon.height };
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->_rectangles.retryBtn = (Rectangle){ ast->_integers.screenWidth/2 + 105, ast->_integers.screenHeight-78, (float)ast->retryIcon.width, (float)ast->retryIcon.height }; 
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     
     ast->_rectangles.MoveJokerBounds = (Rectangle){ast->_integers.screenWidth-250,ast->_integers.screenHeight-200,80,105};
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->_rectangles.ChangeColorJokerBounds = (Rectangle){ast->_rectangles.MoveJokerBounds.x+88,ast->_integers.screenHeight-200,80,105};
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->_rectangles.DestroyJokerBounds = (Rectangle){ast->_rectangles.MoveJokerBounds.x-88,ast->_integers.screenHeight-200,80,105};
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
 
     ast->_rectangles.MenuExitIconBounds = (Rectangle){ast->_integers.screenWidth/2+150,ast->_integers.screenHeight/2-135,130,130};
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->_rectangles.ScoreListBounds =(Rectangle) {ast->_integers.screenWidth/2-70,ast->_integers.screenHeight/2-135,130,130};
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->_rectangles.MenuLevelIconBounds = (Rectangle){ast->_integers.screenWidth/2-290,ast->_integers.screenHeight/2-135,130,130};
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->_rectangles.renderRec = (Rectangle){0, 0, 1700, 950};
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
+
+    ast->world.currentState = STATE_START_SCREEN;
 }
 void UnloadGameAssets(GameAssets *ast){
     //ICON
@@ -1505,6 +1687,9 @@ void GameOverScreen(GameAssets* ast) {
         timer = 0.0f;
         soundPlayed = false;
 
+        ast->_integers.reviveEffectState = 0; 
+        ast->_floats.reviveAlpha = 0.0f;
+
         iconPos = (Vector2){ sw/2 - 125, -300.0f };
         ast->flags.panelReady = false;
         ast->flags.firstEnter = false;
@@ -1581,16 +1766,15 @@ void GameOverScreen(GameAssets* ast) {
                 localReviveBtn.x += 4;
                 localReviveBtn.y -= 4;
                 if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
-                    if (ast->_integers.savedCoins >= 400) {
+                    if (ast->_integers.savedCoins >= 400 && ast->_integers.reviveEffectState == 0) {
+                        // 1.parayı kesiyoruz
                         ast->_integers.savedCoins -= 400; // Veya direkt -= 400 diyebilirsin
-                        DestroyRandomHexagons(ast, 5);
                         SaveCoinsOnly(ast);
-                        ast->_integers.score=0;
-                        ast->_integers.TotalCoin=0;
-                        SaveScore(ast);
-                        ast->flags.isGameOver = false;
-                        ast->flags.firstEnter = true; 
-                        ast->world.currentState = STATE_GAME;
+                        //2. animasyonu başlatıyoruz
+                        ast->_integers.reviveEffectState = 1;
+                        PlaySound(ast->settingsOpenSound); //sise giriş efekti
+
+                        
                     } else {
                         PlaySound(ast->errorSound);
                     }
@@ -1615,6 +1799,8 @@ void GameOverScreen(GameAssets* ast) {
         
         // 2. ÜZERİNİ HAFİFÇE KARART
         DrawRectangleRec(ast->_rectangles.renderRec, Fade(BLACK, 0.5f));
+
+        
         
         // 3. KAMERA İLE ARAYÜZÜ (UI) SANAL KOORDİNATLARA GÖRE ÇİZ!
         Camera2D uiCamera = { 0 };
@@ -1651,7 +1837,30 @@ void GameOverScreen(GameAssets* ast) {
             DrawTextureEx(ast->gameOverIcon, iconPos, 0.0f, iconScale, WHITE);
 
         EndMode2D();
-    EndDrawing(); 
+        // --- SİSİ EKRANA ÇİZ ---
+        if (ast->_integers.reviveEffectState == 1) {
+            DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), Fade(RAYWHITE, ast->_floats.reviveAlpha));
+        }
+        // --- FAZ 1: SİS ÇÖKÜYOR FADE IN ---
+    if (ast->_integers.reviveEffectState == 1) {
+        ast->_floats.reviveAlpha += GetFrameTime() * 0.7f; 
+        
+        // Sis ekranı tamamen kapladıysa:
+        if (ast->_floats.reviveAlpha >= 1.0f) {
+            ast->_floats.reviveAlpha = 1.0f;
+            
+            // Oyuncu körken taşları patlat
+            DestroyRandomHexagons(ast, 5);
+            
+            // Faz 2'ye (Sis dağılmasına) geç ve oyuna yönlendir
+            ast->_integers.reviveEffectState = 2; 
+            ast->flags.isGameOver = false;
+            ast->flags.firstEnter = true; 
+            ast->world.currentState = STATE_GAME;
+        }
+    }
+        
+     EndDrawing(); 
 }
 void StartGameAgainGO(GameAssets* ast){ // start game again after game over
     if(ast->flags.isGameOverRetry){
@@ -1667,6 +1876,8 @@ void ResetGame(GameAssets* ast)
 {
     ast->_integers.comboCount = 0;
     ast->_floats.comboTimer = 0.0f;
+    ast->_integers.reviveEffectState = 0;
+    ast->_floats.reviveAlpha = 0.0f;
     // 1. Sadece bekleme alanını (aşağıdaki 3'lü yuva) sıfırla
     for(int i = 0; i < 3; i++){
         ast->world.activeHexagons[i].isActive = false;
@@ -3104,7 +3315,7 @@ void GameWinScreen(GameAssets* ast) {
     Vector2 mouse = GetVirtualMousePosition(ast);
     Rectangle winHomeBtn = { sw/2 - 160, sh/2 + 325, (float)ast->homeIcon.width, (float)ast->homeIcon.height };
     Rectangle nextBtn = { sw/2 + 20, sh/2 + 332, 230, 60 };
-    Color nextBtnColor = LIGHTGRAY;
+    Color nextBtnColor = GREEN;
 
     if (ast->flags.panelReady) {
         timer += GetFrameTime();
@@ -3181,9 +3392,9 @@ void GameWinScreen(GameAssets* ast) {
                 
                 // Butonları Çiz
                 DrawTexture(ast->homeIcon, winHomeBtn.x, winHomeBtn.y, WHITE);
-                DrawRectangleRounded(nextBtn, 0.2f, 10, nextBtnColor);
+                DrawRectangleRounded(nextBtn, 0.2f, 10, GREEN);
                 DrawRectangleRoundedLines(nextBtn, 0.2f, 10, DARKGRAY);
-                DrawTextEx(ast->_Fonts.Font4, "NEXT LEVEL", (Vector2){nextBtn.x + 25, nextBtn.y + 15}, 26, 1.0f, DARKBLUE);
+                DrawTextEx(ast->_Fonts.Font4, "NEXT LEVEL", (Vector2){nextBtn.x + 30, nextBtn.y + 17}, 26, 1.0f,nextBtnColor);
             }
             
             // GRAVE İKONU
@@ -3506,8 +3717,6 @@ void DrawGameState(GameAssets* ast) {
         BeginMode2D(uiCamera);
             DrawMenuUI(ast); // UI her zaman blur'un üstünde, net ve doğru yerde çizilir!
         EndMode2D();
-        // =======================================================================
-
     EndDrawing();
 }
 void TriggerFloatingText(GameAssets* ast, Vector2 pos, int amount, Color color, bool isCoin) {
@@ -3573,6 +3782,7 @@ void UpdateAndDrawFloatingTexts(GameAssets* ast) {
     }
 }
 void DestroyRandomHexagons(GameAssets *ast,int count) {
+
     // 1. dolu olan tüm peteklerin adreslerini array de kaydedeceğiz
     int activeCells[ROWS * COLS][2];
     int activeCount = 0;
@@ -3604,4 +3814,36 @@ void DestroyRandomHexagons(GameAssets *ast,int count) {
     // patlatma sesi çalmalı
     PlaySound(ast->refreshGameSound);
 
+}
+
+void DrawLoadingScreen(float progress) {
+    if (progress > 1.0f) progress = 1.0f; // %100'ü geçmesini engeller
+    if (progress < 0.0f) progress = 0.0f; // Eksiye düşmesini engeller
+    BeginDrawing();
+    ClearBackground((Color){15,20,30,255}); //koyu arka plan
+    const char* text="LOADIN ASSETS...";
+    int textWidth = MeasureText(text,40);
+    DrawText(text,GetScreenWidth()/2 - textWidth/2,GetScreenHeight()/2 - 80,40,GOLD);
+
+    //çubuk ayarları
+    int barWidth=600;
+    int barHeight=40;
+    int barX=GetScreenWidth()/2 - barWidth/2;
+    int barY=GetScreenHeight()/2;
+
+   // Arka Plan (Boş Çubuk)
+    DrawRectangleRounded((Rectangle){ (float)barX, (float)barY, (float)barWidth, (float)barHeight }, 0.5f, 10, DARKGRAY);
+    
+    // Dolu Kısım (İlerlemeye göre uzayan çubuk)
+    DrawRectangleRounded((Rectangle){ (float)barX, (float)barY, barWidth * progress, (float)barHeight }, 0.5f, 10, GOLD);
+    
+    // Çerçeve
+    DrawRectangleRoundedLines((Rectangle){ (float)barX, (float)barY, (float)barWidth, (float)barHeight }, 0.5f, 10,  WHITE);
+
+    // Yüzde Yazısı
+    const char* percentText = TextFormat("%% %d", (int)(progress * 100));
+    DrawText(percentText, GetScreenWidth()/2 - MeasureText(percentText, 20)/2, barY + barHeight + 15, 20, RAYWHITE);
+
+    EndDrawing();
+    
 }
