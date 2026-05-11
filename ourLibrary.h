@@ -27,15 +27,21 @@ typedef enum {
 
 typedef struct 
 {
-    float comboTimer,virtualScreenHeight,virtualScreenWidth,circleColorRadius,MessageTimer,MessageTimerD,gameAreaHeight,padding,scoreBarValue,targetScoreValue,maxScoreBar,speed,usableWidth,usableHeight,hexRadiusX,hexRadiusY,hexRadius,hexSpacingX,hexSpacingY,gridWidth,gridHeight,startX,startY,thickness,timeSinceLastMove,TotalPlayTime,displayScoreCoin,displayTotalCoin,displayTimeCoin;
+    float comboTimer,virtualScreenHeight,virtualScreenWidth,circleColorRadius,MessageTimer,MessageTimerD,gameAreaHeight,padding,scoreBarValue,
+    targetScoreValue,maxScoreBar,speed,usableWidth,usableHeight,hexRadiusX,hexRadiusY,hexRadius,hexSpacingX,hexSpacingY,gridWidth,gridHeight,startX,
+    startY,thickness,timeSinceLastMove,TotalPlayTime,displayScoreCoin,displayTotalCoin,displayTimeCoin,reviveAlpha,progress;
 }GameFloats;
 typedef struct 
 {
-    int comboCount,previousState,spentCoins,unlockedLevel,CCJPrice,MJPrice,DJPrice,totalStack,savedCoins,targetHexCount,targetLockCount,brokenHexCount,brokenLockCount,moveSourceY,moveSourceX,CoinWidth,CoinHeight,screenWidth,screenHeight,selectedLevel,score,hoverX,hoverY,lastHoveredX,lastHoveredY,selectedSlotIndex,ScoreCoin,TimeCoin,TotalCoin,displayScoreCoin,letterCount;
+    int comboCount,previousState,spentCoins,unlockedLevel,CCJPrice,MJPrice,DJPrice,totalStack,savedCoins,targetHexCount,targetLockCount,brokenHexCount,
+    brokenLockCount,moveSourceY,moveSourceX,CoinWidth,CoinHeight,screenWidth,screenHeight,selectedLevel,score,hoverX,hoverY,lastHoveredX,
+    lastHoveredY,selectedSlotIndex,ScoreCoin,TimeCoin,TotalCoin,displayScoreCoin,letterCount,reviveEffectState;
 }GameIntegers;
 
 typedef struct {
-    bool isComboActionGoingOn,isMoveSourceSelected,isCCJSelected,isMJSelected,isDJSelected,panelReady,levelJustSelected,isGameOver,isGameOverRetry,isMusicPlay,isHGNIconSelected,isPREIconSelected,isSNDIconSelected,isREFIconSelected,isMorning,PrevDayState,pageSwitch,isMenuOpen,prevDayState,firstEnter; 
+    bool isComboActionGoingOn,isMoveSourceSelected,isCCJSelected,isMJSelected,isDJSelected,panelReady,levelJustSelected,isGameOver,isGameOverRetry,
+    isMusicPlay,isHGNIconSelected,isPREIconSelected,isSNDIconSelected,isREFIconSelected,isMorning,PrevDayState,pageSwitch,isMenuOpen,prevDayState,
+    firstEnter; 
 }GameFlags;
 typedef struct
 {
@@ -46,7 +52,9 @@ typedef struct
     Font Font4;
 }GameFonts;
 typedef struct{
-Rectangle renderRec,WholeScreenBounds,MoveJokerBounds,ChangeColorJokerBounds,DestroyJokerBounds,settingsBtnBounds,MusicOnOffBtnBounds,soundBtnBounds,previousBtnBounds,refreshBtnBounds,hexagonnumberBtnBounds,WholeMenuBounds,dayCylceBtnBounds,PlayIconBounds,PauseIconBounds,Panel,homeBtn,retryBtn,MenuExitIconBounds,ScoreListBounds,MenuLevelIconBounds;
+Rectangle renderRec,WholeScreenBounds,MoveJokerBounds,ChangeColorJokerBounds,DestroyJokerBounds,settingsBtnBounds,MusicOnOffBtnBounds,soundBtnBounds,
+previousBtnBounds,refreshBtnBounds,hexagonnumberBtnBounds,WholeMenuBounds,dayCylceBtnBounds,PlayIconBounds,PauseIconBounds,Panel,homeBtn,retryBtn,
+MenuExitIconBounds,ScoreListBounds,MenuLevelIconBounds;
 }GameRectangles;
 
 typedef struct {
@@ -115,8 +123,14 @@ typedef struct {
 } GameWorld;
 
 typedef struct{ 
-    Texture2D Owlet,character,bee,WinIcon,hexLockUI,brush,blankBrush,yellowBrush,grayBrush,redBrush,magentaBrush,blueBrush,greenBrush,DestroyJoker,ChangeColorJoker,MoveJoker,CoinIcon,PanelPlayIcon,refreshIcon,nightBG,morningBG,settingsIcon,SoundIcon,previousIcon,hexagonnumberIcon,falsehexagonnumberIcon,MuteIcon,SunIcon,MoonIcon,diamondIcon,swordIcon,heartIcon,lightningIcon,skullIcon,fireIcon,levelMapIcon,gameOverIcon,homeIcon,retryIcon, LevelSelectionPage,level1,level2,level3,level4,level5,hexLock,ScoreListIcon,ScoreList_1_st,ScoreList_2_nd,ScoreList_3_rd,MusicOff,MusicOn,MenuExitIcon,hexaIcon,PlayIcon,PauseIcon;
-    Sound paintSound,colorExists,coinSound,mergeSound,hoverSound,holdSound,releaseSound,settingsOpenSound, settingsCloseSound,refreshGameSound,morningSound,nightSound,errorSound,RIPSound;
+    Texture2D Owlet,character,bee,WinIcon,hexLockUI,brush,blankBrush,yellowBrush,grayBrush,redBrush,magentaBrush,blueBrush,greenBrush,DestroyJoker,
+    ChangeColorJoker,MoveJoker,CoinIcon,PanelPlayIcon,refreshIcon,nightBG,morningBG,settingsIcon,SoundIcon,previousIcon,hexagonnumberIcon,
+    falsehexagonnumberIcon,MuteIcon,SunIcon,MoonIcon,diamondIcon,swordIcon,heartIcon,lightningIcon,skullIcon,fireIcon,levelMapIcon,gameOverIcon,
+    homeIcon,retryIcon, LevelSelectionPage,level1,level2,level3,level4,level5,hexLock,ScoreListIcon,ScoreList_1_st,ScoreList_2_nd,ScoreList_3_rd,
+    MusicOff,MusicOn,MenuExitIcon,hexaIcon,PlayIcon,PauseIcon;
+
+    Sound paintSound,colorExists,coinSound,mergeSound,hoverSound,holdSound,releaseSound,settingsOpenSound, settingsCloseSound,refreshGameSound,
+    morningSound,nightSound,errorSound,RIPSound;
     Music BackGroundMusic;
     Shader blurShader;
     RenderTexture2D target;
@@ -211,5 +225,5 @@ void TriggerFloatingText(GameAssets* ast, Vector2 pos, int amount, Color color, 
 void UpdateAndDrawFloatingTexts(GameAssets* ast);
 //void ComboMaker(GameAssets* ast);
 void DestroyRandomHexagons(GameAssets *ast,int count);
-
+void DrawLoadingScreen(float progress);
 #endif
