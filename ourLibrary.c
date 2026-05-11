@@ -871,10 +871,10 @@ void DrawWaitArea(GameAssets* ast) {
                    //DrawTexture(ast->hexaIcon, currentIconX, currentIconY, Fade(RAYWHITE, 0.2f));
                    if(!ast->flags.isHGNIconSelected)
                 {
-                    DrawText(TextFormat("%d",TopColorStack),
-                    currentIconX + ast->hexaIcon.width/2 - 5,
-                    currentIconY + ast->hexaIcon.height/2 - 10,
-                    23.6f,
+                    DrawTextEx(ast->_Fonts.Font4,TextFormat("%d",TopColorStack),
+                    (Vector2){currentIconX + ast->hexaIcon.width/2 - 5,
+                    currentIconY + ast->hexaIcon.height/2 - 10},
+                    23.6f,1.0f,
                     BLACK
                     );
                 }
