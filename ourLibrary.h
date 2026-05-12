@@ -3,14 +3,18 @@
 
 #include "raylib.h"
 
+
+//DEFINE
 #define SLOTS 3
+#define WAIT_SLOT_COUNT 3
 #define ROWS 5
 #define COLS 5
-
-#define MAX_FLYING_HEX 50
-#define MAX_FLOATING_TEXT 50
-
 #define SCORES_PER_PAGE 10
+#define MAX_PLAYER_NAME 16
+#define MAX_TEXT_LENGTH 32
+#define MAX_FLOATING_TEXT 50
+#define MAX_STACK_SIZE 50
+#define MAX_FLYING_HEX 100
 #define MAX_TOTAL_SCORES 100
 
 // Struct Tanımlamalarımız
@@ -25,37 +29,78 @@ typedef enum {
     STATE_GAME_WIN
 } GameState;
 
-typedef struct 
-{
-    float comboTimer,virtualScreenHeight,virtualScreenWidth,circleColorRadius,MessageTimer,MessageTimerD,gameAreaHeight,padding,scoreBarValue,
-    targetScoreValue,maxScoreBar,speed,usableWidth,usableHeight,hexRadiusX,hexRadiusY,hexRadius,hexSpacingX,hexSpacingY,gridWidth,gridHeight,startX,
-    startY,thickness,timeSinceLastMove,TotalPlayTime,displayScoreCoin,displayTotalCoin,displayTimeCoin,reviveAlpha,progress;
-}GameFloats;
-typedef struct 
-{
-    int lastComboX,lastComboY ,value,comboCount,previousState,spentCoins,unlockedLevel,CCJPrice,MJPrice,DJPrice,totalStack,savedCoins,targetHexCount,targetLockCount,brokenHexCount,
-    brokenLockCount,moveSourceY,moveSourceX,CoinWidth,CoinHeight,screenWidth,screenHeight,selectedLevel,score,hoverX,hoverY,lastHoveredX,
-    lastHoveredY,selectedSlotIndex,ScoreCoin,TimeCoin,TotalCoin,displayScoreCoin,letterCount,reviveEffectState;
-}GameIntegers;
 
+//----FLOATS----
+typedef struct 
+{
+    // Ekran & Arayüz
+    float virtualScreenHeight, virtualScreenWidth;
+    float gameAreaHeight, usableWidth, usableHeight, padding;
+    
+    // Altıgen Fiziği
+    float hexRadiusX, hexRadiusY, hexRadius;
+    float hexSpacingX, hexSpacingY, gridWidth, gridHeight;
+    float startX, startY, thickness;
+    
+    // Zamanlayıcılar & Animasyonlar
+    float comboTimer, MessageTimer, MessageTimerD, timeSinceLastMove, TotalPlayTime;
+    float displayScoreCoin, displayTotalCoin, displayTimeCoin;
+    float reviveAlpha, circleColorRadius;
+    float scoreBarValue, targetScoreValue, maxScoreBar;
+} GameFloats;
+
+//----INTEGERS----
+typedef struct 
+{
+    // Skor & Ekonomi
+    int score, savedCoins, unlockedLevel;
+    int ScoreCoin, TimeCoin, TotalCoin;
+    int CCJPrice, MJPrice, DJPrice;
+    
+    // Oyun Mantığı
+    int lastComboX, lastComboY, comboCount,totalStack;
+    int targetHexCount, targetLockCount, brokenHexCount, brokenLockCount;
+    int moveSourceY, moveSourceX;
+    
+    // Arayüz & Durum
+    int screenWidth, screenHeight, selectedLevel, previousState;
+    int hoverX, hoverY, lastHoveredX, lastHoveredY, selectedSlotIndex;
+    int CoinWidth, CoinHeight, letterCount, reviveEffectState;
+} GameIntegers;
+
+
+//----BOOLS----
 typedef struct {
-    bool isComboActionGoingOn,isMoveSourceSelected,isCCJSelected,isMJSelected,isDJSelected,panelReady,levelJustSelected,isGameOver,isGameOverRetry,
-    isMusicPlay,isHGNIconSelected,isPREIconSelected,isSNDIconSelected,isREFIconSelected,isMorning,PrevDayState,pageSwitch,isMenuOpen,prevDayState,
-    firstEnter; 
-}GameFlags;
+    bool isComboActionGoingOn, isMoveSourceSelected;
+    bool isCCJSelected, isMJSelected, isDJSelected;
+    bool panelReady, levelJustSelected, isGameOver, isGameOverRetry;
+    bool isMusicPlay, isHGNIconSelected, isPREIconSelected, isSNDIconSelected, isREFIconSelected;
+    bool isMorning, prevDayState, pageSwitch, isMenuOpen, firstEnter;
+} GameFlags;
+
+
+//----COLORS----
 typedef struct
 {
-    Color MoneyLockPriceColor,CCJCoinTextColor,MJCoinTextColor,DJCoinTextColor,JokerSelection,GridColor,ScoreColor,barColor,playColor,pauseColor;
-}GameColors;
+    Color MoneyLockPriceColor, CCJCoinTextColor, MJCoinTextColor, DJCoinTextColor;
+    Color JokerSelection, GridColor, ScoreColor, barColor, playColor, pauseColor;
+} GameColors;
+
+//----FONTS----
 typedef struct
 {
     Font Font4;
-}GameFonts;
+} GameFonts;
+
+
+//----RECTANGLES----
 typedef struct{
-Rectangle renderRec,WholeScreenBounds,MoveJokerBounds,ChangeColorJokerBounds,DestroyJokerBounds,settingsBtnBounds,MusicOnOffBtnBounds,soundBtnBounds,
-previousBtnBounds,refreshBtnBounds,hexagonnumberBtnBounds,WholeMenuBounds,dayCylceBtnBounds,PlayIconBounds,PauseIconBounds,Panel,homeBtn,retryBtn,
-MenuExitIconBounds,ScoreListBounds,MenuLevelIconBounds;
-}GameRectangles;
+    Rectangle renderRec, WholeScreenBounds, WholeMenuBounds, Panel;
+    Rectangle MoveJokerBounds, ChangeColorJokerBounds, DestroyJokerBounds;
+    Rectangle settingsBtnBounds, MusicOnOffBtnBounds, soundBtnBounds, previousBtnBounds, refreshBtnBounds;
+    Rectangle hexagonnumberBtnBounds, dayCylceBtnBounds, PlayIconBounds, PauseIconBounds;
+    Rectangle homeBtn, retryBtn, MenuExitIconBounds, ScoreListBounds, MenuLevelIconBounds;
+} GameRectangles;
 
 typedef struct {
     Vector2 startPos;
@@ -73,7 +118,7 @@ typedef struct {
     Vector2 position;
     Vector2 basePosition;
     float radius;
-    Color color[50];
+    Color color[MAX_STACK_SIZE];
     bool isSelected;
     bool isActive; 
     bool isAvailable;
@@ -86,14 +131,14 @@ typedef struct {
 
 typedef struct {
     bool isActive;
-    Color color[50];
+    Color color[MAX_STACK_SIZE];
     Vector2 offset;
     bool isSelected;
     int stackSize;
 } HexStack;
 
 typedef struct {
-    char name[16]; // 15 Karakter + 1 bitiş (\0) karakteri için!
+    char name[MAX_PLAYER_NAME+1]; // 16 Karakter + 1 bitiş (\0) karakteri için!
     int score;
     int coins;
     int unlockedLevel; //  Oyuncunun açtığı son level
@@ -108,31 +153,31 @@ typedef struct {
     bool isActive;
     Color color; // (Yazının/İkonun Rengi)
     bool isCoin; // (Altın mı yoksa Altıgen mi olduğunu ayırt eder)
-    char text[32];
+    char text[MAX_TEXT_LENGTH];
     bool isText;
 } FloatingText;
 
-
+//----GAME WORLD----
 typedef struct {
     GridCell platform[ROWS][COLS];
-    GridCell waitSlots[3];
-    HexStack activeHexagons[3];
+    GridCell waitSlots[WAIT_SLOT_COUNT];
+    HexStack activeHexagons[WAIT_SLOT_COUNT];
     FlyingHex flyingHexes[MAX_FLYING_HEX];
-    FloatingText floatingTexts[MAX_FLOATING_TEXT]; // <--- BUNU YENİ EKLEDİK
-    char playerName[17];
+    FloatingText floatingTexts[MAX_FLOATING_TEXT];
+    char playerName[MAX_PLAYER_NAME+1];
     PlayerScore highScores[MAX_TOTAL_SCORES];
     GameState currentState;
 } GameWorld;
 
+//---- GAME ASSETS----
 typedef struct{ 
     Texture2D ScoreBarHexagon,Owlet,character,bee,WinIcon,hexLockUI,brush,blankBrush,yellowBrush,grayBrush,redBrush,magentaBrush,blueBrush,greenBrush,DestroyJoker,
     ChangeColorJoker,MoveJoker,CoinIcon,PanelPlayIcon,refreshIcon,nightBG,morningBG,settingsIcon,SoundIcon,previousIcon,hexagonnumberIcon,
     falsehexagonnumberIcon,MuteIcon,SunIcon,MoonIcon,diamondIcon,swordIcon,heartIcon,lightningIcon,skullIcon,fireIcon,levelMapIcon,gameOverIcon,
     homeIcon,retryIcon, LevelSelectionPage,level1,level2,level3,level4,level5,hexLock,ScoreListIcon,ScoreList_1_st,ScoreList_2_nd,ScoreList_3_rd,
     MusicOff,MusicOn,MenuExitIcon,hexaIcon,PlayIcon,PauseIcon;
-
-    Sound paintSound,colorExists,coinSound,mergeSound,hoverSound,holdSound,releaseSound,settingsOpenSound, settingsCloseSound,refreshGameSound,
-    morningSound,nightSound,errorSound,RIPSound;
+    Sound  paintSound,colorExists,coinSound,mergeSound,hoverSound,holdSound,releaseSound,settingsOpenSound, settingsCloseSound,refreshGameSound,
+    morningSound,nightSound,errorSound,RIPSound,sis;
     Music BackGroundMusic;
     Shader blurShader;
     RenderTexture2D target;
@@ -145,68 +190,58 @@ typedef struct{
     GameWorld world;
 }GameAssets;
 
-
-
-
-// Fonksiyon Prototipleri (Sadece isimleri ve parametreleri, süslü parantez yok!)
+//-------(Core & Memory)-------(Oyunun motorunu çalıştıran, RAM'e veri yükleyip silen ve ekranı ayarlayan temel sistemler.)
+void InitializeGameSystem(void);
 void LoadGameAssets(GameAssets *ast);
 void UnloadGameAssets(GameAssets *ast);
-Vector2 GetVirtualMousePosition(GameAssets* ast);
-void DrawMainMenu(GameAssets *ast);
-void InitGameGrid(GameAssets* ast);
-void InitWaitArea(GameAssets* ast);
-void RefillWaitSlots(GameAssets* ast);
-void DrawGameGrid(GameAssets *ast);
-void DrawWaitArea(GameAssets* ast);
-void UpdateHoveredCell(GameAssets* ast);
-void UpdateCellColors(GameAssets* ast);
-void HandleHoverSound(GameAssets* ast);
-void SetColorAccDayCycle(GameAssets* ast);
-void TimedMessage(GameAssets *ast, int PosX, int PosY, int FontSize, float Time, const char *Message);
-void DrawCircleToSelect(GameAssets* ast);
-void HandleDragAndDrop(GameAssets* ast);
-void CheckIconClickUI(GameAssets* ast,Rectangle iconRec,bool* isIconSelected);
-void refreshGame(GameAssets* ast);
-void SetTheme(GameAssets* ast);
-void DrawDayCycle(GameAssets* ast);
-void PlayDayCycle(GameAssets* ast);
-bool DayCycle(GameAssets *ast);
-bool CheckMenuStatus(GameAssets* ast);
-bool isGridFull(GameAssets* ast);
-int GetBalancedStackSize();
-void UpdateGameMusic(GameAssets* ast);
-void HandleMenuButtonClicks(GameAssets *ast);
-void DrawMenuUI(GameAssets* ast);
-void UpdateWaitSlotsCell(GameAssets* ast);
-Texture2D LoadIcon(const char* FileName,int Width,int Height);
-Music AddMusic(const char* FileName);
-Color GetRandomColor();
+void UpdateRenderRectangle(GameAssets* ast);
 
-//Patlama ve Komşu bulma işlemleri X ve Y bilmek ZORUNDA
-void GetHexNeighbors(int y, int x, int neighbors[6][2]); 
+//-------(Game Loop & State)-------(Ekranlar arası geçişi sağlayan ve oyunun genel kurallarını sıfırlayan/güncelleyen ana şalterler.)
+void UpdateGameState(GameAssets* ast);
+void DrawGameState(GameAssets* ast);
+void ResetGame(GameAssets* ast);
+void ReLoadGame(GameAssets* ast);
+void Return(GameAssets* ast);
+void refreshGame(GameAssets* ast);
+
+//-------(Screens & Views)-------(Oyuncunun gördüğü menüler, son ekranlar ve kullanıcı arayüzleri.)
+void DrawLoadingScreen(float progress);
+void DrawStartScreen(GameAssets *ast);
+void DrawNameInputScreen(GameAssets* ast);
+void DrawMainMenu(GameAssets *ast);
+void LevelSelection(GameAssets* ast);
+void DrawHighScoreScreen(GameAssets* ast);
+void GameOverScreen(GameAssets* ast);
+void StartGameAgainGO(GameAssets* ast);
+void GameWinScreen(GameAssets* ast);
+
+//-------(Grid & Board Mechanics)-------(Oyun alanının (5x5 Grid) oluşturulması, kilitlerin yönetimi ve dosya üzerinden harita yüklenmesi.)
+void InitGameGrid(GameAssets* ast);
+void DrawGameGrid(GameAssets *ast);
+void LoadLevelFromFile(GameAssets* ast, GridCell platform[ROWS][COLS], const char* filename);
+void UpdateCellColors(GameAssets* ast);
+bool isGridFull(GameAssets* ast);
+void OpenCellWithMoney(GameAssets* ast);
+
+//-------(Interaction & Drag-Drop)-------(Farenin konumu, bekleyen taşların alınması ve grid'e yerleştirilmesi işlemleri.)
+Vector2 GetVirtualMousePosition(GameAssets* ast);
+void UpdateHoveredCell(GameAssets* ast);
+void HandleDragAndDrop(GameAssets* ast);
+void InitWaitArea(GameAssets* ast);
+void DrawWaitArea(GameAssets* ast);
+void RefillWaitSlots(GameAssets* ast);
+void UpdateWaitSlotsCell(GameAssets* ast);
+int GetBalancedStackSize();
+
+//-------(Merge, Physics & Combo)-------(Altıgenlerin birbiriyle eşleşmesi, havaya fırlaması ve kombo çarpanlarının hesaplanması.)
+void GetHexNeighbors(int y, int x, int neighbors[6][2]);
 void MergeBlocks(GameAssets* ast, int y, int x);
 void TriggerMergeAnimation(GameAssets* ast, int sourceY, int sourceX, int targetY, int targetX);
 void UpdateAndDrawFlyingHexes(GameAssets* ast);
+void ComboMaker(GameAssets* ast);
+void DestroyRandomHexagons(GameAssets *ast, int count);
 
-void Return(GameAssets* ast);
-void SetSoundsVolume(GameAssets* ast);
-void SetMusicsVolume(GameAssets* ast);
-void GameOverScreen(GameAssets* ast);
-void StartGameAgainGO(GameAssets* ast);
-void ResetGame(GameAssets* ast);
-void ReLoadGame(GameAssets* ast);
-void LevelSelection(GameAssets* ast);
-void SaveScore(GameAssets* ast);
-void LoadHighScores(PlayerScore highScores[] ); // Parametreler düzeltildi
-void DrawNameInputScreen(GameAssets* ast);
-void DrawStartScreen(GameAssets *ast);
-void DrawHighScoreScreen(GameAssets* ast);
-void LoadLevelFromFile(GameAssets* ast,GridCell platform[ROWS][COLS], const char* filename);
-
-// ourLibrary.h içine bunu yapıştır:
-void DrawScoreBar(GameAssets *ast, float value, float maxValue, int x, int y, int width, int height);
-void IncreaseScoreBar(GameAssets *ast);
-void CoinPanel(GameAssets* ast,int PanelPosX,int PanelPosY);
+//-------(Jokers & Power-ups)-------(Oyuncunun satın alabildiği Z, X, C joker yetenekleri ve renk paleti mekanikleri.)
 void DrawJoker(GameAssets* ast);
 void ResetJoker(GameAssets* ast);
 void DestroyJokerUse(GameAssets* ast);
@@ -214,23 +249,43 @@ void UpdateMoveJokerLogic(GameAssets* ast);
 void DrawMoveJokerGhost(GameAssets* ast);
 void ColorPaletteUse(GameAssets* ast);
 void DrawColorPalette(GameAssets* ast);
-void UpdateGameState(GameAssets* ast);
+
+//-------(UI & HUD)-------(Oyun içi paneller, barlar, butonlar ve canlı göstergeler.)
+void DrawScoreBar(GameAssets *ast, float value, float maxValue, int x, int y, int width, int height);
+void IncreaseScoreBar(GameAssets *ast);
+void CoinPanel(GameAssets* ast, int PanelPosX, int PanelPosY);
 void DrawCoinHUD(GameAssets* ast);
-void GameWinScreen(GameAssets* ast);
-void DrawGameState(GameAssets* ast);
-void DrawCoinHUD(GameAssets* ast);
-void OpenCellWithMoney(GameAssets* ast);
-void JumpIdle(GameAssets* ast,int posX,int posY);
-void MoveIdle(GameAssets* ast,int posX,int posY);
-void SaveCoinsOnly(GameAssets* ast);
-void TriggerFloatingText(GameAssets* ast, Vector2 pos, int amount, Color color, bool isCoin);
-void TriggerFloatingMessage(GameAssets* ast,Vector2 pos,const char* message, Color color);
-void UpdateAndDrawFloatingTexts(GameAssets* ast);
-void ComboMaker(GameAssets* ast);
-void DrawFloatingMessages(GameAssets* ast);
-void DestroyRandomHexagons(GameAssets *ast,int count);
 void DrawPlayerNameHUD(GameAssets* ast);
-void UpdateRenderRectangle(GameAssets* ast);
-void DrawLoadingScreen(float progress);
+void DrawMenuUI(GameAssets* ast);
+void HandleMenuButtonClicks(GameAssets *ast);
+void CheckIconClickUI(GameAssets* ast, Rectangle iconRec, bool* isIconSelected);
+bool CheckMenuStatus(GameAssets* ast);
+void DrawCircleToSelect(GameAssets* ast);
+
+
+//-------(VFX & Animations)-------(Karakter animasyonları, uçuşan puan yazıları, sabah/gece geçişleri ve uyarı mesajları.)
+void TriggerFloatingText(GameAssets* ast, Vector2 pos, int amount, Color color, bool isCoin);
+void TriggerFloatingMessage(GameAssets* ast, Vector2 pos, const char* message, Color color);
+void UpdateAndDrawFloatingTexts(GameAssets* ast);
+void TimedMessage(GameAssets *ast, int PosX, int PosY, int FontSize, float Time, const char *Message);
+void JumpIdle(GameAssets* ast, int posX, int posY);
+void MoveIdle(GameAssets* ast, int posX, int posY);
+void SetColorAccDayCycle(GameAssets* ast);
+void SetTheme(GameAssets* ast);
+void DrawDayCycle(GameAssets* ast);
+void PlayDayCycle(GameAssets* ast);
+bool DayCycle(GameAssets *ast);
+
+//-------(Audio & File Data)-------(Müzik yönetimi, ses efektleri ve skorların txt dosyasına şifrelenmesi/okunması.)
+void SetSoundsVolume(GameAssets* ast);
+void SetMusicsVolume(GameAssets* ast);
+void UpdateGameMusic(GameAssets* ast);
+void HandleHoverSound(GameAssets* ast);
+Music AddMusic(const char* FileName);
+void SaveScore(GameAssets* ast);
+void LoadHighScores(PlayerScore highScores[]);
+void SaveCoinsOnly(GameAssets* ast);
+Texture2D LoadIcon(const char* FileName, int Width, int Height);
+Color GetRandomColor();
 
 #endif
