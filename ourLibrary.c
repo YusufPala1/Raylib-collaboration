@@ -2083,7 +2083,7 @@ void LoadHighScores(PlayerScore highScores[]) {
         highScores[i].unlockedLevel = 1;
     }
 
-    FILE *file = fopen("highscores.txt", "r");
+    FILE *file = fopen("PlayerInfo.txt", "r");
     if (file != NULL) {
         for (int i = 0; i < MAX_TOTAL_SCORES; i++) {
             // SİHİRLİ KONTROL: Eğer tam olarak 3 veri okuyamazsan (isim, skor, coin), dosyayı okumayı durdur!
@@ -2178,7 +2178,7 @@ void SaveScore(GameAssets* ast) {
         }
     }
 
-    FILE *file = fopen("highscores.txt", "w");
+    FILE *file = fopen("PlayerInfo.txt", "w");
     if (file != NULL) {
         for (int i = 0; i < MAX_TOTAL_SCORES; i++) {
             if ( strcmp(scores[i].name, "---") != 0) {
@@ -2188,8 +2188,6 @@ void SaveScore(GameAssets* ast) {
         fclose(file);
     }
 }
-// 3. KULLANICI ADI GİRİŞ EKRANI
-// 3. KULLANICI ADI GİRİŞ EKRANI
 // 3. KULLANICI ADI GİRİŞ EKRANI
 void DrawNameInputScreen(GameAssets* ast) {
     //Artık gerçek ekranı değil, SANAL EKRANIN boyutlarını alıyoruz!
@@ -2339,7 +2337,6 @@ void DrawNameInputScreen(GameAssets* ast) {
         ast->world.currentState = STATE_MAIN_MENU; 
     }
 }
-// 4. LİDERLİK TABLOSU (HIGH SCORE) EKRANI
 // 4. LİDERLİK TABLOSU (HIGH SCORE) EKRANI
 void DrawHighScoreScreen(GameAssets* ast) {
     static int currentPage = 0;
@@ -3594,8 +3591,8 @@ void SaveCoinsOnly(GameAssets* ast) {
         }
     }
 
-    // Dosyaya (highscores.txt) şimşek hızında yazdır [cite: 8, 9]
-    FILE *file = fopen("highscores.txt", "w");
+    // Dosyaya (PlayerInfo.txt) şimşek hızında yazdır [cite: 8, 9]
+    FILE *file = fopen("PlayerInfo.txt", "w");
     if (file != NULL) {
         for (int i = 0; i < MAX_TOTAL_SCORES; i++) {
             if (strcmp(scores[i].name, "---") != 0) {
