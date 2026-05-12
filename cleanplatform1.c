@@ -30,23 +30,6 @@ int main(void)
     // ---  ANA OYUN DÖNGÜSÜ ---
     while (!WindowShouldClose())
     {
-        // =====================================================================
-        // KRİTİK EKSİK BURASIYDI: EKRAN BOYUTU DEĞİŞTİKÇE RENDERREC'İ GÜNCELLE
-        // =====================================================================
-        float sw = (float)GetScreenWidth();
-        float sh = (float)GetScreenHeight();
-        
-        // Ekrana sığacak maksimum ölçek oranını (Scale) bul
-        float scale = fminf(sw / ast._floats.virtualScreenWidth, sh / ast._floats.virtualScreenHeight);
-        
-        // renderRec'in genişlik ve yüksekliğini bu ölçeğe göre büyüt/küçült
-        ast._rectangles.renderRec.width = ast._floats.virtualScreenWidth * scale;
-        ast._rectangles.renderRec.height = ast._floats.virtualScreenHeight * scale;
-        
-        // Oyun alanını tam ortaya hizalamak için X ve Y boşluklarını (Siyah kenarlar) hesapla
-        ast._rectangles.renderRec.x = (sw - ast._rectangles.renderRec.width) / 2.0f;
-        ast._rectangles.renderRec.y = (sh - ast._rectangles.renderRec.height) / 2.0f;
-        // --- STATE YÖNETİMİ ---
         switch (ast.world.currentState)
         {
             case STATE_START_SCREEN:
