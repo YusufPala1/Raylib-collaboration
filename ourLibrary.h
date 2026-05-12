@@ -33,7 +33,7 @@ typedef struct
 }GameFloats;
 typedef struct 
 {
-    int comboCount,previousState,spentCoins,unlockedLevel,CCJPrice,MJPrice,DJPrice,totalStack,savedCoins,targetHexCount,targetLockCount,brokenHexCount,
+    int lastComboX,lastComboY ,value,comboCount,previousState,spentCoins,unlockedLevel,CCJPrice,MJPrice,DJPrice,totalStack,savedCoins,targetHexCount,targetLockCount,brokenHexCount,
     brokenLockCount,moveSourceY,moveSourceX,CoinWidth,CoinHeight,screenWidth,screenHeight,selectedLevel,score,hoverX,hoverY,lastHoveredX,
     lastHoveredY,selectedSlotIndex,ScoreCoin,TimeCoin,TotalCoin,displayScoreCoin,letterCount,reviveEffectState;
 }GameIntegers;
@@ -108,6 +108,8 @@ typedef struct {
     bool isActive;
     Color color; // (Yazının/İkonun Rengi)
     bool isCoin; // (Altın mı yoksa Altıgen mi olduğunu ayırt eder)
+    char text[32];
+    bool isText;
 } FloatingText;
 
 
@@ -123,7 +125,7 @@ typedef struct {
 } GameWorld;
 
 typedef struct{ 
-    Texture2D Owlet,character,bee,WinIcon,hexLockUI,brush,blankBrush,yellowBrush,grayBrush,redBrush,magentaBrush,blueBrush,greenBrush,DestroyJoker,
+    Texture2D ScoreBarHexagon,Owlet,character,bee,WinIcon,hexLockUI,brush,blankBrush,yellowBrush,grayBrush,redBrush,magentaBrush,blueBrush,greenBrush,DestroyJoker,
     ChangeColorJoker,MoveJoker,CoinIcon,PanelPlayIcon,refreshIcon,nightBG,morningBG,settingsIcon,SoundIcon,previousIcon,hexagonnumberIcon,
     falsehexagonnumberIcon,MuteIcon,SunIcon,MoonIcon,diamondIcon,swordIcon,heartIcon,lightningIcon,skullIcon,fireIcon,levelMapIcon,gameOverIcon,
     homeIcon,retryIcon, LevelSelectionPage,level1,level2,level3,level4,level5,hexLock,ScoreListIcon,ScoreList_1_st,ScoreList_2_nd,ScoreList_3_rd,
@@ -199,7 +201,7 @@ void LoadHighScores(PlayerScore highScores[] ); // Parametreler düzeltildi
 void DrawNameInputScreen(GameAssets* ast);
 void DrawStartScreen(GameAssets *ast);
 void DrawHighScoreScreen(GameAssets* ast);
-void LoadLevelFromFile(GridCell platform[ROWS][COLS], const char* filename);
+void LoadLevelFromFile(GameAssets* ast,GridCell platform[ROWS][COLS], const char* filename);
 
 // ourLibrary.h içine bunu yapıştır:
 void DrawScoreBar(GameAssets *ast, float value, float maxValue, int x, int y, int width, int height);
@@ -222,8 +224,13 @@ void JumpIdle(GameAssets* ast,int posX,int posY);
 void MoveIdle(GameAssets* ast,int posX,int posY);
 void SaveCoinsOnly(GameAssets* ast);
 void TriggerFloatingText(GameAssets* ast, Vector2 pos, int amount, Color color, bool isCoin);
+void TriggerFloatingMessage(GameAssets* ast,Vector2 pos,const char* message, Color color);
 void UpdateAndDrawFloatingTexts(GameAssets* ast);
-//void ComboMaker(GameAssets* ast);
+void ComboMaker(GameAssets* ast);
+void DrawFloatingMessages(GameAssets* ast);
 void DestroyRandomHexagons(GameAssets *ast,int count);
+void DrawPlayerNameHUD(GameAssets* ast);
+void UpdateRenderRectangle(GameAssets* ast);
 void DrawLoadingScreen(float progress);
+
 #endif
