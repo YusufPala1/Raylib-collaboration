@@ -1,6 +1,7 @@
 #include "ourLibrary.h"
 #include<math.h>
-#include <string.h> // İsim kopyalamak için gerekli
+#include <time.h>
+#include <string.h> 
 #include <stdio.h>
 
 void LoadGameAssets(GameAssets *ast){
@@ -58,8 +59,7 @@ void LoadGameAssets(GameAssets *ast){
     currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->_integers.DJPrice =150;
     currentItem++; DrawLoadingScreen(currentItem / totalItems);
-    ast->_integers.spentCoins = 400;
-    currentItem++; DrawLoadingScreen(currentItem / totalItems);
+    
     ast->_integers.comboCount = 0;
     currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->_integers.reviveEffectState = 0;
@@ -79,14 +79,11 @@ void LoadGameAssets(GameAssets *ast){
     currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->_floats.reviveAlpha = 0.0f;
     currentItem++; DrawLoadingScreen(currentItem / totalItems);
-    //ast->_floats.progress;
     ast->_floats.scoreBarValue = 0.0f;
     currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->_floats.targetScoreValue = 0.0f;
     currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->_floats.maxScoreBar = 100.0f;
-    currentItem++; DrawLoadingScreen(currentItem / totalItems);
-    ast->_floats.speed = 5.0f;
     currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->_floats.hexRadiusX = ast->_floats.usableWidth / (COLS * 2.5f);
     currentItem++; DrawLoadingScreen(currentItem / totalItems);
@@ -268,6 +265,8 @@ void LoadGameAssets(GameAssets *ast){
     currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast-> paintSound = LoadSound("SoundEffects\\paintSound.wav");
     currentItem++; DrawLoadingScreen(currentItem / totalItems);
+    ast-> sis = LoadSound("SoundEffects\\sis.wav");
+    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     //-----------------------------MUSICS-----------------------------
     ast-> BackGroundMusic = AddMusic("Music\\Snowman.mp3");
     currentItem++; DrawLoadingScreen(currentItem / totalItems);
@@ -437,12 +436,14 @@ void UnloadGameAssets(GameAssets *ast){
     UnloadTexture(ast->grayBrush);
     UnloadTexture(ast->redBrush);
     UnloadTexture(ast->yellowBrush);
-    UnloadTexture(ast->grayBrush);
+    UnloadTexture(ast->magentaBrush);
     UnloadTexture(ast->blankBrush);
     UnloadTexture(ast->WinIcon);
     UnloadTexture(ast->hexLockUI);
     UnloadTexture(ast->Owlet);
     UnloadTexture(ast->character);
+    UnloadTexture(ast->ScoreBarHexagon);
+    UnloadTexture(ast->bee);
     //SOUND
     UnloadSound(ast->hoverSound);
     UnloadSound(ast->holdSound);
@@ -458,6 +459,7 @@ void UnloadGameAssets(GameAssets *ast){
     UnloadSound(ast->coinSound);
     UnloadSound(ast->colorExists);
     UnloadSound(ast->paintSound);
+    UnloadSound(ast->sis);
     //MUSIC
     UnloadMusicStream(ast->BackGroundMusic);
     //BLUR
@@ -465,6 +467,9 @@ void UnloadGameAssets(GameAssets *ast){
     UnloadRenderTexture(ast->target);
     //FONT
     UnloadFont(ast->_Fonts.Font4);
+
+    //Bütün sesler RAM'den silindikten sonra cihazın fişini çekiyoruz!
+    CloseAudioDevice();
 }
 void DrawMainMenu(GameAssets *ast) {
     // 1. ADIM: FARE KOORDİNATLARINI SANAL DÜNYAYA DÖNÜŞTÜR
@@ -1776,9 +1781,10 @@ void GameOverScreen(GameAssets* ast) {
                         // 1.parayı kesiyoruz
                         ast->_integers.savedCoins -= 400; // Veya direkt -= 400 diyebilirsin
                         SaveCoinsOnly(ast);
+                        PlaySound(ast->sis);
                         //2. animasyonu başlatıyoruz
                         ast->_integers.reviveEffectState = 1;
-                        PlaySound(ast->settingsOpenSound); //sise giriş efekti
+                       
 
                         
                     } else {
@@ -2188,6 +2194,8 @@ void SaveScore(GameAssets* ast) {
         fclose(file);
     }
 }
+
+
 // 3. KULLANICI ADI GİRİŞ EKRANI
 void DrawNameInputScreen(GameAssets* ast) {
     //Artık gerçek ekranı değil, SANAL EKRANIN boyutlarını alıyoruz!
@@ -2554,29 +2562,29 @@ void LoadLevelFromFile(GameAssets* ast,GridCell platform[ROWS][COLS], const char
         }
     }
 
-   
+   int value;
     for (int y = 0; y < ROWS; y++) {
         for (int x = 0; x < COLS; x++) {
-            if (fscanf(file, "%d", &ast->_integers.value) == 1) {
-                if (ast->_integers.value == 1) {
+            if (fscanf(file, "%d", &value) == 1) {
+                if (value == 1) {
                     platform[y][x].isAvailable = true;
                     platform[y][x].color[0] = RED;
                 }
-                else if(ast->_integers.value==2){
+                else if(value==2){
                     platform[y][x].isAvailable = true;
                     platform[y][x].lockCounter = 10;
                     platform[y][x].isLocked = true;
                     platform[y][x].isActive = true;
                     platform[y][x].color[0] = (Color){200, 200, 200, 255};
                 }
-                else if(ast->_integers.value==3){
+                else if(value==3){
                     platform[y][x].isAvailable = true;
                     platform[y][x].lockCounter = 35;
                     platform[y][x].isLocked = true;
                     platform[y][x].isActive = true;
                     platform[y][x].color[0] = (Color){200, 200, 200, 255};
                 }
-                else if(ast->_integers.value==4){
+                else if(value==4){
                     platform[y][x].isActive = true;
                     platform[y][x].isAvailable = true;
                     platform[y][x].stackSize = 5 ;
@@ -2590,7 +2598,7 @@ void LoadLevelFromFile(GameAssets* ast,GridCell platform[ROWS][COLS], const char
                     }
 
                 }
-                else if(ast->_integers.value==5){
+                else if(value==5){
                     platform[y][x].isActive = true;
                     platform[y][x].isAvailable = true;
                     platform[y][x].stackSize = 6 ;
@@ -2603,7 +2611,7 @@ void LoadLevelFromFile(GameAssets* ast,GridCell platform[ROWS][COLS], const char
                         }
                     }
                 }
-                else if(ast->_integers.value==6){
+                else if(value==6){
                     platform[y][x].isActive = true;
                     platform[y][x].isAvailable = true;
                     platform[y][x].stackSize = 6 ;
@@ -2616,7 +2624,7 @@ void LoadLevelFromFile(GameAssets* ast,GridCell platform[ROWS][COLS], const char
                         }
                     }
                 }
-                else if(ast->_integers.value==7){
+                else if(value==7){
                     platform[y][x].isActive = true;
                     platform[y][x].isAvailable = true;
                     platform[y][x].stackSize = 12 ;
@@ -2641,7 +2649,7 @@ void LoadLevelFromFile(GameAssets* ast,GridCell platform[ROWS][COLS], const char
                         }
                     }
                 }
-                else if(ast->_integers.value == 8){
+                else if(value == 8){
                     platform[y][x].isMoneyLocked=true;
                     platform[y][x].isAvailable=true;
                     platform[y][x].isActive=true;
@@ -2649,7 +2657,7 @@ void LoadLevelFromFile(GameAssets* ast,GridCell platform[ROWS][COLS], const char
                     platform[y][x].isLocked=false;
                     platform[y][x].LockPrice = 20;
                 }
-                else if(ast->_integers.value == 9){
+                else if(value == 9){
                     platform[y][x].stackSize=6;
                     platform[y][x].isAvailable=true;
                     platform[y][x].isActive=true;
@@ -2659,7 +2667,7 @@ void LoadLevelFromFile(GameAssets* ast,GridCell platform[ROWS][COLS], const char
                         platform[y][x].color[i]=GetRandomColor();
                     }
                 }
-                else if(ast->_integers.value == 10){
+                else if(value == 10){
                     platform[y][x].isMoneyLocked=true;
                     platform[y][x].isAvailable=true;
                     platform[y][x].isActive=true;
@@ -3844,6 +3852,16 @@ void DrawGameState(GameAssets* ast) {
     EndDrawing();
 }
 
+// MOTORU BAŞLATAN ŞALTER
+void InitializeGameSystem(void) {
+    // PENCEREYİ RESIZABLE (Boyutlandırılabilir) OLARAK AÇIYORUZ
+    SetConfigFlags(FLAG_MSAA_4X_HINT | FLAG_WINDOW_RESIZABLE);
+    InitWindow(1700, 950, "Hexa Sort - Platform");
+    InitAudioDevice();   
+    SetTargetFPS(144);
+    SetExitKey(0);
+    SetRandomSeed(time(NULL));
+}
 void TriggerFloatingMessage(GameAssets* ast,Vector2 pos,const char* message, Color color)
 {
     for (int i = 0; i < MAX_FLOATING_TEXT; i++) {
@@ -3869,25 +3887,7 @@ void TriggerFloatingMessage(GameAssets* ast,Vector2 pos,const char* message, Col
         }
     }
 }
-void DrawFloatingMessages(GameAssets* ast)
-{
-    for(int i = 0; i < MAX_FLOATING_TEXT; i++)
-    {
-        FloatingText* ft = &ast->world.floatingTexts[i];
 
-        if(ft->isActive)
-        {
-            DrawTextEx(
-                ast->_Fonts.Font4,
-                ft->text,
-                ft->position,
-                25,
-                1.0f,
-                ft->color
-            );
-        }
-    }
-}
 // 2. Animasyonu Oynatan ve Çizen Motor
 void TriggerFloatingText(GameAssets* ast, Vector2 pos, int amount, Color color, bool isCoin) {
     for (int i = 0; i < MAX_FLOATING_TEXT; i++) {
@@ -3978,7 +3978,7 @@ void DestroyRandomHexagons(GameAssets *ast,int count) {
     // 2. ızgarayı tara ve aktif petekleri bul
     for(int y=0;y<ROWS;y++) {
         for(int x=0;x<COLS;x++) {
-            if((ast->world.platform[y][x].isActive && ast->world.platform[y][x].stackSize > 0)&&(ast->_integers.value!=5&&ast->_integers.value!=6&&ast->_integers.value!=7&&ast->_integers.value!=9)) {
+            if((ast->world.platform[y][x].isActive && ast->world.platform[y][x].stackSize > 0)) {
                 activeCells[activeCount][0]=y; //y kordinatı
                 activeCells[activeCount][1]=x; // x mkordinatı
                 activeCount++;
@@ -3987,12 +3987,18 @@ void DestroyRandomHexagons(GameAssets *ast,int count) {
     }
     // 3. rastgele seç ve patlat
     for(int i=0;i<count;i++) {
+
+        // KRİTİK GÜVENLİK KİLİDİ: Eğer silinecek taş kalmadıysa, döngüyü derhal durdur!
+        if (activeCount <= 0) {
+            break; 
+        }
+
         // kalan dolu petekler arasından rastgele bir indeks seç
         int randIndex = GetRandomValue(0, activeCount - 1);
         int ty = activeCells[randIndex][0];
         int tx = activeCells[randIndex][1];
         //seçilen peteği yok et(sıfırla)
-        
+    
         ast->world.platform[ty][tx].isActive = false;
         ast->world.platform[ty][tx].stackSize= 0;
         
