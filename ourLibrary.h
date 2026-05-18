@@ -5,7 +5,6 @@
 
 
 //DEFINE
-#define SLOTS 3
 #define WAIT_SLOT_COUNT 3
 #define ROWS 5
 #define COLS 5
@@ -75,7 +74,7 @@ typedef struct {
     bool isCCJSelected, isMJSelected, isDJSelected;
     bool panelReady, levelJustSelected, isGameOver, isGameOverRetry;
     bool isMusicPlay, isHGNIconSelected, isPREIconSelected, isSNDIconSelected, isREFIconSelected;
-    bool isMorning, prevDayState, pageSwitch, isMenuOpen, firstEnter;
+    bool isMorning, pageSwitch, isMenuOpen, firstEnter;
 } GameFlags;
 
 
@@ -273,7 +272,6 @@ void MoveIdle(GameAssets* ast, int posX, int posY);
 void SetColorAccDayCycle(GameAssets* ast);
 void SetTheme(GameAssets* ast);
 void DrawDayCycle(GameAssets* ast);
-void PlayDayCycle(GameAssets* ast);
 bool DayCycle(GameAssets *ast);
 
 //-------(Audio & File Data)-------(Müzik yönetimi, ses efektleri ve skorların txt dosyasına şifrelenmesi/okunması.)
