@@ -300,8 +300,6 @@ void LoadGameAssets(GameAssets *ast){
     currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->flags.isMorning         = true;
     currentItem++; DrawLoadingScreen(currentItem / totalItems);
-    ast->flags.prevDayState      = true;
-    currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->flags.firstEnter        = true;
     currentItem++; DrawLoadingScreen(currentItem / totalItems);
     ast->flags.panelReady        = false;
@@ -651,7 +649,7 @@ int GetBalancedStackSize() {
 }
 void RefillWaitSlots(GameAssets* ast) {
     Color usedTopColors[3];
-int usedCount = 0;
+    int usedCount = 0;
     int counter = 0;
     for (int k = 0; k < 3; k++) {
         if (!ast->world.activeHexagons[k].isActive) counter++;
@@ -1163,10 +1161,22 @@ void refreshGame(GameAssets* ast){
     }
 }
 bool DayCycle(GameAssets *ast){
-    ast->_floats.MessageTimerD+=GetFrameTime();
-    if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)&&CheckCollisionPointRec(GetVirtualMousePosition(ast),ast->_rectangles.dayCylceBtnBounds)&&ast->_floats.MessageTimerD>=3.0f){  
-            ast->flags.isMorning =! ast->flags.isMorning;// becomes night or morning
+    ast->_floats.MessageTimerD += GetFrameTime();
+    
+    // Eğer butona basıldıysa ve süre dolduysa:
+    if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT) && CheckCollisionPointRec(GetVirtualMousePosition(ast), ast->_rectangles.dayCylceBtnBounds) && ast->_floats.MessageTimerD >= 3.0f){  
             
+            // 1. Durumu Değiştir (Sabahsa gece, geceyse sabah yap)
+            ast->flags.isMorning = !ast->flags.isMorning;
+            
+            // 2. Durum değiştiği saniye sesi patlat!
+            if (ast->flags.isMorning) {
+                PlaySound(ast->morningSound);
+            } else {
+                PlaySound(ast->nightSound);
+            }
+            
+            // 3. Sayacı sıfırla
             ast->_floats.MessageTimerD = 0.0f;
             return true;
     }
@@ -1179,17 +1189,6 @@ void DrawDayCycle(GameAssets* ast){
     else{
         DrawTexture(ast->MoonIcon,ast->_rectangles.dayCylceBtnBounds.x,ast->_rectangles.dayCylceBtnBounds.y,WHITE);
     }
-}
-void PlayDayCycle(GameAssets* ast){
-        if (ast->flags.isMorning != ast->flags.prevDayState)
-        {
-            if (ast->flags.isMorning){
-                PlaySound(ast->morningSound);
-            } 
-            else{
-                PlaySound(ast->nightSound);
-            } 
-        }
 }
 void UpdateGameMusic(GameAssets* ast) {   
     UpdateMusicStream(ast->BackGroundMusic);
@@ -1469,10 +1468,9 @@ void UpdateAndDrawFlyingHexes(GameAssets* ast) {
 
                         ast->_integers.lastComboY = ty; 
                         ast->_integers.lastComboX = tx;
-                    int neighbors[6][2];
-                    GetHexNeighbors(ty, tx, neighbors);
-
-                     int connectedCount = 0;
+                        int neighbors[6][2];
+                        GetHexNeighbors(ty, tx, neighbors);
+                        int connectedCount = 0;
 
 
                         for (int n = 0; n < 6; n++) {
@@ -1820,7 +1818,7 @@ void GameOverScreen(GameAssets* ast) {
         uiCamera.target = (Vector2){ 0.0f, 0.0f };
         uiCamera.rotation = 0.0f;
         uiCamera.zoom = ast->_rectangles.renderRec.width / ast->_floats.virtualScreenWidth;
-
+        int RevivePrice = 400;
         BeginMode2D(uiCamera);
             
             DrawText("GAME OVER!", sw/2 - 180, sh/2 - 120, 60, RED);
@@ -1842,7 +1840,9 @@ void GameOverScreen(GameAssets* ast) {
                     DrawRectangleRounded(localReviveBtn, 0.3f, 10, RED); 
                 }
                 DrawRectangleRoundedLines(localReviveBtn, 0.3f, 10, WHITE);
-                DrawTextEx(ast->_Fonts.Font4, "REVIVE:400", (Vector2){localReviveBtn.x + 40, localReviveBtn.y + 20}, 25, 1.0f, WHITE);
+                DrawTextEx(ast->_Fonts.Font4, "REVIVE:", (Vector2){localReviveBtn.x + 30, localReviveBtn.y + 20}, 25, 1.0f, WHITE);
+                DrawTextureEx(ast->CoinIcon,(Vector2){localReviveBtn.x + 187.0f, localReviveBtn.y + 16},0.0f,1.0f,WHITE);
+                DrawTextEx(ast->_Fonts.Font4,TextFormat("%d",RevivePrice),(Vector2){localReviveBtn.x + 130, localReviveBtn.y + 20},25,1.0f,WHITE);
             }
             
             // MEZAR TAŞI İKONU
@@ -1948,7 +1948,7 @@ void ReLoadGame(GameAssets* ast){
     ast->_integers.targetHexCount   =   0;
     
     
-    // Eğer haritada HİÇ kilit yoksa, görev "Altıgen Kırmak" olsun!
+    // Eğer haritada HİÇ kilit yoksa, görev "Altıgen Kırmak" olsun!df
     // (Örn: Level 1 için 50, Level 2 için 100 altıgen hedefi)
     // Haritayı tara ve kaç tane kilitli petek olduğunu say
     for (int y = 0; y < ROWS; y++) {
@@ -2158,7 +2158,7 @@ void SaveScore(GameAssets* ast) {
 
         ast->_integers.savedCoins =  scores[MAX_TOTAL_SCORES].coins ;
 
-
+    
         
         if (ast->_integers.unlockedLevel < 1) ast->_integers.unlockedLevel = 1;
         scores[MAX_TOTAL_SCORES].unlockedLevel = ast->_integers.unlockedLevel;
@@ -2911,6 +2911,7 @@ void DestroyJokerUse(GameAssets* ast){
     else if(IsKeyPressed(KEY_Z)&&ast->flags.isDJSelected){
         ast->flags.isDJSelected=false;
     }
+    
     // JOKERİ KULLANMA
     if(ast->flags.isDJSelected && IsMouseButtonPressed(MOUSE_LEFT_BUTTON)){
         // Eğer havada taş varsa (isMerging true ise) hiçbir şey yapma, bekle!
@@ -2924,11 +2925,14 @@ void DestroyJokerUse(GameAssets* ast){
                    ast->world.platform[y][x].isActive && 
                    !ast->world.platform[y][x].isLocked&&!ast->world.platform[y][x].isMoneyLocked)
                 {
+                    // SİSTEMDEN DEĞİL, BURADAN TANIMLIYORUZ (Eski totalStack yerine)
+                    int hitDamage = 0;
+                    
                     // En üstten 10 taşı (veya daha azını) kır
                     if(ast->world.platform[y][x].stackSize <= 10){
-                        ast->_integers.totalStack = ast->world.platform[y][x].stackSize;
+                        hitDamage = ast->world.platform[y][x].stackSize;
                     } else {
-                        ast->_integers.totalStack = 10;
+                        hitDamage = 10;
                     }
 
                     // --- KOMŞU KİLİTLERE HASAR VER ---
@@ -2938,8 +2942,8 @@ void DestroyJokerUse(GameAssets* ast){
                         int nx = neighbor[p][1];
                         if(ny >= 0 && ny < ROWS && nx >= 0 && nx < COLS){
                             if(ast->world.platform[ny][nx].isLocked){
-                                if(ast->world.platform[ny][nx].lockCounter > ast->_integers.totalStack){
-                                    ast->world.platform[ny][nx].lockCounter -= ast->_integers.totalStack;
+                                if(ast->world.platform[ny][nx].lockCounter > hitDamage){
+                                    ast->world.platform[ny][nx].lockCounter -= hitDamage;
                                 } else {
                                     ast->world.platform[ny][nx].lockCounter = 0;
                                     ast->world.platform[ny][nx].isLocked = false;
@@ -2950,9 +2954,32 @@ void DestroyJokerUse(GameAssets* ast){
                         }
                     }
                     
+                    //  --- KARIŞIK RENK Mİ KONTROLÜ (RADAR) --- 
+                    int startIndex = ast->world.platform[y][x].stackSize - hitDamage;
+                    if(startIndex < 0) startIndex = 0; // Güvenlik kilidi
+                    
+                    Color topColor = ast->world.platform[y][x].color[ast->world.platform[y][x].stackSize - 1];
+                    bool isMixed = false;
+                    
+                    for(int c = startIndex; c < ast->world.platform[y][x].stackSize; c++){
+                        // Eğer yığının içindeki bir renk, en üstteki renge eşit değilse karışıktır!
+                        if(!ColorIsEqual(ast->world.platform[y][x].color[c], topColor)) {
+                            isMixed = true;
+                            break;
+                        }
+                    }
+
                     // --- ANA PETEĞİ GÜNCELLE ---
-                    ast->_integers.brokenHexCount += ast->_integers.totalStack;
-                    ast->world.platform[y][x].stackSize -= ast->_integers.totalStack;
+                    ast->_integers.brokenHexCount += hitDamage;
+                    ast->world.platform[y][x].stackSize -= hitDamage;
+                    
+                    // Kazanılan Skor ve Animasyon Tetikleyici
+                    int kazanilanSkor = hitDamage ; // Çarpan eklendi!
+                    ast->_integers.score += kazanilanSkor;
+                    
+                    // Eğer karışıksa şifre olarak BLANK gönderiyoruz, değilse kendi rengini (Örn: Mavi) gönderiyoruz:
+                    Color floatColor = isMixed ? BLANK : topColor;
+                    TriggerFloatingText(ast, ast->world.platform[y][x].position, kazanilanSkor, floatColor, false);
                     
                     // Altta kalan taşlar varsa birleşme (merge) tetikle
                     MergeBlocks(ast, y, x);
@@ -3808,7 +3835,6 @@ void DrawGameState(GameAssets* ast) {
             refreshGame(ast);           // Yenileme ikonu işlemi                             
             UpdateAndDrawFloatingTexts(ast);
             DrawDayCycle(ast); // Güneş/Ay ikonu
-            ast->flags.prevDayState = ast->flags.isMorning;
             
             // --- OYUN İÇİ ALTIN HUD ---
             int inGameCoinX = ast->_rectangles.dayCylceBtnBounds.x + ast->_rectangles.dayCylceBtnBounds.width + 15;
@@ -3924,8 +3950,6 @@ void UpdateAndDrawFloatingTexts(GameAssets* ast) {
             // =======================================================
             if (ft->isText) {
                 Color textColor = Fade(ft->color, alpha);
-                
-                // İkon veya sayı yok, sadece yazıyı kendi rengi ve gölgesiyle çiziyoruz
                 DrawTextEx(ast->_Fonts.Font4, ft->text, ft->position, 40, 1.0f, textColor);
             }
             
@@ -3945,10 +3969,23 @@ void UpdateAndDrawFloatingTexts(GameAssets* ast) {
                     textY = iconY + (ast->CoinIcon.height / 2.0f) - 15; 
                     DrawTextureEx(ast->CoinIcon, (Vector2){iconX, iconY}, 0.0f, 1.0f, Fade(WHITE, alpha));
                 } 
-                // B.2) Altıgen Patlaması İse
+                //  B.2) KARIŞIK RENK ALTIGEN İSE (BLANK Şifresiyle gelmişse)
+                else if (ColorIsEqual(ft->color, BLANK)) {
+                    // Zamanla değişen muazzam bir GÖKKUŞAĞI efekti oluşturuyoruz
+                    Color rainbow = ColorFromHSV(fmodf(GetTime() * 150.0f, 360.0f), 0.8f, 0.9f);
+                    textColor = Fade(rainbow, alpha);
+                    
+                    float scale = 0.5f; 
+                    textX = iconX + (ast->ScoreBarHexagon.width * scale) + 5;
+                    textY = iconY + ((ast->ScoreBarHexagon.height * scale) / 2.0f) - 15;
+                    
+                    // ScoreBarHexagon kendi orijinal rengiyle çıksın diye WHITE ile çizilir
+                    DrawTextureEx(ast->ScoreBarHexagon, (Vector2){iconX, iconY}, 0.0f, scale, Fade(WHITE, alpha));
+                }
+                // B.3) NORMAL TEK RENK ALTIGEN İSE
                 else {
                     textColor = Fade(ft->color, alpha);
-                    float scale = 0.5f; // Altıgen ikonu tam yazıya uygun boyutta olsun
+                    float scale = 0.5f; 
                     textX = iconX + (ast->hexaIcon.width * scale) + 5;
                     textY = iconY + ((ast->hexaIcon.height * scale) / 2.0f) - 15;
                     
@@ -3956,19 +3993,18 @@ void UpdateAndDrawFloatingTexts(GameAssets* ast) {
                     DrawTextureEx(ast->hexaIcon, (Vector2){iconX, iconY}, 0.0f, scale, textColor);
                 }
 
-                // Yazıyı çiz (+ ve Sayı)
+                // Yazıyı çiz (+ ve Sayı Gölgeli Olarak)
                 DrawTextEx(ast->_Fonts.Font4, TextFormat("+%d", ft->value), (Vector2){textX + 2, textY + 2}, 30, 1.0f, shadowColor);
                 DrawTextEx(ast->_Fonts.Font4, TextFormat("+%d", ft->value), (Vector2){textX, textY}, 30, 1.0f, textColor);
             }
 
-            // 2 Saniye (veya belirlenen maxLifetime) dolunca animasyonu uykuya al
+            // Ömür dolunca uykuya al
             if (ft->lifetime >= ft->maxLifetime) {
                 ft->isActive = false;
             }
         }
     }
 }
-
 void DestroyRandomHexagons(GameAssets *ast,int count) {
 
     // 1. dolu olan tüm peteklerin adreslerini array de kaydedeceğiz
