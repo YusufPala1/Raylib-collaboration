@@ -5,14 +5,14 @@
 
 
 //DEFINE
-#define WAIT_SLOT_COUNT 3
+#define WAIT_SLOT_COUNT 4
 #define ROWS 5
 #define COLS 5
 #define SCORES_PER_PAGE 10
 #define MAX_PLAYER_NAME 16
 #define MAX_TEXT_LENGTH 32
 #define MAX_FLOATING_TEXT 50
-#define MAX_STACK_SIZE 50
+#define MAX_STACK_SIZE 100
 #define MAX_FLYING_HEX 100
 #define MAX_TOTAL_SCORES 100
 
