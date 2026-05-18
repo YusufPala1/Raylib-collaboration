@@ -601,11 +601,11 @@ void InitWaitArea(GameAssets* ast) {
     
     // WAIT SLOTS (Sabit kalıyor)
     float waitSlotGap = ast->_floats.hexRadius * 3.0f;
-    float totalWidth = 2 * waitSlotGap;
+    float totalWidth = (WAIT_SLOT_COUNT-1) * waitSlotGap;
     float waitSlotStartX = (ast->_integers.screenWidth - totalWidth) / 2.0f;
     float waitSlotY = ast->_integers.screenHeight * 0.82f;
 
-    for (int i = 0; i < 3; i++) {
+    for (int i = 0; i < WAIT_SLOT_COUNT; i++) {
         ast->world.waitSlots[i].position = (Vector2){ waitSlotStartX + (i * waitSlotGap), waitSlotY };
         ast->world.waitSlots[i].radius = ast->_floats.hexRadius * 1.1f;
         ast->world.waitSlots[i].color[0] = DARKGRAY; // Dizi yapısına uygun hale getirildi
@@ -613,7 +613,7 @@ void InitWaitArea(GameAssets* ast) {
     }   
 
     // HEXAGONS (Dizisel yapıya uygun güncelleme)
-    for (int i = 0; i < 3; i++) {
+    for (int i = 0; i < WAIT_SLOT_COUNT; i++) {
         ast->world.activeHexagons[i].isActive = true;
         ast->world.activeHexagons[i].offset = (Vector2){ 0, -ast->_floats.hexRadius * 0.2f };
         ast->world.activeHexagons[i].stackSize = GetBalancedStackSize();
@@ -648,15 +648,15 @@ int GetBalancedStackSize() {
 
 }
 void RefillWaitSlots(GameAssets* ast) {
-    Color usedTopColors[3];
+    Color usedTopColors[WAIT_SLOT_COUNT];
     int usedCount = 0;
     int counter = 0;
-    for (int k = 0; k < 3; k++) {
+    for (int k = 0; k < WAIT_SLOT_COUNT; k++) {
         if (!ast->world.activeHexagons[k].isActive) counter++;
     }
 
-    if (counter == 3) {
-                for (int i = 0; i < 3; i++) {
+    if (counter == WAIT_SLOT_COUNT) {
+                for (int i = 0; i < WAIT_SLOT_COUNT; i++) {
                 
             ast->world.activeHexagons[i].isActive = true;
             ast->world.activeHexagons[i].offset = (Vector2){ 0, -ast->_floats.hexRadius * 0.2f };
@@ -669,7 +669,7 @@ void RefillWaitSlots(GameAssets* ast) {
             Color topColor;
                 
             do {
-                if (ast->world.activeHexagons[i].stackSize >= 3) {
+                if (ast->world.activeHexagons[i].stackSize >= WAIT_SLOT_COUNT) {
                 
                     int split = GetRandomValue(1, ast->world.activeHexagons[i].stackSize - 1);
                 
@@ -824,7 +824,7 @@ void DrawGameGrid(GameAssets *ast) {
     }
 }
 void DrawWaitArea(GameAssets* ast) {        
-    for (int i = 0; i < 3; i++) {
+    for (int i = 0; i < WAIT_SLOT_COUNT; i++) {
         Vector2 slotPos = ast->world.waitSlots[i].position;
         // YUVAYI ÇİZ (Her zaman sabit yerinde çizilir)
         int iconX = (int)(slotPos.x - (ast->hexaIcon.width / 2.0f));
@@ -1050,7 +1050,7 @@ void HandleDragAndDrop(GameAssets* ast) {
     //  (TUTMA İŞLEMİ)
     if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
         if (ast->_integers.selectedSlotIndex == -1) { 
-            for (int i = 0; i < 3; i++) {
+            for (int i = 0; i < WAIT_SLOT_COUNT; i++) {
                 if (ast->world.activeHexagons[i].isActive) {
                     
                     float topStackY = ast->world.waitSlots[i].position.y - ((ast->world.activeHexagons[i].stackSize - 1) *ast->_floats.thickness);
@@ -1117,7 +1117,7 @@ void HandleDragAndDrop(GameAssets* ast) {
 }
 void DrawCircleToSelect(GameAssets* ast)
 {
-    for (int i = 0; i < 3; i++)
+    for (int i = 0; i <WAIT_SLOT_COUNT; i++)
     {
         if (ast->world.activeHexagons[i].isSelected)
         {
@@ -1250,7 +1250,7 @@ void UpdateWaitSlotsCell(GameAssets* ast) {
     float speed = 150.0f; 
     float hoverOffset = 15.0f;
 
-    for (int i = 0; i < 3; i++) {
+    for (int i = 0; i < WAIT_SLOT_COUNT; i++) {
         bool isMouseOn = CheckCollisionPointCircle(GetVirtualMousePosition(ast), ast->world.waitSlots[i].position, ast->world.waitSlots[i].radius * 1.5f);
         float targetY = isMouseOn ? (ast->world.waitSlots[i].basePosition.y - hoverOffset) : ast->world.waitSlots[i].basePosition.y;
         
@@ -1891,7 +1891,7 @@ void ResetGame(GameAssets* ast)
     ast->_integers.reviveEffectState = 0;
     ast->_floats.reviveAlpha = 0.0f;
     // 1. Sadece bekleme alanını (aşağıdaki 3'lü yuva) sıfırla
-    for(int i = 0; i < 3; i++){
+    for(int i = 0; i < WAIT_SLOT_COUNT; i++){
         ast->world.activeHexagons[i].isActive = false;
         ast->world.activeHexagons[i].isSelected = false;
         ast->world.activeHexagons[i].stackSize = 0;
@@ -2587,7 +2587,7 @@ void LoadLevelFromFile(GameAssets* ast,GridCell platform[ROWS][COLS], const char
                 else if(value==4){
                     platform[y][x].isActive = true;
                     platform[y][x].isAvailable = true;
-                    platform[y][x].stackSize = 5 ;
+                    platform[y][x].stackSize = 100 ;
                     for(int i=0;i<platform[y][x].stackSize;i++){
                         if(i<(int)platform[y][x].stackSize/2){
                             platform[y][x].color[i]=RED;
